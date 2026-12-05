@@ -5,12 +5,13 @@
 
 Name:           treeland
 Version:        0.12.2
-Release:        12.20261205git%{shortcommit}%{?dist}
+Release:        17.20261205git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
 Source0:        %{url}/archive/%{commit}/treeland-enhanced-%{commit}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/treeland/03-fix-logo-resource-url.patch
+Patch1:         04-fix-dnd-hover-grab.patch
 
 Provides:       bundled(waylib) = 0.6.13
 
@@ -190,6 +191,17 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-17.20261205gita49e9cd
+- Release the implicit Qt Quick pointer grab when a native pointer drag
+  starts.  A drag that begins inside a popup can have an exclusive grabber
+  that does not match the last hover target; while that grab remained,
+  Qt kept delivering the drag's mouse moves to the popup item instead of
+  the surface under the cursor, so wlr drag focus never reached the dock
+  and the dock's DropArea never received wl_data_device.enter.
+- Replace the previous drag-focus and popup-grab patches.  The drag
+  keyboard grab already keeps the popup alive for the duration of the
+  drag, and no popup input masking or dock-wide DropArea is needed.
+
 * Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-12.20261205gita49e9cd
 - Commit the pointer-drag release fallback on top of the release-7
   baseline.  When the physical release is delivered to a compositor QML
