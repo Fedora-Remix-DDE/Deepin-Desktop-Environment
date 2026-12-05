@@ -1,17 +1,16 @@
 %global debug_package %{nil}
 
-%global commit a49e9cd776fb48c03bc3c3a3d1d98282887fb784
-%global shortcommit a49e9cd
+%global commit b1a67a6c63595271afabf231729fc7a111962437
+%global shortcommit b1a67a6
 
 Name:           treeland
 Version:        0.12.2
-Release:        17.20261205git%{shortcommit}%{?dist}
+Release:        18.20261205git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
 Source0:        %{url}/archive/%{commit}/treeland-enhanced-%{commit}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/treeland/03-fix-logo-resource-url.patch
-Patch1:         04-fix-dnd-hover-grab.patch
 
 Provides:       bundled(waylib) = 0.6.13
 
@@ -46,7 +45,7 @@ BuildRequires:  cmake(Dtk6Declarative)
 BuildRequires:  cmake(Dtk6SystemSettings)
 BuildRequires:  cmake(DDM) >= 0.5.0
 BuildRequires:  pkgconfig(dde-wlroots) >= 0.20.2
-BuildRequires:  dde-wlroots-devel >= 0.20.2-5
+BuildRequires:  dde-wlroots-devel >= 0.20.2-6
 BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
 BuildRequires:  pkgconfig(libseat) >= 0.2.0
 BuildRequires:  pkgconfig(libudev)
@@ -191,6 +190,11 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-18.20261205gitb1a67a6
+- Track treeland-enhanced b1a67a6, which folds the pointer-drag hover fix
+  into Waylib and drops the local DnD patch.
+- Built against dde-wlroots 0.20.2-6 with stock pointer-grab replacement.
+
 * Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-17.20261205gita49e9cd
 - Release the implicit Qt Quick pointer grab when a native pointer drag
   starts.  A drag that begins inside a popup can have an exclusive grabber
