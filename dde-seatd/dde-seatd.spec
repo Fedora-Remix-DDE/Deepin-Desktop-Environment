@@ -2,7 +2,7 @@
 
 Name:           dde-seatd
 Version:        0.9.3
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Seat management daemon and library for DDE
 License:        MIT
 URL:            https://github.com/linuxdeepin/dde-seatd
@@ -57,7 +57,8 @@ install -Dm644 %{SOURCE2} %{buildroot}%{_presetdir}/90-dde-seatd.preset
 %systemd_preun dde-seatd.service
 
 %postun
-%systemd_postun_with_restart dde-seatd.service
+# Do not restart dde-seatd on upgrade: it owns Treeland's libseat session.
+%systemd_postun dde-seatd.service
 
 %files
 %license LICENSE
@@ -77,6 +78,12 @@ install -Dm644 %{SOURCE2} %{buildroot}%{_presetdir}/90-dde-seatd.preset
 %{_libdir}/pkgconfig/libdde-seat.pc
 
 %changelog
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.9.3-7
+- Do not restart dde-seatd during package upgrades.  Restarting the seat
+  daemon disconnects Treeland's libseat session and restarts the running
+  compositor.  This matches the Debian package, which uses
+  --no-stop-on-upgrade for both dh_installinit and dh_installsystemd.
+
 * Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.9.3-6
 - Keep each grouped VT's tty fd open for the lifetime of the VT.  logind
   treats a VT with no open tty as free and starts autovt@ttyN (kmsconvt),
