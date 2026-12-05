@@ -2,13 +2,14 @@
 
 Name:           dde-seatd
 Version:        0.9.3
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Seat management daemon and library for DDE
 License:        MIT
 URL:            https://github.com/linuxdeepin/dde-seatd
 Source0:        %{url}/archive/%{tag}/dde-seatd-%{tag}.tar.gz
 Source1:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-seatd/dde-seatd.conf
 Source2:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-seatd/90-dde-seatd.preset
+Patch0:         01-hold-group-vt-fd.patch
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -76,5 +77,12 @@ install -Dm644 %{SOURCE2} %{buildroot}%{_presetdir}/90-dde-seatd.preset
 %{_libdir}/pkgconfig/libdde-seat.pc
 
 %changelog
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.9.3-6
+- Keep each grouped VT's tty fd open for the lifetime of the VT.  logind
+  treats a VT with no open tty as free and starts autovt@ttyN (kmsconvt),
+  whose TTYReset resets KDSKBMODE to K_UNICODE and re-enables the kernel
+  console VT-switch keys.  This made Alt+F4 switch to tty4 instead of
+  closing the focused window.
+
 * Sat Nov 21 2026 mozixun <mozixun@fedoraproject.org> - 0.9.3-1
 - Initial Fedora package.
