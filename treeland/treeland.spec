@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit e949f4d1de6e441d4ecd178e4ab7162ebf47b7e6
-%global shortcommit e949f4d
+%global commit a49e9cd776fb48c03bc3c3a3d1d98282887fb784
+%global shortcommit a49e9cd
 
 Name:           treeland
 Version:        0.12.2
-Release:        9.20261205git%{shortcommit}%{?dist}
+Release:        12.20261205git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -45,7 +45,7 @@ BuildRequires:  cmake(Dtk6Declarative)
 BuildRequires:  cmake(Dtk6SystemSettings)
 BuildRequires:  cmake(DDM) >= 0.5.0
 BuildRequires:  pkgconfig(dde-wlroots) >= 0.20.2
-BuildRequires:  dde-wlroots-devel >= 0.20.2-4
+BuildRequires:  dde-wlroots-devel >= 0.20.2-5
 BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
 BuildRequires:  pkgconfig(libseat) >= 0.2.0
 BuildRequires:  pkgconfig(libudev)
@@ -190,6 +190,33 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-12.20261205gita49e9cd
+- Commit the pointer-drag release fallback on top of the release-7
+  baseline.  When the physical release is delivered to a compositor QML
+  item that does not forward it to WSeat, the fallback ends the drag so it
+  cannot leave the drag icon and data source active forever.  The fallback
+  only applies to WLR_DRAG_GRAB_KEYBOARD_POINTER and keeps the normal
+  release path unchanged when Qt already forwarded it.
+
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-11.20261205git07b24a1
+- Revert the pointer-focus latch.  It did not fix the stuck drags and
+  changed hover/focus behavior around popups and layer-shell surfaces.
+- Keep only the release fallback: when a Wayland drag is still active after
+  Qt delivered the physical release to a compositor item that did not
+  forward it to WSeat, deliver the release to the drag grab so the drag
+  always ends with a drop or a cancellation.
+- Built against dde-wlroots with stock pointer-grab replacement so popup
+  grabs no longer redirect drag focus away from dde-shell drop targets.
+
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-10.20261205git5cbb3c0
+- End an active Wayland drag when the physical release is delivered to a
+  compositor QML item (panel, dock, decoration, overlay) which does not
+  forward it to WSeat.  Previously the drag grab never saw the release and
+  the drag icon and wl_data_source stayed active forever, which also made
+  the next drag in the same app fail to start.
+- If the release reached another grab (for example a popup) but the drag
+  survived it, invoke the drag grab directly once the button state is empty.
+
 * Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-9.20261205gite949f4d
 - Rebuild against dde-wlroots 0.20.2-4, which keeps the active drag's
   pointer/keyboard/touch grabs when an xdg-popup requests a grab and
