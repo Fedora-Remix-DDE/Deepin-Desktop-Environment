@@ -1,0 +1,105 @@
+diff --git a/types/seat/wlr_seat_keyboard.c b/types/seat/wlr_seat_keyboard.c
+index 3227035..1057a01 100644
+--- a/types/seat/wlr_seat_keyboard.c
++++ b/types/seat/wlr_seat_keyboard.c
+@@ -169,8 +169,16 @@ struct wlr_keyboard *wlr_seat_get_keyboard(struct wlr_seat *seat) {
+ void wlr_seat_keyboard_start_grab(struct wlr_seat *wlr_seat,
+ 		struct wlr_seat_keyboard_grab *grab) {
+ 	grab->seat = wlr_seat;
+-	wlr_seat->keyboard_state.grab = grab;
+ 
++	// Keep the drag keyboard grab in place for the same reason as the pointer
++	// grab. The xdg-popup keyboard cancel handler also ends the pointer grab,
++	// so allowing a popup to displace it would tear down the drag grab as
++	// well.
++	if (wlr_seat->drag && grab != &wlr_seat->drag->keyboard_grab) {
++		return;
++	}
++
++	wlr_seat->keyboard_state.grab = grab;
+ 	wl_signal_emit_mutable(&wlr_seat->events.keyboard_grab_begin, grab);
+ }
+ 
+diff --git a/types/seat/wlr_seat_pointer.c b/types/seat/wlr_seat_pointer.c
+index d578d0a..bf7840b 100644
+--- a/types/seat/wlr_seat_pointer.c
++++ b/types/seat/wlr_seat_pointer.c
+@@ -415,13 +415,18 @@ void wlr_seat_pointer_start_grab(struct wlr_seat *wlr_seat,
+ 		struct wlr_seat_pointer_grab *grab) {
+ 	assert(wlr_seat);
+ 	grab->seat = wlr_seat;
+-	wlr_seat->pointer_state.grab = grab;
+ 
+-    // Preserve drag grab priority
+-    if (wlr_seat->drag && grab != &wlr_seat->drag->pointer_grab) {
+-        return;
+-    }
++	// A pointer drag owns the pointer until it ends. A popup grab created
++	// during the drag must not displace it: when the popup is destroyed,
++	// ending its grab would reset the seat to the default grab and the button
++	// release would never reach wlr_drag, leaving the drag stuck forever.
++	if (wlr_seat->drag &&
++			wlr_seat->drag->grab_type == WLR_DRAG_GRAB_KEYBOARD_POINTER &&
++			grab != &wlr_seat->drag->pointer_grab) {
++		return;
++	}
+ 
++	wlr_seat->pointer_state.grab = grab;
+ 	wl_signal_emit_mutable(&wlr_seat->events.pointer_grab_begin, grab);
+ }
+ 
+diff --git a/types/seat/wlr_seat_touch.c b/types/seat/wlr_seat_touch.c
+index 217c19e..53f9dd7 100644
+--- a/types/seat/wlr_seat_touch.c
++++ b/types/seat/wlr_seat_touch.c
+@@ -4,6 +4,7 @@
+ #include <time.h>
+ #include <wayland-server-core.h>
+ #include <wlr/types/wlr_compositor.h>
++#include <wlr/types/wlr_data_device.h>
+ #include <wlr/util/log.h>
+ #include "types/wlr_seat.h"
+ 
+@@ -86,8 +87,15 @@ static struct wlr_seat_client *seat_client_from_touch_resource(
+ void wlr_seat_touch_start_grab(struct wlr_seat *wlr_seat,
+ 		struct wlr_seat_touch_grab *grab) {
+ 	grab->seat = wlr_seat;
+-	wlr_seat->touch_state.grab = grab;
+ 
++	// Keep the drag touch grab in place while a touch drag is active.
++	if (wlr_seat->drag &&
++			wlr_seat->drag->grab_type == WLR_DRAG_GRAB_KEYBOARD_TOUCH &&
++			grab != &wlr_seat->drag->touch_grab) {
++		return;
++	}
++
++	wlr_seat->touch_state.grab = grab;
+ 	wl_signal_emit_mutable(&wlr_seat->events.touch_grab_begin, grab);
+ }
+ 
+diff --git a/types/xdg_shell/wlr_xdg_popup.c b/types/xdg_shell/wlr_xdg_popup.c
+index 87bb78c..6fbf01c 100644
+--- a/types/xdg_shell/wlr_xdg_popup.c
++++ b/types/xdg_shell/wlr_xdg_popup.c
+@@ -45,9 +45,18 @@ static void xdg_popup_grab_end(struct wlr_xdg_popup_grab *popup_grab) {
+ 		xdg_popup_send_popup_done(popup->resource);
+ 	}
+ 
+-	wlr_seat_pointer_end_grab(popup_grab->seat);
+-	wlr_seat_keyboard_end_grab(popup_grab->seat);
+-	wlr_seat_touch_end_grab(popup_grab->seat);
++	// Only end the grabs that this popup grab actually owns. A drag grab
++	// takes priority over popup grabs, so the popup may be registered while
++	// another grab is installed.
++	if (popup_grab->seat->pointer_state.grab == &popup_grab->pointer_grab) {
++		wlr_seat_pointer_end_grab(popup_grab->seat);
++	}
++	if (popup_grab->seat->keyboard_state.grab == &popup_grab->keyboard_grab) {
++		wlr_seat_keyboard_end_grab(popup_grab->seat);
++	}
++	if (popup_grab->seat->touch_state.grab == &popup_grab->touch_grab) {
++		wlr_seat_touch_end_grab(popup_grab->seat);
++	}
+ }
+ 
+ static void xdg_pointer_grab_enter(struct wlr_seat_pointer_grab *grab,

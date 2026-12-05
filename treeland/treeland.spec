@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 5af847d7e620c9aedee5b0ee0a7d2658b884ccde
-%global shortcommit 5af847d
+%global commit e949f4d1de6e441d4ecd178e4ab7162ebf47b7e6
+%global shortcommit e949f4d
 
 Name:           treeland
 Version:        0.12.2
-Release:        4.20261204git%{shortcommit}%{?dist}
+Release:        9.20261205git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -45,7 +45,7 @@ BuildRequires:  cmake(Dtk6Declarative)
 BuildRequires:  cmake(Dtk6SystemSettings)
 BuildRequires:  cmake(DDM) >= 0.5.0
 BuildRequires:  pkgconfig(dde-wlroots) >= 0.20.2
-BuildRequires:  dde-wlroots-devel >= 0.20.2-3
+BuildRequires:  dde-wlroots-devel >= 0.20.2-4
 BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
 BuildRequires:  pkgconfig(libseat) >= 0.2.0
 BuildRequires:  pkgconfig(libudev)
@@ -123,6 +123,7 @@ environment.  It integrates with DDM for the greeter and lock screen.
   -DDISABLE_XWAYLAND=OFF \
   -DTREELAND_FETCH_DDE_WLROOTS=OFF \
   -DEXT_SESSION_LOCK_V1=ON \
+  -DBUILD_TESTING=OFF \
   -DBUILD_TREELAND_PROTOCOL_TESTS=OFF \
   -DBUILD_TREELAND_EXAMPLES=OFF
 %cmake_build
@@ -189,6 +190,47 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-9.20261205gite949f4d
+- Rebuild against dde-wlroots 0.20.2-4, which keeps the active drag's
+  pointer/keyboard/touch grabs when an xdg-popup requests a grab and
+  makes popup grab teardown end only the popup's own grabs.  This fixes
+  Wayland-native and XWayland drags that stayed active forever after a
+  popup (for example the launchpad) appeared and closed mid-drag.
+
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-8.20261205gite949f4d
+- Keep the implicit pointer grab on the surface that received the
+  button press. A popup or layer-shell overlay appearing under the
+  cursor during a drag can no longer take the focus, which used to make
+  wlroots drop the release (and XWayland stop delivering it) and left
+  tab/tray drags stuck.
+- Enter the surface under the cursor again after the last button is
+  released, and accept wlroots' drag focus so repeated drag-and-drop
+  targets settle.
+
+* Fri Dec 04 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-7.20261204git4bbc0bb
+- Commit a staged mode together with a buffer rendered at the new mode
+  size instead of dropping the frame, so a mode change no longer shows
+  the old framebuffer during the switch.
+- Verify the kernel CRTC mode after a modeset and retry once with
+  ALLOW_MODESET if the kernel did not apply it. Keep the pending
+  mode/enabled state after a failed commit and retry once, with no
+  polling or idle wakeups.
+
+* Fri Dec 04 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-6.20261204gitf2e4d94
+- Force a full output modeset when a new session is selected, when the
+  first commit of an output helper runs, and after any failed output
+  commit.  This resynchronizes the kernel CRTC with the cached output
+  mode after a VT switch where dde-seatd keeps the session active.
+- Keep a pending mode/enabled output state for retry instead of dropping
+  it after the first failed commit.
+
+* Fri Dec 04 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-5.20261204gite0f92e4
+- Rebase onto upstream 6622ee6 and keep the Vulkan renderer,
+  XWayland stacking, input-method and popup fixes on top.
+- Force the first output commit after a VT switch to resynchronize the
+  CRTC mode with DRM_MODE_ATOMIC_ALLOW_MODESET.  This fixes the black
+  screen after login when amdgpu.runpm=0 is used.
+
 * Fri Dec 04 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-4.20261204git5af847d
 - Track the latest treeland-enhanced master for the Waylib render-buffer
   and output-render helper fixes.

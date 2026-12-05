@@ -4,13 +4,14 @@
 
 Name:           dde-wlroots
 Version:        0.20.2
-Release:        3.20261203git%{shortcommit}%{?dist}
+Release:        4.20261205git%{shortcommit}%{?dist}
 Summary:        Static wlroots build for Treeland and Waylib
 License:        MIT AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-DDE-Remix/dde-wlroots-enhanced
 Source0:        %{url}/archive/%{commit}/dde-wlroots-enhanced-%{commit}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-wlroots/01-relax-pixman.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-wlroots/02-pnpids-no-heredoc.patch
+Patch2:         03-drag-grab-priority.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc
@@ -87,6 +88,12 @@ build Treeland and Waylib.  There is no dde-wlroots shared library.
 %{_libdir}/pkgconfig/dde-wlroots.pc
 
 %changelog
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-4.20261205git7346ac0
+- Preserve drag pointer/keyboard/touch grabs when an xdg-popup grab is
+  requested during a drag.  Ending the popup grab no longer resets the
+  seat to the default grab and strands the drag without a release/drop.
+- End only the grabs owned by an xdg-popup grab.
+
 * Thu Dec 03 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-3.20261203git7346ac0
 - Track the latest dde-wlroots-enhanced master for the Vulkan/Qt Quick
   texture bridge and sampleable Vulkan render buffers required by the
