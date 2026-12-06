@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 93e498fd70d8e2edcf8208e4d82b7d7568c29718
-%global shortcommit 93e498fd7
+%global commit 0ee66a2c86709c322df41a90ad4366a23072a407
+%global shortcommit 0ee66a2c8
 
 Name:           treeland
 Version:        0.12.2
-Release:        23.20261206git%{shortcommit}%{?dist}
+Release:        24.20261206git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -190,6 +190,16 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-24.20261206git0ee66a2c8
+- Restore the clean treeland-enhanced snapshot at 0ee66a2c8 after
+  mistakenly shipping the 93e498fd7 key-repeat change.
+- 93e498fd7 advertised wl_keyboard repeat_info rate 0 and sent repeated
+  pressed events, which disabled client-side repeat for Chromium, Qt,
+  XWayland and input methods.  Restore the original architecture: clients
+  repeat from repeat_info, while WSeat keeps its Qt-side repeat timer only
+  for compositor shortcuts.
+- This release supersedes 23 and restores long-press key repeat.
+
 * Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-23.20261206git93e498fd7
 - Track treeland-enhanced 93e498fd7.  WSeat now owns client-visible key
   repeat: it keeps the configured rate/delay, advertises a zero repeat
