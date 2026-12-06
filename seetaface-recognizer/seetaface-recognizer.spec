@@ -33,6 +33,14 @@ This package contains development files for %{name}.
 %autosetup -n %{repo}-%{commit} -p1
 
 %build
+%ifarch aarch64
+# Upstream hard-codes -m64 for its x64 layout; GCC on aarch64
+# does not accept it.  Keep the x64 layout (lib64) but drop the flag.
+sed -i 's/ -m64//g' CMakeLists.txt
+if [ -f cmake/FLAGS_GCC.cmake ]; then
+  sed -i 's/ -m64//g' cmake/FLAGS_GCC.cmake
+fi
+%endif
 %cmake -GNinja -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
   -DCMAKE_BUILD_TYPE=Release -DPLATFORM=x64 -DCONFIGURATION=Release \
   -DSEETA_INSTALL_PATH=%{_prefix} -DSEETA_AUTHORIZE=ON -DSEETA_MODEL_ENCRYPT=ON \
