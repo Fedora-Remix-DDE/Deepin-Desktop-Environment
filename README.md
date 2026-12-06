@@ -19,15 +19,164 @@ file name follows the Fedora binary/source package name.
   (`dde-*`, `treeland`, `ddm`, `dtk6systemsettings`, ...).
 - DTK modules are never merged into one package.  `dtkcore`, `dtkdeclarative`,
   `dtkgui`, `dtkwidget` etc. each have their own directory and spec.
-- Build-time compatibility fixes are kept in the spec (`%build` flags) or in
-  `*.patch` files next to the spec.  No behavioural DDE source change is
-  carried by the resulting packages.
+- Fedora build compatibility fixes and the explicitly documented runtime
+  fixes are kept in the spec (`%build` flags) or in `*.patch` files next to
+  the spec.  Every package directory that carries a patch has a `README.md`
+  explaining why each patch exists.
 - Every `PatchN:` tag points at the raw GitHub URL of the patch in this
   repository (`.../refs/heads/main/<repo>/<patch>`); the same `.patch` file is
   kept next to the spec for local builds and `spectool -g`.
+- Sources that are not direct `linuxdeepin` upstream (Fedora Remix forks,
+  personal fix branches, pinned snapshots) are called out explicitly in the
+  package README.
 - Fedora 45 provides newer Qt (6.11.2) than the Fedora 44 DTK specs; the DTK
   specs here are therefore newer upstream releases (6.7.55) and supersede the
   older Fedora 44/rawhide `dtk6*` builds by EVR in COPR.
+
+## First DDE build guide
+
+This is the bootstrap order used for Fedora 45 COPR.  It assumes a clean COPR
+project with `fedora-45-x86_64` and `fedora-45-aarch64` enabled and no builds.
+A package can only start after the `-devel` packages of its build
+dependencies are present in the target chroot.
+
+### 0. Prerequisites
+
+On the machine that submits builds:
+
+```bash
+sudo dnf install copr-cli rpm-build rpmdevtools   # rpmdevtools provides spectool
+sudo dnf copr enable mozixun/Fedora-DDE-Remix
+copr-cli whoami
+copr-cli get mozixun/Fedora-DDE-Remix
+```
+
+The local COPR repository is needed for the `repoquery` publication checks
+below; `--forcearch=aarch64` makes DNF query the aarch64 repository.
+
+The COPR project must have both chroots:
+
+```text
+fedora-45-x86_64
+fedora-45-aarch64
+```
+
+### 1. Submit a batch
+
+Build one batch at a time.  The same command works for x86_64 and aarch64:
+
+```bash
+copr-cli build mozixun/Fedora-DDE-Remix ./dtkcommon/dtkcommon.spec \
+  -r fedora-45-x86_64 -r fedora-45-aarch64 --nowait
+```
+
+For iterative work, build a local SRPM and submit it instead.  Generate the
+SRPM with the matching `Source`/`Patch` files in `_sourcedir`:
+
+```bash
+rpmbuild -bs --define '_sourcedir /path/to/sources' \
+  --define '_srcrpmdir /path/to/srpms' ./pkg/pkg.spec
+copr-cli build mozixun/Fedora-DDE-Remix /path/to/srpms/pkg-*.src.rpm \
+  -r fedora-45-x86_64 -r fedora-45-aarch64 --nowait
+```
+
+Do **not** upload the large theme and wallpaper SRPMs.  They all embed the same
+387 MB theme tarball (or the 356 MB wallpaper tarball), so submit their
+`.spec` files and let COPR fetch `Source0` server-side.
+
+### 2. Wait for repository publication
+
+A COPR build reaching `succeeded` does **not** mean its `-devel` package is
+immediately visible.  Pulp publication is asynchronous.  After each batch:
+
+```bash
+copr-cli regenerate-repos mozixun/Fedora-DDE-Remix
+
+dnf --forcearch=aarch64 repoquery \
+  --repo=copr:copr.fedorainfracloud.org:mozixun:Fedora-DDE-Remix \
+  --available dtk6core-devel
+```
+
+Only start the next batch when the packages listed in its `BuildRequires` are
+available.  Submitting every SRPM at once is the usual cause of
+`No match for argument: cmake(Dtk6Core)` and similar failures.
+
+### 3. Batch order
+
+This is the order that was validated for all 93 source packages on Fedora 45
+aarch64.  Batches may be parallel internally; do not cross a batch boundary
+before publication.
+
+| Batch | Packages | Why this batch |
+|---|---|---|
+| 0 | `dtkcommon`, `dtk6log`, `treeland-protocols`, `deepin-wayland-protocols`, `gsettings-qt6`, `gio-qt`, `openssl-compat`, `dareader`, `dde-api`, `dde-seatd`, `dde-daemon`, the SELinux policy packages, `deepin-desktop-base`, `deepin-desktop-schemas`, icon/theme/wallpaper packages, `deepin-pdfium`, `deepin-ocr-plugin-manager`, `seetaface-open-role-zoo`, `seetaface-models`, `dde-desktop-comps` | No DDE build dependencies; data, policy and compatibility shims |
+| 1 | `dtk6core`, `dtk6gui`, `dtk6systemsettings`, `deepin-pw-check`, `seetaface-tennis`, `seetaface-authorize` | DTK core stack, PAM/polkit base and SeetaFace bottom layer |
+| 2 | `dtk6widget`, `dtk6declarative`, `dde-application-manager`, `deepin-service-manager`, `ddm`, `dde-session`, `util-dfm`, `dde-tray-loader`, `dde-wlroots` | Widget/QML stack, session services and Treeland's build dependency |
+| 3 | `dde-shell` first; then `dde-control-center`, `dde-launchpad`, `dde-file-manager`, `dde-grand-search`, `dde-polkit-agent`, `dde-clipboard`; plus `dde-app-services`, `dde-services`, `treeland`, `dde-appearance`, `deepin-music`, `deepin-image-viewer`, `xdg-desktop-portal-dde`, `deepin-screen-recorder` | `dde-shell` must publish `dde-shell-devel` before its consumers; `treeland` needs `dde-wlroots-devel`; `dde-app-services`/`dde-services` can run in parallel with `dde-shell` after batch 2 |
+| 4 | `seetaface-boxes`, `seetaface-landmarker`, `seetaface-anti-spoofing-x`, `seetaface-tracker`, `seetaface-recognizer`, `seetaface-pose-estimation`, `seetaface-quality-assessor` | Upper SeetaFace modules; all need `tennis-devel`/`authorize-devel` |
+| 5 | `dde-network-core`, `deepin-fcitx5configtool-plugin`, `deepin-font-manager`, `deepin-face` | Cross dependencies on control-center, file-manager and the full SeetaFace stack |
+| 6 | Remaining applications (`dde-calendar`, `dde-services`, `deepin-compressor`, `deepin-terminal`, `deepin-editor`, `deepin-draw`, `deepin-reader`, `deepin-scanner`, `deepin-system-monitor`, `deepin-voice-note`, `deepin-qt6integration`, ...) | Can run after batch 2/3 once their DTK and shell dependencies are published |
+
+The critical cases are:
+
+- `dde-launchpad` needs `cmake(DDEShell)`.  Submitting it before
+  `dde-shell-devel` is published fails with
+  `No match for argument: cmake(DDEShell)`.
+- `dde-control-center`, `dde-file-manager`, `dde-grand-search`,
+  `dde-polkit-agent` and `dde-clipboard` also need `dde-shell-devel`.
+- `dde-network-core` needs both `dde-control-center-devel` and
+  `dde-tray-loader-devel`.
+- `deepin-font-manager` needs `dde-file-manager-devel`.
+- `deepin-face` needs every `seetaface-*-devel`.
+- `treeland` needs `dde-wlroots-devel`; build `dde-wlroots` first.
+
+### 4. Install the comps group
+
+`dde-desktop-comps` carries a local comps repository because COPR's Pulp
+storage cannot publish group metadata.  Install it before the group:
+
+```bash
+sudo dnf copr enable mozixun/Fedora-DDE-Remix
+sudo dnf install dde-desktop-comps
+sudo dnf groupinstall dde-desktop
+```
+
+When rebuilding the group metadata, upload the comps for each chroot:
+
+```bash
+copr-cli edit-chroot mozixun/Fedora-DDE-Remix/fedora-45-aarch64 \
+  --upload-comps dde-desktop-comps/comps.xml
+copr-cli edit-chroot mozixun/Fedora-DDE-Remix/fedora-45-x86_64 \
+  --upload-comps dde-desktop-comps/comps.xml
+```
+
+### 5. Verify the result
+
+Check that the signed-off architecture has the expected binary packages:
+
+```bash
+dnf --forcearch=aarch64 repoquery \
+  --repo=copr:copr.fedorainfracloud.org:mozixun:Fedora-DDE-Remix \
+  --available dde-shell dde-control-center dde-launchpad dde-file-manager \
+  dde-network-core deepin-font-manager deepin-face treeland
+```
+
+For a downloaded RPM, verify its payload architecture:
+
+```bash
+rpm -qp --qf '%{NAME} %{ARCH}\n' package.rpm
+```
+
+### Common failure messages
+
+| Message | Cause / fix |
+|---|---|
+| `No match for argument: cmake(Dtk6Core)` | `dtk6core-devel` is not published yet; wait for batch 1 and regenerate the repo |
+| `No match for argument: cmake(DDEShell)` | `dde-shell-devel` is not published yet; do not submit `dde-launchpad`/control-center/file-manager early |
+| `No match for argument: dde-tray-loader-devel` | Build and publish `dde-tray-loader` first |
+| `No match for argument: seetaface-boxes-devel` | Build `seetaface-boxes` before `seetaface-tracker` |
+| `unrecognized command-line option '-m64'` | The SeetaFace specs remove upstream's x86-only `-m64` under `%ifarch aarch64`; do not drop that block |
+| Very slow upload / COPR quota | Submit the theme and wallpaper `.spec` files instead of their SRPMs |
 
 ## Build order
 
