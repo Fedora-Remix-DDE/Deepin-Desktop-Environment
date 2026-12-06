@@ -1,6 +1,6 @@
 Name:           ddm
 Version:        0.5.0
-Release:        10%{?dist}
+Release:        11%{?dist}
 Summary:        Deepin Display Manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/linuxdeepin/ddm
@@ -68,8 +68,10 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
 %preun
 %systemd_preun ddm.service
 
-%postun
-%systemd_postun_with_restart ddm.service
+# No %postun restart: DDM is the running display manager.  Replacing the
+# binary is sufficient; restarting it would tear down the current Treeland
+# session.  This matches ddm's debian/rules, which installs no systemd/init
+# upgrade scripts.
 
 %files
 %license LICENSES/
@@ -94,6 +96,13 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
 %{_libdir}/cmake/DDM/
 
 %changelog
+* Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-11
+- Do not restart ddm.service during package upgrades.  Restarting the
+  display manager tears down the running Treeland session; the new
+  binary takes effect at the next boot or manual service restart.  This
+  matches ddm's debian/rules, which disables the systemd/init upgrade
+  scripts.
+
 * Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-10
 - Restart the global Treeland compositor after the last Treeland user
   session ends, instead of leaving the renderer running in the greeter
