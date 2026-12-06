@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 0ee66a2c86709c322df41a90ad4366a23072a407
-%global shortcommit 0ee66a2c
+%global commit 93e498fd70d8e2edcf8208e4d82b7d7568c29718
+%global shortcommit 93e498fd7
 
 Name:           treeland
 Version:        0.12.2
-Release:        22.20261206git%{shortcommit}%{?dist}
+Release:        23.20261206git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -190,6 +190,17 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-23.20261206git93e498fd7
+- Track treeland-enhanced 93e498fd7.  WSeat now owns client-visible key
+  repeat: it keeps the configured rate/delay, advertises a zero repeat
+  rate to keyboard clients so Chromium/XWayland do not run a second repeat
+  stream, and sends repeated wl_keyboard.key presses itself.
+- Route repeats of input-method-consumed keys through
+  WSeatKeyboardFilter so IMEs repeat them through their own virtual
+  keyboard; virtual-keyboard events are not repeated twice.
+- This makes long-press BackSpace and other repeatable keys work instead
+  of producing only one key press.
+
 * Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-22.20261206git0ee66a2c
 - Track treeland-enhanced master 0ee66a2c.  This includes the final
   window-centering and X11 client-position handling, the prelaunch
