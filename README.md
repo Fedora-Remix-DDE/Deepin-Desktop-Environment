@@ -33,6 +33,26 @@ file name follows the Fedora binary/source package name.
   specs here are therefore newer upstream releases (6.7.55) and supersede the
   older Fedora 44/rawhide `dtk6*` builds by EVR in COPR.
 
+## Non-upstream source policy
+
+Most packages consume a `linuxdeepin` tag archive.  The following are
+deliberately different and their package README states this explicitly:
+
+| Package | Source used here | Why it is not direct upstream |
+|---|---|---|
+| `treeland` | `Fedora-Remix-DDE/treeland-enhanced` | Fedora/Treeland integration fork |
+| `dde-wlroots` | `Fedora-DDE-Remix/dde-wlroots-enhanced` | Fedora wlroots fork used by Treeland |
+| `xdg-desktop-portal-dde` | `Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced` | Fedora/Treeland portal fork |
+| `dde-clipboard` | `LFRon/dde-clipboard-fix` | personal fix branch for large screenshot payloads |
+| `dde-services` | `linuxdeepin/dde-services` commit `f22b96b` | pinned snapshot, not a release tag |
+| `dde-desktop-comps` | local packaging | comps metadata is not an upstream RPM |
+| `openssl-compat`, `deepin-authenticate-compat` | local packaging | Fedora-only OpenSSL 3/4 shims |
+| `*-selinux` | local packaging | Fedora SELinux policy modules |
+
+Do not "fix" a fork package by pointing it back at `linuxdeepin` without
+checking the package README: the fork carries Fedora-specific integration that
+is not in the direct upstream tree.
+
 ## First DDE build guide
 
 This is the bootstrap order used for Fedora 45 COPR.  It assumes a clean COPR
