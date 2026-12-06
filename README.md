@@ -7,7 +7,7 @@ file name follows the Fedora binary/source package name.
 ## Conventions
 
 - Target: Fedora 45, x86_64 and aarch64, COPR (`mozixun/Fedora-DDE-Remix`).
-- 92 source packages in total, plus the dde-desktop comps group, including
+- 93 source packages in total, plus the dde-desktop comps group, including
   the SeetaFace stack used by `deepin-face`, the OCR engine and the Deepin
   applications.  Runtime packages from Fedora (for example `cryfs`, `fuse`
   and `vlc`) are listed in the comps group instead of being rebuilt here.
@@ -43,7 +43,8 @@ dtk6gui
 dtk6widget
 dtk6declarative
 dtk6systemsettings
-gsettings-qt
+gsettings-qt6
+gio-qt
 openssl-compat
 dareader
 deepin-pw-check
@@ -53,6 +54,7 @@ dde-daemon-selinux
 ddm
 ddm-selinux
 dde-desktop-comps
+dde-wlroots
 treeland
 dde-api
 dde-api-selinux
@@ -63,6 +65,7 @@ dde-services
 dde-application-manager
 dde-tray-loader
 dde-shell
+xdg-desktop-portal-dde
 dde-launchpad
 dde-polkit-agent
 dde-appearance
