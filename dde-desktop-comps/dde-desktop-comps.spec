@@ -1,6 +1,6 @@
 Name:           dde-desktop-comps
 Version:        6.2.1
-Release:        12%{?dist}
+Release:        13%{?dist}
 Summary:        Group metadata for the Deepin Desktop Environment
 License:        MIT
 URL:            https://github.com/Fedora-DDE-Remix/Deepin-Desktop-Environment
@@ -33,6 +33,10 @@ install -Dm644 %{SOURCE1} %{buildroot}%{_sysconfdir}/yum.repos.d/dde-desktop-com
 %config(noreplace) %{_sysconfdir}/yum.repos.d/dde-desktop-comps.repo
 
 %changelog
+* Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 6.2.1-13
+- Sync changelog wording with the packaged comps metadata; no functional
+  change.
+
 * Thu Dec 03 2026 mozixun <mozixun@fedoraproject.org> - 6.2.1-12
 - Use the Nirvana theme as the Deepin 25 default and keep the static
   Deepin wallpapers in the dde-desktop group.
