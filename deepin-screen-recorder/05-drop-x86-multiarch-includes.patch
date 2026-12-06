@@ -1,0 +1,20 @@
+--- a/src/src.pro
++++ b/src/src.pro
+@@ -94,7 +94,6 @@
+     #INCLUDEPATH += $$PREFIX/include/KF6/KGlobalAccel
+     #INCLUDEPATH += $$PREFIX/include/KF6/KI18n
+ 
+-    INCLUDEPATH += /usr/include/x86_64-linux-gnu/qt6/QtWidgets
+      # Add an alternative search path because of the incorrect dtk6widget.pc
+     INCLUDEPATH += /usr/include/dtk6/DWidget
+     
+--- a/tests/ut_screen_shot_recorder/ut_screen_shot_recorder.pro
++++ b/tests/ut_screen_shot_recorder/ut_screen_shot_recorder.pro
+@@ -9,7 +9,6 @@
+             ../compat \
+             /usr/include/gstreamer-1.0 \
+             /usr/include/glib-2.0 \
+-            /usr/lib/x86_64-linux-gnu/glib-2.0/include \
+             /usr/include/KWayland \
+             /usr/include/opencv_mobile \
+             ../../3rdparty/libcam/libcam/ \

@@ -1,6 +1,6 @@
 Name:           deepin-screen-recorder
 Version:        6.7.4
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Screen capture and recording tool for the Deepin desktop
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT AND CC-BY-4.0 AND CC0-1.0
 URL:            https://github.com/linuxdeepin/deepin-screen-recorder
@@ -8,6 +8,7 @@ Source0:        %{url}/archive/%{version}/deepin-screen-recorder-%{version}.tar.
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-screen-recorder/01-use-qt-host-tools.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-screen-recorder/03-use-system-libs.patch
 Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-screen-recorder/04-fix-desktop-entry.patch
+Patch3:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-screen-recorder/05-drop-x86-multiarch-includes.patch
 
 BuildRequires:  gcc-c++
 BuildRequires:  make
@@ -108,6 +109,10 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/
 
 %changelog
+* Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 6.7.4-2
+- Drop Debian multiarch include paths that only exist on x86_64.
+  They are not used on Fedora and must not leak into other arches.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.7.4-1
 - Update to 6.7.4.
 - Drop the libcam encoder FFmpeg 7 patch; upstream removed that bundled
