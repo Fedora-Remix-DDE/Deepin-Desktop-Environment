@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit b1a67a6c63595271afabf231729fc7a111962437
-%global shortcommit b1a67a6
+%global commit 0ee66a2c86709c322df41a90ad4366a23072a407
+%global shortcommit 0ee66a2c
 
 Name:           treeland
 Version:        0.12.2
-Release:        18.20261205git%{shortcommit}%{?dist}
+Release:        22.20261206git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -190,6 +190,41 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-22.20261206git0ee66a2c
+- Track treeland-enhanced master 0ee66a2c.  This includes the final
+  window-centering and X11 client-position handling, the prelaunch
+  splash switch defaulting to off, the fractional Gdk/UnscaledDPI fix,
+  and the pointer-drag hover/release fix.
+- The local logo-resource patch still applies cleanly; no patch changes
+  are needed.
+
+* Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-21.20261206git0f44f5c8e
+- Track treeland-enhanced 0f44f5c8e: keep the window-centering and
+  prelaunch-splash defaults, and re-apply an X11 client position after the
+  compositor-side titlebar appears.  This honors Qt/VLC client-area
+  coordinates instead of shifting the content down by the titlebar.
+- Explicit X11 positions remain authoritative; no application is forcibly
+  centered when it declared a position.
+
+* Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-20.20261206gitce28ec82d
+- Track treeland-enhanced ce28ec82d: keep the window-centering and
+  parent-dialog placement changes, and default the global prelaunch
+  splash switch to off so a new session does not show startup splash
+  placeholders unless the user opts in through DConfig.
+- Explicit DConfig values are preserved; the per-app splash switch keeps
+  its existing default so enabling the global switch restores the old
+  behavior.
+
+* Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-19.20261206git27fc69e6c
+- Track treeland-enhanced 27fc69e6c, which centers every automatic
+  toplevel instead of cascading by appId.  GTK4 second windows,
+  parentless dialogs such as the trash confirmation, and XWayland
+  windows without an explicit position now center on the work area.
+- Center transient dialogs on their parent output using the final
+  placement size, and make the one-shot placement state per wrapper so
+  restoring a window or moving it between outputs does not re-center it.
+- Expect dde-wlroots 0.20.2-6 with the stock pointer-grab replacement.
+
 * Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-18.20261205gitb1a67a6
 - Track treeland-enhanced b1a67a6, which folds the pointer-drag hover fix
   into Waylib and drops the local DnD patch.
