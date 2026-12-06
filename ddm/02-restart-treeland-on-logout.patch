@@ -1,0 +1,170 @@
+diff --git a/src/daemon/Display.cpp b/src/daemon/Display.cpp
+index 53c8aca..e015669 100644
+--- a/src/daemon/Display.cpp
++++ b/src/daemon/Display.cpp
+@@ -43,6 +43,7 @@
+ #include <QFile>
+ #include <QLocalSocket>
+ #include <QScopeGuard>
++#include <QTimer>
+ 
+ #include <pwd.h>
+ #include <qstringliteral.h>
+@@ -50,6 +51,8 @@
+ #include <sys/time.h>
+ #include <unistd.h>
+ #include <linux/vt.h>
++#include <algorithm>
++#include <memory>
+ #include <utility>
+ 
+ #define STRINGIFY(x) #x
+@@ -230,6 +233,62 @@ namespace DDM {
+         emit stopped();
+     }
+ 
++    void Display::restartTreelandOnGreeterVt()
++    {
++        if (!m_treeland->isStarted())
++            return;
++
++        QPointer<DdeSeatdControl> seatd = daemonApp->seatdControl();
++        if (!seatd)
++            return;
++
++        if (seatd->activeVt() == terminalId) {
++            if (!m_treeland->restart())
++                qCritical() << "Failed to restart Treeland on greeter VT" << terminalId;
++            return;
++        }
++
++        // The new Treeland process takes the current VT as its seat client
++        // session.  It must not inherit the user session's VT, otherwise the
++        // next login cannot create a grouped VT on that number.
++        auto connection = std::make_shared<QMetaObject::Connection>();
++        auto restarted = std::make_shared<bool>(false);
++
++        *connection = connect(seatd, &DdeSeatdControl::vtChanged, this,
++                              [this, connection, restarted](int, int newVt) {
++                                  if (*restarted || newVt != terminalId)
++                                      return;
++                                  *restarted = true;
++                                  disconnect(*connection);
++                                  if (!m_treeland->restart())
++                                      qCritical() << "Failed to restart Treeland on greeter VT"
++                                                  << terminalId;
++                              });
++
++        if (!seatd->requestSwitchVt(terminalId)) {
++            disconnect(*connection);
++            qCritical() << "Failed to switch to greeter VT" << terminalId
++                        << "- leaving Treeland running";
++            return;
++        }
++
++        QTimer::singleShot(5000, this, [this, seatd, connection, restarted] {
++            if (*restarted)
++                return;
++            if (!seatd)
++                return;
++            *restarted = true;
++            disconnect(*connection);
++            if (seatd->activeVt() == terminalId) {
++                if (!m_treeland->restart())
++                    qCritical() << "Failed to restart Treeland on greeter VT" << terminalId;
++                return;
++            }
++            qCritical() << "Timed out waiting for greeter VT" << terminalId
++                        << "- leaving Treeland running";
++        });
++    }
++
+     void Display::connected(QLocalSocket *socket) {
+         // send logged in users (for possible crash recovery)
+         SocketWriter writer(socket);
+@@ -429,12 +488,22 @@ namespace DDM {
+         }
+ 
+         connect(auth, &Auth::sessionFinished, this, [this, auth]() {
++            const bool restartTreeland =
++                auth->type == Treeland
++                && auth->sessionOpened
++                && std::none_of(auths.cbegin(), auths.cend(), [auth](Auth *other) {
++                       return other != auth;
++                   });
++
+             qWarning() << "Session for user" << auth->user << "finished";
+             auths.removeAll(auth);
+             daemonApp->displayManager()->RemoveSession(auth->sessionId);
+             if (auth->type == Treeland)
+                 daemonApp->seatdControl()->destroyGroupVt(auth->tty);
+             delete auth;
++
++            if (restartTreeland)
++                restartTreelandOnGreeterVt();
+         });
+         daemonApp->displayManager()->AddSession(sessionId, name, auth->user, auth->tty);
+         daemonApp->displayManager()->setLastSession(sessionId);
+diff --git a/src/daemon/Display.h b/src/daemon/Display.h
+index fa9d41e..00836c3 100644
+--- a/src/daemon/Display.h
++++ b/src/daemon/Display.h
+@@ -140,6 +140,12 @@ namespace DDM {
+          */
+         bool startAutologin();
+ 
++        /**
++         * Switch to the greeter VT and restart Treeland after the last
++         * Treeland user session has ended.
++         */
++        void restartTreelandOnGreeterVt();
++
+         /**
+          * Remember the user and optionally the session of a successful
+          * login. ddm owns this state and hands it to the greeter.
+diff --git a/src/daemon/TreelandDisplayServer.cpp b/src/daemon/TreelandDisplayServer.cpp
+index 86a8147..0cb7b53 100644
+--- a/src/daemon/TreelandDisplayServer.cpp
++++ b/src/daemon/TreelandDisplayServer.cpp
+@@ -75,6 +75,23 @@ void TreelandDisplayServer::stop() {
+     m_started = false;
+ }
+ 
++bool TreelandDisplayServer::restart() {
++    // Check flag
++    if (!m_started)
++        return false;
++
++    // Restart treeland service.  The DDM socket server stays alive, so the
++    // new Treeland process reconnects and receives ShowGreeter.
++    QDBusInterface systemd("org.freedesktop.systemd1", "/org/freedesktop/systemd1", "org.freedesktop.systemd1.Manager", QDBusConnection::systemBus());
++    const QDBusMessage reply = systemd.call("RestartUnit", "treeland.service", "replace");
++    if (reply.type() == QDBusMessage::ErrorMessage) {
++        qCritical() << "Failed to restart treeland.service:" << reply.errorMessage();
++        return false;
++    }
++
++    return true;
++}
++
+ void TreelandDisplayServer::activateUser(const QString &user, const QString &xdgSessionId) {
+     qDebug("Send greeter activation: user=%s xdgSessionId=%s sockets=%lld",
+            qPrintable(user), qPrintable(xdgSessionId), static_cast<long long>(m_greeterSockets.size()));
+diff --git a/src/daemon/TreelandDisplayServer.h b/src/daemon/TreelandDisplayServer.h
+index fe156bf..4c0e21e 100644
+--- a/src/daemon/TreelandDisplayServer.h
++++ b/src/daemon/TreelandDisplayServer.h
+@@ -21,9 +21,13 @@ namespace DDM {
+     public Q_SLOTS:
+         bool start();
+         void stop();
++        bool restart();
+         void activateUser(const QString &user, const QString &xdgSessionId);
+         void onLoginFailed(const QString &user);
+ 
++    public:
++        bool isStarted() const { return m_started; }
++
+     private:
+         SocketServer *m_socketServer;
+         QList<QLocalSocket *> m_greeterSockets;

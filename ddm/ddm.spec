@@ -1,6 +1,6 @@
 Name:           ddm
 Version:        0.5.0
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Deepin Display Manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/linuxdeepin/ddm
@@ -9,6 +9,7 @@ Source1:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Source2:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/ddm.pam
 Source3:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/ddm-autologin.pam
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/02e1bdb0b632479ff9d20479982c5abbba7abf84/ddm/01-fedora-kmscon-conflict.patch
+Patch1:         02-restart-treeland-on-logout.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -93,6 +94,12 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
 %{_libdir}/cmake/DDM/
 
 %changelog
+* Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-10
+- Restart the global Treeland compositor after the last Treeland user
+  session ends, instead of leaving the renderer running in the greeter
+  session.  Switch to the greeter VT first and keep the DDM socket alive
+  so the new Treeland reconnects and receives ShowGreeter.
+
 * Fri Nov 27 2026 Fedora DDE Remix contributors - 0.5.0-9
 - Require the seat daemon used by ddm.service.
 - Order against and conflict with kmscon on DDM's configured initial VT.
