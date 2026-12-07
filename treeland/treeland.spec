@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit a0232e92b8a572263d463f19136003b3ea093053
-%global shortcommit a0232e92
+%global commit 44a2fbfd0c44179bc8645d2fbcc20f3d5189f988
+%global shortcommit 44a2fbf
 
 Name:           treeland
 Version:        0.12.2
-Release:        25.20261207git%{shortcommit}%{?dist}
+Release:        26.20261207git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -190,6 +190,20 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-26.20261207git44a2fbf
+- Track treeland-enhanced 44a2fbf.  Fix fcitx5 candidate-window placement
+  in XWayland applications at fractional scaling.
+- A parentless override-redirect X11 window (the XCB input window fcitx5
+  creates with _NET_WM_WINDOW_TYPE_COMBO) was treated as an automatic
+  toplevel and centered on the output.  Treat it as client-positioned,
+  follow its implicitPosition() when it moves, and never echo scene
+  coordinates back as an X11 configure.
+- Popups that do have an X11 parent keep the parent-relative anchor, so
+  X11 menus and tooltips are unchanged.  At 125% a candidate window at
+  X11 root coordinates 45,162 is now rendered at scene 36,129.6, i.e.
+  physical 45,162 instead of the output center.
+- This release supersedes 25.
+
 * Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-25.20261207gita0232e92
 - Track treeland-enhanced a0232e92.  Fix XWayland initial placement at
   fractional scaling: convert the client position after surfaceSizeRatio
