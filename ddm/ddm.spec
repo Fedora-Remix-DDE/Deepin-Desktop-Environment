@@ -1,6 +1,6 @@
 Name:           ddm
 Version:        0.5.0
-Release:        11%{?dist}
+Release:        12%{?dist}
 Summary:        Deepin Display Manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/linuxdeepin/ddm
@@ -96,6 +96,16 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
 %{_libdir}/cmake/DDM/
 
 %changelog
+* Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-12
+- Wait for the systemd user manager to exit before restarting Treeland.
+  TerminateSession() only kills the logind session scope; dde-shell and the
+  other DDE services run under user@UID.service, so the next login could race
+  with the old stop jobs and fail to start dde-session.target.  Terminate the
+  whole user for the last single-mode Treeland session, block new logins
+  during teardown, and only then switch to the greeter VT and restart
+  treeland.service.
+- Skip the teardown wait and Treeland restart during system shutdown.
+
 * Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-11
 - Do not restart ddm.service during package upgrades.  Restarting the
   display manager tears down the running Treeland session; the new
