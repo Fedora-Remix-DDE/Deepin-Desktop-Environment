@@ -1,10 +1,10 @@
-%global commit 3898363dd77cc165cbd09e821ffb93ab1cc706bb
-%global shortcommit 3898363
+%global commit 9df3c9cb3fa1bba7e174ac2b617cf9643551c075
+%global shortcommit 9df3c9c
 %global debug_package %{nil}
 
 Name:           dde-wlroots
 Version:        0.20.2
-Release:        6.20261205git%{shortcommit}%{?dist}
+Release:        7.20261207git%{shortcommit}%{?dist}
 Summary:        Static wlroots build for Treeland and Waylib
 License:        MIT AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-DDE-Remix/dde-wlroots-enhanced
@@ -87,6 +87,21 @@ build Treeland and Waylib.  There is no dde-wlroots shared library.
 %{_libdir}/pkgconfig/dde-wlroots.pc
 
 %changelog
+* Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-7.20261207git9df3c9c
+- Track dde-wlroots-enhanced 9df3c9c.  Align the Vulkan renderer's
+  first-acquire and ownership paths with the Vulkan specification.
+- Start the first render-buffer acquire from UNDEFINED (the image is
+  created with that layout and the first use overwrites it); keep
+  GENERAL for later acquires.
+- Start the first DMA-BUF readback from GENERAL, matching the producer's
+  layout.  PREINITIALIZED is only valid for linear tiling.
+- Skip the FOREIGN ownership round-trip for textures imported from the
+  renderer's own render buffers; they are already graphics-owned.  Client
+  DMA-BUF textures keep the FOREIGN round-trip.
+- Clear the two-pass blend image on first use so uninitialized 16F
+  NaN/inf values cannot contaminate otherwise opaque output.
+- This release supersedes 6.
+
 * Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-6.20261205git3898363
 - Track dde-wlroots-enhanced 3898363, which folds stock pointer-grab
   replacement into upstream and drops the local restore patch.
