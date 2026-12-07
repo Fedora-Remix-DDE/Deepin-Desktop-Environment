@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 0ee66a2c86709c322df41a90ad4366a23072a407
-%global shortcommit 0ee66a2c8
+%global commit a0232e92b8a572263d463f19136003b3ea093053
+%global shortcommit a0232e92
 
 Name:           treeland
 Version:        0.12.2
-Release:        24.20261206git%{shortcommit}%{?dist}
+Release:        25.20261207git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -190,6 +190,20 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-25.20261207gita0232e92
+- Track treeland-enhanced a0232e92.  Fix XWayland initial placement at
+  fractional scaling: convert the client position after surfaceSizeRatio
+  has been initialized, so a physical X11 position is not stored as
+  logical and scaled a second time.
+- Honor ICCCM USPosition/PPosition and ConfigureRequest position flags
+  instead of treating any non-zero creation coordinate as an explicit
+  position; fully positionless windows now stay on the automatic
+  centering path.  Preserve fractional scene coordinates and defer
+  initial placement while a window is still below its minimum size.
+- Preserve the current X11 position when replying to a ConfigureRequest
+  before the first placement, and keep finite maximum-size hints.
+- This release supersedes 24.
+
 * Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-24.20261206git0ee66a2c8
 - Restore the clean treeland-enhanced snapshot at 0ee66a2c8 after
   mistakenly shipping the 93e498fd7 key-repeat change.
