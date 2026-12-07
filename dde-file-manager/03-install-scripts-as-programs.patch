@@ -1,0 +1,26 @@
+diff --git a/src/apps/dde-file-manager/CMakeLists.txt b/src/apps/dde-file-manager/CMakeLists.txt
+index 2937ff0..1f80c9b 100644
+--- a/src/apps/dde-file-manager/CMakeLists.txt
++++ b/src/apps/dde-file-manager/CMakeLists.txt
+@@ -51,7 +51,7 @@ target_link_options(${PROJECT_NAME} PRIVATE -pie)
+ install(TARGETS ${PROJECT_NAME} DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
+ 
+ # sh
+-install(FILES dde-property-dialog DESTINATION bin)
++install(PROGRAMS dde-property-dialog DESTINATION bin)
+ 
+ # desktop
+ install(FILES dde-file-manager.desktop DESTINATION share/applications)
+diff --git a/src/external/dde-shell-plugins/panel-desktop/CMakeLists.txt b/src/external/dde-shell-plugins/panel-desktop/CMakeLists.txt
+index 7230e7d..4acd91e 100644
+--- a/src/external/dde-shell-plugins/panel-desktop/CMakeLists.txt
++++ b/src/external/dde-shell-plugins/panel-desktop/CMakeLists.txt
+@@ -43,7 +43,7 @@ ds_install_package(PACKAGE org.deepin.ds.desktop TARGET ds-panel-desktop)
+ install(FILES data/com.deepin.dde.desktop.service DESTINATION share/dbus-1/services)
+ 
+ # computer and trash
+-install(FILES data/applications/dfm-trash.sh DESTINATION bin/)
++install(PROGRAMS data/applications/dfm-trash.sh DESTINATION bin/)
+ install(FILES data/applications/dde-computer.desktop DESTINATION share/applications/)
+ install(FILES data/applications/dde-trash.desktop DESTINATION share/applications/)
+ install(FILES data/applications/dde-home.desktop DESTINATION share/applications/)

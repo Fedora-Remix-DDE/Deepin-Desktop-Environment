@@ -1,6 +1,6 @@
 Name:           dde-file-manager
 Version:        6.6.13
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        File manager for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-file-manager
@@ -9,6 +9,7 @@ Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-file-manager/02-pc-remove-libappimage.patch
 # Keep the event converter callback in one shared framework definition.
 Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/02e1bdb0b632479ff9d20479982c5abbba7abf84/dde-file-manager/0001-dpf-centralize-event-converter.patch
+Patch3:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-file-manager/03-install-scripts-as-programs.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -140,7 +141,7 @@ fi
 %{_bindir}/dde-file-manager
 %{_bindir}/dde-file-manager-daemon
 %{_bindir}/dde-file-manager-pkexec
-%{_bindir}/dde-property-dialog
+%attr(0755,root,root) %{_bindir}/dde-property-dialog
 %{_bindir}/dde-file-dialog
 %{_bindir}/dde-select-dialog-x11
 %{_bindir}/dde-select-dialog-wayland
@@ -216,12 +217,17 @@ fi
 %{_datadir}/applications/dde-computer.desktop
 %{_datadir}/applications/dde-trash.desktop
 %{_datadir}/applications/dde-home.desktop
-%{_bindir}/dfm-trash.sh
+%attr(0755,root,root) %{_bindir}/dfm-trash.sh
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-computer/
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-home/
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-trash/
 
 %changelog
+* Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-2
+- Install dfm-trash.sh and dde-property-dialog as executable programs.
+  The 0644 trash helper made the desktop Trash icon fail with systemd
+  203/EXEC before it could open trash:///.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-1
 - Update to 6.6.13.
 - Refresh the libappimage disable patch; upstream now casts the

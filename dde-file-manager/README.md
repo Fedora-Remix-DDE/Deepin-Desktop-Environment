@@ -24,6 +24,17 @@ The installed `dfm6-base.pc` must not advertise a private dependency that
 Fedora does not provide. Removing `libappimage` from `Requires.private` keeps
 downstream pkg-config users buildable.
 
+### `03-install-scripts-as-programs.patch`
+Upstream installs `dfm-trash.sh` and `dde-property-dialog` with
+`install(FILES ... DESTINATION bin)`, which gives them mode `0644`.
+`dfm-trash.sh` backs the desktop Trash icon, so the DDE application launcher
+starts a systemd transient unit whose `ExecStart` cannot execute the
+non-executable script and fails with `203/EXEC`.  The Trash icon therefore
+does nothing before `dfm-trash.sh` can call `xdg-open trash:///`.  The patch
+switches both scripts to `install(PROGRAMS ...)`, which installs them `0755`.
+The spec also pins `%attr(0755,root,root)` on both files so a future upstream
+regression cannot silently bring back the broken mode.
+
 ## Build notes
 
 The spec builds the framework, libraries, services plugins and desktop
