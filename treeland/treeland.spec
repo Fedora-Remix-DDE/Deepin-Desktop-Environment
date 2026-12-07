@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 44a2fbfd0c44179bc8645d2fbcc20f3d5189f988
-%global shortcommit 44a2fbf
+%global commit 283b6dc1ee9dd0a0579e4eee9355e39b1808125c
+%global shortcommit 283b6dc
 
 Name:           treeland
 Version:        0.12.2
-Release:        26.20261207git%{shortcommit}%{?dist}
+Release:        27.20261207git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -190,6 +190,24 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-27.20261207git283b6dc
+- Track treeland-enhanced 283b6dc.  Harden the Vulkan render-target
+  lifecycle and reduce per-output depth memory.
+- Invalidate every cached BufferData when a swapchain is replaced, so
+  QRhi image views are destroyed while the old wlroots VkImages are
+  still alive; this also covers format-only changes that do not call
+  setSize().
+- Share one depth-stencil attachment between the main, preserve and
+  backdrop targets, and rebuild a cached target when Qt's 2D depth usage
+  changes.  A single-source blitter now runs without a depth attachment.
+- Accept sampled-only canvas images for the direct backdrop path; keep
+  the copy path fail-closed when neither transfer nor sampling is
+  available.
+- Drain Vulkan retirements after the swap jobs once the frame has
+  completed, disable cursor-renderer buffer caching, and fail fast on
+  Qt/wlroots renderer mismatches or RHI initialization errors.
+- This release supersedes 26.
+
 * Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-26.20261207git44a2fbf
 - Track treeland-enhanced 44a2fbf.  Fix fcitx5 candidate-window placement
   in XWayland applications at fractional scaling.
