@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 283b6dc1ee9dd0a0579e4eee9355e39b1808125c
-%global shortcommit 283b6dc
+%global commit c158ca8f3a918db4056376e02bd0a144f12eaf1b
+%global shortcommit c158ca8
 
 Name:           treeland
 Version:        0.12.2
-Release:        28.20261207git%{shortcommit}%{?dist}
+Release:        29.20261207git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -190,6 +190,17 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-29.20261207gitc158ca8
+- Squash the Vulkan render-target/depth hardening into the main
+  "feat(vulkan): enhance the Vulkan backend" commit.  The source tree is
+  identical to release 28; only the commit history and packaged commit
+  metadata change.
+- Rebuild against dde-wlroots 0.20.2-7, which aligns the Vulkan
+  first-acquire/readback layouts with the Vulkan specification, avoids
+  the FOREIGN ownership round-trip for internal render-buffer textures,
+  and clears the two-pass blend image on first use.
+- Release 28's COPR build was canceled; this release supersedes 28.
+
 * Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-28.20261207git283b6dc
 - Rebuild against dde-wlroots 0.20.2-7, which aligns the Vulkan
   first-acquire/readback layouts with the Vulkan specification, avoids
