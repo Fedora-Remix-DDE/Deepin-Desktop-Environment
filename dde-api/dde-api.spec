@@ -2,11 +2,12 @@
 
 Name:           dde-api
 Version:        6.2.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Go language bindings and helper services for dde-daemon
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-api
 Source0:        %{url}/archive/%{version}/dde-api-%{version}.tar.gz
+Source1:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-api/90-dde-api.preset
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-api/01-fedora-locale-helper.patch
 
 BuildRequires:  golang
@@ -63,6 +64,7 @@ export GOFLAGS="-mod=mod"
 export GOPATH=%{_builddir}/gopath
 make DESTDIR=%{buildroot} install-binary install-misc INSTALL_LOCALE_HELPER=1 SYSTEMD_SERVICE_DIR=%{_unitdir} LIBDIR=%{_prefix}/lib
 install -Dm644 misc/sysusers/deepin-daemon.conf %{buildroot}%{_sysusersdir}/deepin-daemon.conf
+install -Dm644 %{SOURCE1} %{buildroot}%{_presetdir}/90-dde-api.preset
 sed -i 's|set(DDE_API_INCLUDE_DIRS "/usr/include")|set(DDE_API_INCLUDE_DIRS "")|' %{buildroot}%{_datadir}/cmake/DDEAPI/DDEAPIConfig.cmake
 
 # Drop the Debian sudo-group exception from polkit's unused state directory.
@@ -89,6 +91,7 @@ rmdir %{buildroot}%{_var}/lib/polkit-1/rules.d \
 %{_unitdir}/deepin-shutdown-sound.service
 %{_unitdir}/deepin-sound-theme-player.service
 %{_unitdir}/deepin-locale-helper.service
+%{_presetdir}/90-dde-api.preset
 
 %files devel
 %{_includedir}/dde-api/
@@ -96,6 +99,11 @@ rmdir %{buildroot}%{_var}/lib/polkit-1/rules.d \
 
 %post
 %systemd_post deepin-login-sound.service deepin-shutdown-sound.service deepin-api-device.service deepin-sound-theme-player.service deepin-locale-helper.service
+# The systemd post macro only applies presets on first install.  Repair
+# systems upgraded from versions where the helper was left disabled.
+if [ $1 -ge 2 ] && [ -d /run/systemd/system ] && [ -x /usr/bin/systemctl ]; then
+    systemctl preset deepin-locale-helper.service >/dev/null 2>&1 || :
+fi
 
 %preun
 %systemd_preun deepin-login-sound.service deepin-shutdown-sound.service deepin-api-device.service deepin-sound-theme-player.service deepin-locale-helper.service
@@ -104,6 +112,12 @@ rmdir %{buildroot}%{_var}/lib/polkit-1/rules.d \
 %systemd_postun_with_restart deepin-login-sound.service deepin-shutdown-sound.service deepin-api-device.service deepin-sound-theme-player.service deepin-locale-helper.service
 
 %changelog
+* Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 6.2.2-2
+- Ship a systemd preset for deepin-locale-helper.service and reapply it on
+  upgrade.  Fedora's 99-default-disable.preset left the unit disabled, so
+  the dbus-org.deepin.dde.LocaleHelper1.service alias was never created and
+  LangSelector could not activate the locale helper.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.2.2-1
 - Update to 6.2.2.
 * Fri Nov 27 2026 Fedora DDE Remix contributors - 6.2.1-9
