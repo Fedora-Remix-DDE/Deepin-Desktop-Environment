@@ -12,38 +12,58 @@ only conflicted with `getty@ttyN`, so both could own the VT. The patch adds
 `kmsconvt@tty${DDM_INITIAL_VT}.service` to `Conflicts=` and `After=`, matching
 Fedora's console stack.
 
-### `02-restart-treeland-on-logout.patch`
+### `02-ddm-session-lifecycle.patch`
+This is the independent upstream-lifecycle part of the fix:
+
+- `DisplayManager::findUserByVt()` no longer defaults every unknown VT to the
+  `dde` greeter.  The old unconditional fallback made
+  `findTreelandUserByVt()` classify every Treeland VT as a greeter VT and send
+  `switchToGreeter()` to the old compositor during login/logout VT changes.
+- `Display::unlock()` only reports `loginFailed` when PAM authentication
+  fails.  A correct password with no active session is not a wrong password;
+  it must not make the greeter display "Password is incorrect".
+- `Display::start()` starts the DDM socket server before Treeland, so Treeland
+  cannot miss the greeter socket during startup and fall back to a standalone
+  lock screen.
+
+### `03-restart-treeland-on-logout.patch`
 After the last Treeland user logs out, DDM must show the greeter on the
 greeter VT instead of leaving the old user session as the active compositor
-session.  Restarting Treeland too early is not enough: `TerminateSession()`
-only kills the logind `session-N.scope`, while `dde-shell`,
-`dde-session-daemon`, `dde-application-manager` and the rest of DDE run under
-`user@UID.service`.  If the next login starts while that user manager is still
-processing the old stop jobs, systemd rejects the new `dde-session.target`
-start job because `dde-session-pre.target`/`dde-shell` still have stop jobs
-queued.
+session.  `TerminateSession()` only kills the logind `session-N.scope`, while
+`dde-shell`, `dde-session-daemon`, `dde-application-manager` and the rest of
+DDE run under `user@UID.service`.
 
-The patch therefore fully tears down the old user before restarting Treeland:
+The logout sequence is:
 
-- calls logind `TerminateSession()` first, so DDE's
-  `dde-session-manager.service` `ExecStopPost` and
-  `dde-session-shutdown.target` can stop the user services in order;
-- after a short grace period escalates to logind `TerminateUser()`, then
+- stop `treeland.service` **before** terminating the session, so the old
+  compositor cannot paint its lock screen when `SessionRemoved` arrives;
+- wait until `treeland.service` is really inactive;
+- call logind `TerminateSession()`, then escalate to `TerminateUser()` and
   `KillUser(..., SIGKILL)` for any remaining processes;
-- stops `user@UID.service` directly if it is still active afterwards;
-- waits until the old logind session is gone and `user@UID.service` is no
+- stop `user@UID.service` directly if it is still active;
+- wait until the old logind session is gone and `user@UID.service` is no
   longer active/activating/deactivating;
-- only then destroys the old grouped VT and restarts `treeland.service`, so
-  the new greeter never appears while the old user manager is still around;
-- ignores login and autologin during teardown/restart instead of reporting a
-  password failure, because no authentication has been attempted;
-- skips the teardown and restart while the system is shutting down or
+- reset `treeland.service` failed/start-limit state, start a fresh Treeland
+  on the greeter VT and wait for its socket connection.  `dde-seatd` does not
+  broadcast `vtChanged` while no libseat client (Treeland) is attached, so
+  DDM also queries and polls the real active VT instead of waiting only for
+  that signal;
+- ignore VT-driven `switchToGreeter()`/`switchToUser()` calls and
+  login/autologin during teardown/restart, since no authentication has been
+  attempted;
+- skip the teardown and restart while the system is shutting down or
   rebooting.
 
 For a logout initiated by DDE itself (for example
-`SessionManager1.RequestLogout()`), DDM sees the session end, performs the
-same forced teardown, and only then restarts Treeland.  The greeter therefore
-appears only after the old user manager is really gone.
+`SessionManager1.RequestLogout()`), DDM sees the session end and performs the
+same teardown before starting Treeland.
+
+Multi-user sessions are handled independently: each logging-out UID gets a
+per-user `TerminateSession` -> `TerminateUser` -> `KillUser` -> `StopUnit`
+teardown and its grouped VT is removed when that UID is gone.  Other UIDs are
+neither killed nor blocked, and their VT switches are still processed.
+Treeland itself is stopped/restarted only when the last opened Treeland
+session is gone.
 
 ## Build notes
 

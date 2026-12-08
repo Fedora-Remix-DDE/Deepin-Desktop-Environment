@@ -1,5 +1,42 @@
+diff --git a/src/daemon/DdeSeatdControl.cpp b/src/daemon/DdeSeatdControl.cpp
+index f871f34..92f718a 100644
+--- a/src/daemon/DdeSeatdControl.cpp
++++ b/src/daemon/DdeSeatdControl.cpp
+@@ -285,6 +285,20 @@ int DdeSeatdControl::activeVt() {
+     return m_activeVt;
+ }
+ 
++int DdeSeatdControl::refreshActiveVt() {
++    // dde-seatd only broadcasts VT changes while a libseat client (Treeland)
++    // is attached.  After Treeland is stopped, a requested VT switch can
++    // succeed without ever emitting vtChanged, so callers that control the
++    // compositor lifecycle must be able to query the real active VT.
++    const int vt = queryActiveVt();
++    if (vt > 0) {
++        m_activeVt = vt;
++        if (m_pendingVt == vt)
++            m_pendingVt = -1;
++    }
++    return vt;
++}
++
+ int DdeSeatdControl::findAvailableVt() {
+     const int fd = connectUnixSocket(controlSocketPath);
+     if (fd == -1)
+diff --git a/src/daemon/DdeSeatdControl.h b/src/daemon/DdeSeatdControl.h
+index bd80589..b5ab726 100644
+--- a/src/daemon/DdeSeatdControl.h
++++ b/src/daemon/DdeSeatdControl.h
+@@ -20,6 +20,7 @@ public:
+     void disconnectEventSocket();
+ 
+     int activeVt();
++    int refreshActiveVt();
+     int findAvailableVt();
+     bool requestSwitchVt(int vt);
+ 
 diff --git a/src/daemon/Display.cpp b/src/daemon/Display.cpp
-index 53c8aca..cfe27cd 100644
+index 3d3adb0..8dd98fb 100644
 --- a/src/daemon/Display.cpp
 +++ b/src/daemon/Display.cpp
 @@ -39,17 +39,27 @@
@@ -30,7 +67,7 @@ index 53c8aca..cfe27cd 100644
  #include <utility>
  
  #define STRINGIFY(x) #x
-@@ -118,6 +128,219 @@ namespace DDM {
+@@ -118,6 +128,227 @@ namespace DDM {
          return daemonApp->seatdControl()->findAvailableVt();
      }
  
@@ -139,18 +176,6 @@ index 53c8aca..cfe27cd 100644
 +        return value.isValid() && value.toBool();
 +    }
 +
-+    static bool isLastTreelandSession(const QList<Auth *> &auths, Auth *auth)
-+    {
-+        if (!auth || auth->type != Display::Treeland || !auth->sessionOpened)
-+            return false;
-+
-+        // Ignore concurrent authentication attempts: only another opened
-+        // session means the display is still in use.
-+        return std::none_of(auths.cbegin(), auths.cend(), [auth](Auth *other) {
-+            return other != auth && other->sessionOpened;
-+        });
-+    }
-+
 +    static bool terminateSession(const QString &sessionId)
 +    {
 +        if (sessionId.isEmpty() || !Logind::isAvailable())
@@ -247,15 +272,38 @@ index 53c8aca..cfe27cd 100644
 +        return true;
 +    }
 +
++    static bool resetFailedUnit(const QString &unit)
++    {
++        QDBusInterface manager(QStringLiteral("org.freedesktop.systemd1"),
++                               QStringLiteral("/org/freedesktop/systemd1"),
++                               QStringLiteral("org.freedesktop.systemd1.Manager"),
++                               QDBusConnection::systemBus());
++        if (!manager.isValid())
++            return false;
++
++        const QDBusMessage reply =
++            manager.call(QStringLiteral("ResetFailedUnit"), unit);
++        if (reply.type() == QDBusMessage::ErrorMessage) {
++            qWarning() << "[Display] ResetFailedUnit failed for" << unit
++                       << ":" << reply.errorMessage();
++            return false;
++        }
++
++        return true;
++    }
++
      Display::Display(SeatManager *parent, QString name)
          : QObject(parent)
          , name(name)
-@@ -208,6 +431,13 @@ namespace DDM {
+@@ -217,6 +448,16 @@ namespace DDM {
          if (!m_started)
              return;
  
 +        if (m_logoutTimer)
 +            m_logoutTimer->stop();
++        if (m_userLogoutTimer)
++            m_userLogoutTimer->stop();
++        m_userLogouts.clear();
 +        m_logoutState = LogoutState::None;
 +        m_logoutUid = 0;
 +        m_logoutSessionId.clear();
@@ -264,16 +312,173 @@ index 53c8aca..cfe27cd 100644
          for (auto *auth : std::as_const(auths)) {
              disconnect(auth, &Auth::sessionFinished, nullptr, nullptr);
              delete auth;
-@@ -230,7 +460,239 @@ namespace DDM {
+@@ -239,14 +480,479 @@ namespace DDM {
          emit stopped();
      }
  
++    bool Display::isUserLoggingOut(const QString &user) const
++    {
++        for (const auto &state : m_userLogouts) {
++            if (state.user == user)
++                return true;
++        }
++        return false;
++    }
++
++    bool Display::isVtInUserLogout(int vt) const
++    {
++        if (vt <= 0)
++            return false;
++        for (const auto &state : m_userLogouts) {
++            if (state.tty == vt)
++                return true;
++        }
++        return false;
++    }
++
++    bool Display::isLastActiveTreelandSession(const QList<Auth *> &auths,
++                                              Auth *auth) const
++    {
++        if (!auth || auth->type != Treeland || !auth->sessionOpened)
++            return false;
++
++        for (Auth *other : auths) {
++            if (other == auth || !other->sessionOpened)
++                continue;
++
++            const uid_t otherUid = resolveUid(other->xdgSessionId, other->user);
++            if (otherUid != 0 && m_userLogouts.contains(otherUid))
++                continue;
++
++            return false;
++        }
++
++        return true;
++    }
++
++    void Display::ensureUserLogoutTimer()
++    {
++        if (m_userLogoutTimer)
++            return;
++
++        m_userLogoutTimer = new QTimer(this);
++        m_userLogoutTimer->setInterval(200);
++        connect(m_userLogoutTimer, &QTimer::timeout, this, &Display::pollUserLogout);
++    }
++
++    void Display::beginUserLogout(uid_t uid, const QString &user,
++                                  const QString &sessionId, int tty)
++    {
++        if (uid == 0) {
++            terminateSession(sessionId);
++            return;
++        }
++
++        auto existing = m_userLogouts.find(uid);
++        if (existing != m_userLogouts.end()) {
++            if (tty > 0)
++                existing->tty = tty;
++            if (!sessionId.isEmpty())
++                existing->sessionId = sessionId;
++            return;
++        }
++
++        UserLogout state;
++        state.uid = uid;
++        state.user = user;
++        state.sessionId = sessionId;
++        state.tty = tty;
++        state.elapsed.start();
++
++        m_userLogouts.insert(uid, state);
++        qWarning() << "[Display] Terminating user" << user << "uid" << uid
++                   << "session" << sessionId
++                   << "without stopping the shared Treeland compositor";
++
++        // This is the non-last-user path: kill only this UID, keep Treeland
++        // running for the other logged-in users.
++        terminateSession(sessionId);
++
++        ensureUserLogoutTimer();
++        m_userLogoutTimer->start();
++    }
++
++    void Display::pollUserLogout()
++    {
++        if (m_userLogouts.isEmpty()) {
++            m_userLogoutTimer->stop();
++            return;
++        }
++
++        if (systemIsShuttingDown()) {
++            m_userLogoutTimer->stop();
++            for (const auto &state : std::as_const(m_userLogouts))
++                terminateSession(state.sessionId);
++            m_userLogouts.clear();
++            return;
++        }
++
++        const auto uids = m_userLogouts.keys();
++        for (uid_t uid : uids) {
++            auto it = m_userLogouts.find(uid);
++            if (it == m_userLogouts.end())
++                continue;
++
++            const qint64 elapsed = it->elapsed.elapsed();
++
++            if (elapsed >= 500 && !it->terminateUserRequested) {
++                it->terminateUserRequested = true;
++                qWarning() << "[Display] Terminating all sessions of uid" << uid;
++                terminateUser(uid);
++            }
++
++            if (elapsed >= 2500 && !it->killUserRequested) {
++                it->killUserRequested = true;
++                qWarning() << "[Display] Killing remaining processes of uid" << uid;
++                killUser(uid);
++            }
++
++            if (elapsed >= 6000 && !it->stopUnitRequested) {
++                it->stopUnitRequested = true;
++                qWarning() << "[Display] Stopping user@ unit for uid" << uid;
++                stopUserManager(uid);
++            }
++
++            if (elapsed >= it->nextForceAt) {
++                it->nextForceAt = elapsed + 5000;
++                if (!it->forceWarningLogged) {
++                    it->forceWarningLogged = true;
++                    qCritical() << "[Display] uid" << uid
++                                << "still has a user manager; retrying forced teardown";
++                }
++                killUser(uid);
++                stopUserManager(uid);
++            }
++
++            if (sessionExists(it->sessionId) || userManagerActive(uid))
++                continue;
++
++            const int tty = it->tty;
++            m_userLogouts.erase(it);
++            if (tty > 0) {
++                daemonApp->seatdControl()->destroyGroupVt(tty);
++                qWarning() << "[Display] Removed grouped VT" << tty
++                           << "for logged-out uid" << uid;
++            }
++        }
++
++        if (m_userLogouts.isEmpty())
++            m_userLogoutTimer->stop();
++    }
++
 +    bool Display::restartTreeland()
 +    {
 +        for (int attempt = 1; attempt <= 2; ++attempt) {
++            resetFailedUnit(QStringLiteral("treeland.service"));
++
 +            if (!m_treeland->isStarted()) {
-+                qWarning() << "[Display] Treeland is not running; starting it for"
-+                           << "the greeter (attempt" << attempt << ")";
++                qWarning() << "[Display] Starting Treeland for the greeter"
++                           << "(attempt" << attempt << ")";
 +                if (m_treeland->start())
 +                    return true;
 +            } else if (m_treeland->restart()) {
@@ -303,18 +508,14 @@ index 53c8aca..cfe27cd 100644
 +            m_logoutState = LogoutState::None;
 +        };
 +
-+        m_logoutState = LogoutState::Restarting;
++        m_logoutState = LogoutState::StartingTreeland;
 +
-+        if (seatd->activeVt() == terminalId) {
++        if (seatd->refreshActiveVt() == terminalId) {
 +            if (!restartTreeland()) {
 +                fallbackToExistingGreeter(
 +                    QStringLiteral("Failed to restart Treeland on the greeter VT"));
 +                return false;
 +            }
-+            QTimer::singleShot(10000, this, [this] {
-+                if (m_logoutState == LogoutState::Restarting)
-+                    qWarning() << "[Display] New greeter did not connect after Treeland restart";
-+            });
 +            return true;
 +        }
 +
@@ -323,46 +524,87 @@ index 53c8aca..cfe27cd 100644
 +        // next login cannot create a grouped VT on that number.
 +        auto connection = std::make_shared<QMetaObject::Connection>();
 +        auto restarted = std::make_shared<bool>(false);
++        QPointer<QTimer> vtPoll = new QTimer(this);
++        vtPoll->setInterval(100);
 +
 +        *connection = connect(seatd, &DdeSeatdControl::vtChanged, this,
-+                              [this, connection, restarted, fallbackToExistingGreeter]
++                              [this, connection, vtPoll, restarted, fallbackToExistingGreeter]
 +                              (int, int newVt) {
 +                                  if (*restarted || newVt != terminalId)
 +                                      return;
 +                                  *restarted = true;
++                                  if (vtPoll) {
++                                      vtPoll->stop();
++                                      vtPoll->deleteLater();
++                                  }
 +                                  disconnect(*connection);
-+                                  if (!restartTreeland()) {
++                                  if (!restartTreeland())
 +                                      fallbackToExistingGreeter(
 +                                          QStringLiteral("Failed to restart Treeland on the greeter VT"));
-+                                      return;
-+                                  }
 +                              });
 +
++        connect(vtPoll, &QTimer::timeout, this,
++                [this, seatd, connection, vtPoll, restarted, fallbackToExistingGreeter] {
++                    if (*restarted) {
++                        vtPoll->stop();
++                        vtPoll->deleteLater();
++                        return;
++                    }
++                    if (!seatd) {
++                        *restarted = true;
++                        vtPoll->stop();
++                        vtPoll->deleteLater();
++                        disconnect(*connection);
++                        fallbackToExistingGreeter(
++                            QStringLiteral("dde-seatd disappeared while waiting for the greeter VT"));
++                        return;
++                    }
++
++                    // dde-seatd does not broadcast vtChanged while no
++                    // libseat client (Treeland) is attached.  Query the real
++                    // active VT instead of waiting forever for the signal.
++                    if (seatd->refreshActiveVt() != terminalId)
++                        return;
++
++                    *restarted = true;
++                    vtPoll->stop();
++                    vtPoll->deleteLater();
++                    disconnect(*connection);
++                    if (!restartTreeland())
++                        fallbackToExistingGreeter(
++                            QStringLiteral("Failed to restart Treeland on the greeter VT"));
++                });
++        vtPoll->start();
++
 +        if (!seatd->requestSwitchVt(terminalId)) {
-+            disconnect(*connection);
 +            *restarted = true;
++            vtPoll->stop();
++            vtPoll->deleteLater();
++            disconnect(*connection);
 +            fallbackToExistingGreeter(
 +                QStringLiteral("Failed to switch to the greeter VT"));
 +            return false;
 +        }
 +
 +        QTimer::singleShot(5000, this,
-+                           [this, seatd, connection, restarted, fallbackToExistingGreeter] {
++                           [this, seatd, connection, vtPoll, restarted, fallbackToExistingGreeter] {
 +                               if (*restarted)
 +                                   return;
 +                               *restarted = true;
++                               if (vtPoll) {
++                                   vtPoll->stop();
++                                   vtPoll->deleteLater();
++                               }
 +                               disconnect(*connection);
 +                               if (!seatd) {
 +                                   fallbackToExistingGreeter(
 +                                       QStringLiteral("dde-seatd disappeared while waiting for the greeter VT"));
 +                                   return;
 +                               }
-+                               if (seatd->activeVt() == terminalId) {
-+                                   if (!restartTreeland()) {
++                               if (seatd->refreshActiveVt() == terminalId) {
++                                   if (!restartTreeland())
 +                                       fallbackToExistingGreeter(
 +                                           QStringLiteral("Failed to restart Treeland on the greeter VT"));
-+                                       return;
-+                                   }
 +                                   return;
 +                               }
 +                               fallbackToExistingGreeter(
@@ -384,7 +626,8 @@ index 53c8aca..cfe27cd 100644
 +
 +    void Display::beginLogoutTeardown(uid_t uid, const QString &sessionId, int tty)
 +    {
-+        if (m_logoutState == LogoutState::Terminating) {
++        if (m_logoutState == LogoutState::StoppingTreeland
++            || m_logoutState == LogoutState::TerminatingUser) {
 +            if (tty > 0)
 +                m_logoutTty = tty;
 +            return;
@@ -392,7 +635,7 @@ index 53c8aca..cfe27cd 100644
 +        if (m_logoutState != LogoutState::None)
 +            return;
 +
-+        m_logoutState = LogoutState::Terminating;
++        m_logoutState = LogoutState::StoppingTreeland;
 +        m_logoutUid = uid;
 +        m_logoutSessionId = sessionId;
 +        m_logoutTty = tty;
@@ -401,14 +644,15 @@ index 53c8aca..cfe27cd 100644
 +        m_logoutStopUnitRequested = false;
 +        m_logoutForceWarningLogged = false;
 +        m_logoutNextForceAt = 15000;
++        m_logoutNextTreelandStopAt = 0;
 +        m_logoutElapsed.start();
 +
-+        qWarning() << "[Display] Terminating user" << uid
-+                   << "session" << sessionId
-+                   << "before restarting Treeland";
++        qWarning() << "[Display] Stopping Treeland before terminating user"
++                   << uid << "session" << sessionId;
 +
-+        if (sessionExists(sessionId))
-+            terminateSession(sessionId);
++        // We must not let the old compositor paint its lock screen when the
++        // session below it disappears.  Stop the whole Treeland process first.
++        m_treeland->stop();
 +
 +        ensureLogoutTimer();
 +        m_logoutTimer->start();
@@ -416,8 +660,10 @@ index 53c8aca..cfe27cd 100644
 +
 +    void Display::pollLogoutTeardown()
 +    {
-+        if (m_logoutState != LogoutState::Terminating)
++        if (m_logoutState == LogoutState::None
++            || m_logoutState == LogoutState::StartingTreeland) {
 +            return;
++        }
 +
 +        if (systemIsShuttingDown()) {
 +            if (m_logoutTimer)
@@ -428,6 +674,33 @@ index 53c8aca..cfe27cd 100644
 +        }
 +
 +        const qint64 elapsed = m_logoutElapsed.elapsed();
++
++        if (m_logoutState == LogoutState::StoppingTreeland) {
++            if (systemdUnitActive(QStringLiteral("treeland.service"))) {
++                if (elapsed >= m_logoutNextTreelandStopAt) {
++                    m_logoutNextTreelandStopAt = elapsed + 2000;
++                    qWarning() << "[Display] Treeland is still active; stopping it again";
++                    m_treeland->stop();
++                }
++                return;
++            }
++
++            // Treeland is gone.  Now the DDE session and all user processes
++            // can be terminated without the old compositor showing a greeter.
++            m_logoutState = LogoutState::TerminatingUser;
++            m_logoutElapsed.restart();
++            m_logoutTerminateUserRequested = false;
++            m_logoutKillUserRequested = false;
++            m_logoutStopUnitRequested = false;
++            m_logoutForceWarningLogged = false;
++            m_logoutNextForceAt = 15000;
++
++            qWarning() << "[Display] Treeland stopped; terminating user"
++                       << m_logoutUid << "session" << m_logoutSessionId;
++            if (sessionExists(m_logoutSessionId))
++                terminateSession(m_logoutSessionId);
++            return;
++        }
 +
 +        if (elapsed >= 500 && !m_logoutTerminateUserRequested) {
 +            m_logoutTerminateUserRequested = true;
@@ -461,26 +734,26 @@ index 53c8aca..cfe27cd 100644
 +
 +        if (!sessionExists(m_logoutSessionId)
 +            && !userManagerActive(m_logoutUid)) {
-+            finishLogoutTeardown();
++            startTreelandAfterTeardown();
 +        }
 +    }
 +
-+    void Display::finishLogoutTeardown()
++    void Display::startTreelandAfterTeardown()
 +    {
-+        if (m_logoutState != LogoutState::Terminating)
++        if (m_logoutState != LogoutState::TerminatingUser)
 +            return;
 +
 +        if (m_logoutTimer)
 +            m_logoutTimer->stop();
 +
-+        m_logoutState = LogoutState::Restarting;
++        m_logoutState = LogoutState::StartingTreeland;
 +        m_logoutTerminateUserRequested = false;
 +        m_logoutKillUserRequested = false;
 +        m_logoutStopUnitRequested = false;
 +        m_logoutForceWarningLogged = false;
 +
 +        qWarning() << "[Display] User" << m_logoutUid
-+                   << "is fully logged out; restarting Treeland";
++                   << "is fully logged out; starting Treeland";
 +
 +        // The grouped VT belongs to the old Treeland session.  It can only be
 +        // destroyed after the user manager and all of its processes are gone.
@@ -489,67 +762,94 @@ index 53c8aca..cfe27cd 100644
 +            m_logoutTty = 0;
 +        }
 +
++        // A logout is a fresh compositor start.  Reset failed/start-limit
++        // state before StartUnit so repeated logins do not hit
++        // treeland.service StartLimitBurst=2/30s.
++        resetFailedUnit(QStringLiteral("treeland.service"));
++
 +        if (!restartTreelandOnGreeterVt()) {
-+            qCritical() << "[Display] Failed to restart Treeland after logout";
++            qCritical() << "[Display] Failed to start Treeland after logout";
 +            m_logoutState = LogoutState::None;
 +        }
 +    }
 +
      void Display::connected(QLocalSocket *socket) {
-+        if (m_logoutState == LogoutState::Terminating) {
-+            qWarning() << "[Display] Suppressing greeter connection during user teardown";
++        if (m_logoutState == LogoutState::StoppingTreeland
++            || m_logoutState == LogoutState::TerminatingUser) {
++            qWarning() << "[Display] Suppressing greeter connection during logout teardown";
 +            return;
 +        }
 +
          // send logged in users (for possible crash recovery)
          SocketWriter writer(socket);
          bool hasActiveUser = false;
-@@ -251,6 +713,11 @@ namespace DDM {
+-        for (Auth *auth : std::as_const(auths)) {
+-            if (auth->sessionOpened) {
+-                hasActiveUser = true;
+-                writer << quint32(DaemonMessages::UserLoggedIn) << auth->user << auth->xdgSessionId;
++        if (m_logoutState == LogoutState::None) {
++            for (Auth *auth : std::as_const(auths)) {
++                if (auth->sessionOpened && !isUserLoggingOut(auth->user)) {
++                    hasActiveUser = true;
++                    writer << quint32(DaemonMessages::UserLoggedIn) << auth->user << auth->xdgSessionId;
++                }
+             }
+         }
+ 
+@@ -260,6 +966,11 @@ namespace DDM {
          }
  
          writer << quint32(DaemonMessages::ShowGreeter);
 +
-+        if (m_logoutState == LogoutState::Restarting) {
++        if (m_logoutState == LogoutState::StartingTreeland) {
 +            qInfo() << "[Display] New Treeland greeter connected after logout";
 +            m_logoutState = LogoutState::None;
 +        }
      }
  
      void Display::recordLastLogin(const QString &user, const Session *session) {
-@@ -268,6 +735,16 @@ namespace DDM {
+@@ -277,6 +988,13 @@ namespace DDM {
              return;
          }
  
-+        if (m_logoutState != LogoutState::None) {
-+            // The greeter may still be the old Treeland instance while the
-+            // user is being torn down.  Do not report a password failure: no
-+            // authentication has been attempted.  The new greeter created
-+            // after the Treeland restart will start from a clean state.
-+            qWarning() << "[Display] Ignoring login while logout teardown/restart"
-+                       << "is in progress";
++        if (m_logoutState != LogoutState::None || isUserLoggingOut(user)) {
++            // No authentication has been attempted.  Do not report a
++            // password failure; this user is still being torn down.
++            qWarning() << "[Display] Ignoring login during logout teardown/restart";
 +            return;
 +        }
 +
          qInfo() << "Start login for user" << user;
  
          // Get Auth object
-@@ -429,11 +906,30 @@ namespace DDM {
+@@ -438,11 +1156,39 @@ namespace DDM {
          }
  
          connect(auth, &Auth::sessionFinished, this, [this, auth]() {
-+            const bool lastTreeland = isLastTreelandSession(auths, auth);
++            const bool lastTreeland = isLastActiveTreelandSession(auths, auth);
 +            const bool shuttingDown = systemIsShuttingDown();
-+            const uid_t uid = lastTreeland
++            const uid_t uid = (auth->type == Treeland)
 +                ? resolveUid(auth->xdgSessionId, auth->user)
 +                : 0;
++            bool deferGroupVt = false;
 +
              qWarning() << "Session for user" << auth->user << "finished";
 +
-+            if (lastTreeland && !shuttingDown) {
-+                if (m_logoutState == LogoutState::None) {
-+                    beginLogoutTeardown(uid, auth->xdgSessionId, auth->tty);
-+                } else if (m_logoutState == LogoutState::Terminating) {
-+                    m_logoutTty = auth->tty;
++            if (auth->type == Treeland && !shuttingDown) {
++                if (lastTreeland) {
++                    if (m_logoutState == LogoutState::None) {
++                        beginLogoutTeardown(uid, auth->xdgSessionId, auth->tty);
++                    } else if (m_logoutState == LogoutState::StoppingTreeland
++                               || m_logoutState == LogoutState::TerminatingUser) {
++                        m_logoutTty = auth->tty;
++                    }
++                    deferGroupVt = true;
++                } else if (uid != 0) {
++                    // Another Treeland user is still active.  Do not stop
++                    // the shared compositor; only tear down this UID.
++                    beginUserLogout(uid, auth->user, auth->xdgSessionId,
++                                    auth->tty);
++                    deferGroupVt = true;
 +                }
 +            }
 +
@@ -557,28 +857,25 @@ index 53c8aca..cfe27cd 100644
              daemonApp->displayManager()->RemoveSession(auth->sessionId);
 -            if (auth->type == Treeland)
 +
-+            if (auth->type == Treeland
-+                && (!lastTreeland || shuttingDown)) {
++            if (auth->type == Treeland && !deferGroupVt)
                  daemonApp->seatdControl()->destroyGroupVt(auth->tty);
-+            }
 +
              delete auth;
          });
          daemonApp->displayManager()->AddSession(sessionId, name, auth->user, auth->tty);
-@@ -455,6 +951,12 @@ namespace DDM {
+@@ -464,6 +1210,11 @@ namespace DDM {
              return false;
          }
  
-+        if (m_logoutState != LogoutState::None) {
-+            qWarning() << "[Display] Skipping autologin while logout teardown/restart"
-+                       << "is in progress";
++        if (m_logoutState != LogoutState::None || isUserLoggingOut(user)) {
++            qWarning() << "[Display] Skipping autologin during logout teardown/restart";
 +            return false;
 +        }
 +
          qInfo() << "Starting automatic login for user" << user;
  
          QString sessionValue = mainConfig()->autologinSession();
-@@ -506,17 +1008,45 @@ namespace DDM {
+@@ -515,17 +1266,46 @@ namespace DDM {
  
      void Display::logout([[maybe_unused]] QLocalSocket *socket, const QString &id) {
          qDebug() << "Logout requested for session id" << id;
@@ -594,8 +891,7 @@ index 53c8aca..cfe27cd 100644
 -                                                     QDBusConnection::systemBus());
 -        manager.TerminateSession(id);
 +        if (m_logoutState != LogoutState::None) {
-+            qWarning() << "[Display] Ignoring logout request while teardown/restart"
-+                       << "is in progress";
++            qWarning() << "[Display] Ignoring logout request during teardown/restart";
 +            return;
 +        }
 +
@@ -607,8 +903,9 @@ index 53c8aca..cfe27cd 100644
 +            }
 +        }
 +
-+        const bool lastTreeland = isLastTreelandSession(auths, auth);
++        const bool lastTreeland = isLastActiveTreelandSession(auths, auth);
 +        const bool shuttingDown = systemIsShuttingDown();
++        const uid_t uid = auth ? resolveUid(id, auth->user) : 0;
 +
 +        if (!lastTreeland || shuttingDown) {
 +            // Do not kill the session leader process before
@@ -618,31 +915,45 @@ index 53c8aca..cfe27cd 100644
 +            // will put the session in "stopping" early.
 +
 +            // https://github.com/systemd/systemd/blob/main/src/login/logind-session.c#L938
-+            terminateSession(id);
++            if (!shuttingDown && auth && auth->type == Treeland && uid != 0) {
++                qWarning() << "[Display] Logging out one of several Treeland users"
++                           << auth->user << "uid" << uid << "session" << id;
++                beginUserLogout(uid, auth->user, id, auth->tty);
++            } else {
++                terminateSession(id);
++            }
 +            return;
 +        }
 +
-+        const uid_t uid = resolveUid(id, auth->user);
 +        qWarning() << "[Display] Logging out Treeland user" << auth->user
 +                   << "uid" << uid << "session" << id;
 +
-+        // Terminate the whole user manager before Treeland is restarted.
-+        // beginLogoutTeardown() starts with TerminateSession() so DDE's
-+        // shutdown target can stop its services in order, then escalates to
-+        // TerminateUser/KillUser if any processes remain.
 +        beginLogoutTeardown(uid, id, auth->tty);
      }
  
      void Display::lock([[maybe_unused]] QLocalSocket *socket, const QString &id) {
+@@ -543,6 +1323,11 @@ namespace DDM {
+             return;
+         }
+ 
++        if (m_logoutState != LogoutState::None || isUserLoggingOut(user)) {
++            qWarning() << "[Display] Ignoring unlock during logout teardown/restart";
++            return;
++        }
++
+         qInfo() << "Start identify user" << user;
+ 
+         // Only run password check
 diff --git a/src/daemon/Display.h b/src/daemon/Display.h
-index fa9d41e..e2611db 100644
+index fa9d41e..92e17b4 100644
 --- a/src/daemon/Display.h
 +++ b/src/daemon/Display.h
-@@ -26,10 +26,14 @@
+@@ -26,10 +26,15 @@
  #include <QObject>
  #include <QPointer>
  #include <QDir>
 +#include <QElapsedTimer>
++#include <QHash>
 +
 +#include <sys/types.h>
  
@@ -653,30 +964,82 @@ index fa9d41e..e2611db 100644
  
  namespace DDM {
      class Auth;
-@@ -140,12 +144,55 @@ namespace DDM {
+@@ -81,6 +86,24 @@ namespace DDM {
+         /** VT number of the greeter */
+         int terminalId{ 0 };
+ 
++        enum class LogoutState {
++            None,
++            StoppingTreeland,
++            TerminatingUser,
++            StartingTreeland,
++        };
++
++        /** True while the last Treeland user is tearing down/restarting. */
++        bool isLogoutInProgress() const {
++            return m_logoutState != LogoutState::None;
++        }
++
++        /** True while this user has an active per-UID logout teardown. */
++        bool isUserLoggingOut(const QString &user) const;
++
++        /** True while @p vt belongs to a user in per-UID logout teardown. */
++        bool isVtInUserLogout(int vt) const;
++
+         /** List of active authentications */
+         QList<Auth *> auths;
+ 
+@@ -140,12 +163,75 @@ namespace DDM {
           */
          bool startAutologin();
  
-+        /** Restart the Treeland compositor and show the greeter. */
++        /** Start/restart Treeland and show the greeter. */
 +        bool restartTreeland();
 +
-+        /**
-+         * Switch to the greeter VT and restart Treeland after the last
-+         * Treeland session has been fully torn down.
-+         */
++        /** Move to the greeter VT and start Treeland there. */
 +        bool restartTreelandOnGreeterVt();
 +
-+        /** Lazily create the logout teardown polling timer. */
++        /** Lazily create the logout teardown timer. */
 +        void ensureLogoutTimer();
 +
-+        /** Begin terminating the user before restarting Treeland. */
++        /** Stop Treeland first, then terminate the whole user. */
 +        void beginLogoutTeardown(uid_t uid, const QString &sessionId, int tty);
 +
-+        /** Poll until the old session and user manager are really gone. */
++        /** Drive the stop-Treeland -> kill-user -> start-Treeland sequence. */
 +        void pollLogoutTeardown();
 +
-+        /** Restart Treeland once the old user is gone. */
-+        void finishLogoutTeardown();
++        /** Start Treeland once the old session and user manager are gone. */
++        void startTreelandAfterTeardown();
++
++        /** Begin/refresh a per-UID teardown for a non-last Treeland user. */
++        void beginUserLogout(uid_t uid, const QString &user,
++                             const QString &sessionId, int tty);
++
++        /** Poll every per-UID teardown. */
++        void pollUserLogout();
++
++        /** Lazily create the per-UID teardown timer. */
++        void ensureUserLogoutTimer();
++
++        /** True when no other opened session is still active. */
++        bool isLastActiveTreelandSession(const QList<Auth *> &auths,
++                                         Auth *auth) const;
++
++        struct UserLogout {
++            uid_t uid{ 0 };
++            QString user;
++            QString sessionId;
++            int tty{ 0 };
++            QElapsedTimer elapsed;
++            bool terminateUserRequested{ false };
++            bool killUserRequested{ false };
++            bool stopUnitRequested{ false };
++            bool forceWarningLogged{ false };
++            qint64 nextForceAt{ 15000 };
++        };
++
++        QHash<uid_t, UserLogout> m_userLogouts;
++        QTimer *m_userLogoutTimer{ nullptr };
 +
          /**
           * Remember the user and optionally the session of a successful
@@ -684,24 +1047,17 @@ index fa9d41e..e2611db 100644
           */
          void recordLastLogin(const QString &user, const Session *session = nullptr);
  
-+        enum class LogoutState {
-+            None,
-+            Terminating,
-+            Restarting,
-+        };
-+
-+        /** State of the logout teardown/restart sequence. */
 +        LogoutState m_logoutState{ LogoutState::None };
 +        uid_t m_logoutUid{ 0 };
 +        QString m_logoutSessionId;
 +        int m_logoutTty{ 0 };
 +
-+        /** Escalation state while the old user manager is being removed. */
 +        bool m_logoutTerminateUserRequested{ false };
 +        bool m_logoutKillUserRequested{ false };
 +        bool m_logoutStopUnitRequested{ false };
 +        bool m_logoutForceWarningLogged{ false };
 +        qint64 m_logoutNextForceAt{ 0 };
++        qint64 m_logoutNextTreelandStopAt{ 0 };
 +
 +        QElapsedTimer m_logoutElapsed;
 +        QTimer *m_logoutTimer{ nullptr };
@@ -709,21 +1065,103 @@ index fa9d41e..e2611db 100644
          /** Indicates whether the display is started */
          bool m_started{ false };
  
+diff --git a/src/daemon/SeatManager.cpp b/src/daemon/SeatManager.cpp
+index 0898c43..c0a39ef 100644
+--- a/src/daemon/SeatManager.cpp
++++ b/src/daemon/SeatManager.cpp
+@@ -64,18 +64,35 @@ namespace DDM {
+             return {};
+ 
+         auto user = daemonApp->displayManager()->findUserByVt(vtnr);
++        if (!user.isEmpty()) {
++            for (Display *display : std::as_const(daemonApp->seatManager()->displays)) {
++                if (display->isUserLoggingOut(user)) {
++                    user.clear();
++                    break;
++                }
++            }
++        }
+         if (!user.isEmpty())
+             return user;
+ 
+         for (Display *display : std::as_const(daemonApp->seatManager()->displays)) {
+             for (Auth *auth : std::as_const(display->auths)) {
+-                if (auth->tty == vtnr && auth->type == Display::Treeland)
++                if (auth->tty == vtnr && auth->type == Display::Treeland
++                    && !display->isUserLoggingOut(auth->user)) {
+                     return auth->user;
++                }
+             }
+         }
+ 
+-        if (isVtRunningTreeland(vtnr))
++        if (isVtRunningTreeland(vtnr)) {
+             user = daemonApp->displayManager()->LastActivatedUser();
++            for (Display *display : std::as_const(daemonApp->seatManager()->displays)) {
++                if (!user.isEmpty() && display->isUserLoggingOut(user)) {
++                    user.clear();
++                    break;
++                }
++            }
++        }
+         if (!user.isEmpty())
+             return user;
+ 
+@@ -251,6 +268,27 @@ namespace DDM {
+     }
+ 
+     void SeatManager::handleVtChanged(int oldVt, int newVt) {
++        // DDM is stopping or restarting Treeland.  The Auth/session tables
++        // are in an intermediate state and must not be translated into
++        // switch_to_greeter/switch_to_user requests for the old compositor.
++        for (Display *display : std::as_const(displays)) {
++            if (display->isLogoutInProgress()) {
++                qInfo("Ignoring VT change %d -> %d while logout teardown/restart is in progress",
++                      oldVt, newVt);
++                return;
++            }
++        }
++
++        // In a multi-user session only the VT of the user being torn down
++        // must be ignored; other users' VT switches remain valid.
++        for (Display *display : std::as_const(displays)) {
++            if (display->isVtInUserLogout(newVt)) {
++                qInfo("Ignoring VT change %d -> %d for a user being logged out",
++                      oldVt, newVt);
++                return;
++            }
++        }
++
+         const bool oldIsTreelandVt = isVtRunningTreeland(oldVt);
+         const bool oldIsGreeterVt = isTreelandGreeterVt(oldVt);
+         const auto oldUser = findTreelandUserByVt(oldVt);
 diff --git a/src/daemon/TreelandDisplayServer.cpp b/src/daemon/TreelandDisplayServer.cpp
-index 86a8147..0cb7b53 100644
+index 86a8147..5d8c625 100644
 --- a/src/daemon/TreelandDisplayServer.cpp
 +++ b/src/daemon/TreelandDisplayServer.cpp
-@@ -75,6 +75,23 @@ void TreelandDisplayServer::stop() {
+@@ -63,11 +63,9 @@ bool TreelandDisplayServer::start() {
+ }
+ 
+ void TreelandDisplayServer::stop() {
+-    // Check flag
+-    if (!m_started)
+-        return;
+-
+-    // Stop treeland service
++    // Always request StopUnit.  DDM's m_started can be false because a
++    // previous StartUnit failed after enqueueing, while the unit is still
++    // active.  Stopping must not be skipped in that case.
+     QDBusInterface systemd("org.freedesktop.systemd1", "/org/freedesktop/systemd1", "org.freedesktop.systemd1.Manager", QDBusConnection::systemBus());
+     systemd.call("StopUnit", "treeland.service", "replace");
+ 
+@@ -75,6 +73,20 @@ void TreelandDisplayServer::stop() {
      m_started = false;
  }
  
 +bool TreelandDisplayServer::restart() {
-+    // Check flag
 +    if (!m_started)
 +        return false;
 +
-+    // Restart treeland service.  The DDM socket server stays alive, so the
-+    // new Treeland process reconnects and receives ShowGreeter.
 +    QDBusInterface systemd("org.freedesktop.systemd1", "/org/freedesktop/systemd1", "org.freedesktop.systemd1.Manager", QDBusConnection::systemBus());
 +    const QDBusMessage reply = systemd.call("RestartUnit", "treeland.service", "replace");
 +    if (reply.type() == QDBusMessage::ErrorMessage) {

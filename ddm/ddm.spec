@@ -1,6 +1,6 @@
 Name:           ddm
 Version:        0.5.0
-Release:        15%{?dist}
+Release:        18%{?dist}
 Summary:        Deepin Display Manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/linuxdeepin/ddm
@@ -9,7 +9,8 @@ Source1:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Source2:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/ddm.pam
 Source3:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/ddm-autologin.pam
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/02e1bdb0b632479ff9d20479982c5abbba7abf84/ddm/01-fedora-kmscon-conflict.patch
-Patch1:         02-restart-treeland-on-logout.patch
+Patch1:         02-ddm-session-lifecycle.patch
+Patch2:         03-restart-treeland-on-logout.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -96,6 +97,34 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
 %{_libdir}/cmake/DDM/
 
 %changelog
+* Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-18
+- Add per-UID logout teardown for multi-user sessions.  Every Treeland
+  session now terminates only its own logind session and user@UID.service;
+  the shared Treeland compositor is stopped/restarted only when no other
+  opened Treeland session remains.
+- Keep per-user teardown state, block only the logging-out UID, skip its VT
+  in SeatManager, and do not send its stale UserLoggedIn state to a new
+  greeter.
+
+* Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-17
+- Fix the black screen after logout.  dde-seatd only broadcasts VT changes
+  while a libseat client (Treeland) is attached; after Treeland was stopped,
+  a requested switch back to the greeter VT produced no vtChanged event and
+  DDM never started Treeland again.
+- Query the real active VT and poll it while starting Treeland, in addition
+  to the vtChanged signal.
+
+* Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-16
+- Fix the DDM session lifecycle underlying the logout regressions:
+  findUserByVt() no longer treats an unknown VT as the greeter, the DDM
+  socket server starts before Treeland, and unlock() no longer reports a
+  correct password as failed when the active session has already gone.
+- On logout, stop Treeland first so the old compositor cannot paint its
+  greeter, then terminate the session and all user processes, wait for
+  user@UID.service to disappear, reset the Treeland start limit, and start
+  a fresh compositor on the greeter VT.  Ignore VT-driven session switches
+  during this transition.
+
 * Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-15
 - Fully tear down the old user before restarting Treeland.  TerminateSession()
   starts DDE's ordered shutdown, then DDM escalates to TerminateUser(),
