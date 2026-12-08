@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit c158ca8f3a918db4056376e02bd0a144f12eaf1b
-%global shortcommit c158ca8
+%global commit a2f5591f09347aaefc36534ec1c477ce2fc54ea4
+%global shortcommit a2f5591
 
 Name:           treeland
 Version:        0.12.2
-Release:        29.20261207git%{shortcommit}%{?dist}
+Release:        30.20261208git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -190,6 +190,22 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-30.20261208gita2f5591
+- Rebase treeland-enhanced onto linuxdeepin/treeland master
+  bbaf294f4 and keep all local Vulkan, input-method, placement and
+  XWayland work as rewritten commits on top.
+- Keep the fractional XSETTINGS DPI fix instead of upstream's
+  qRound-only Gdk/WindowScalingFactor change: Electron/Chromium on
+  X11/XWayland use Gdk/WindowScalingFactor times Gdk/UnscaledDPI, so
+  the integer window scale must stay qFloor while Gdk/UnscaledDPI
+  carries the fractional part.  Upstream qRound alone selects 2.0x at
+  150% instead of 1.5x.
+- Resolve the output/placement rebase against upstream's exclusive-zone
+  and top-edge titlebar fixes while preserving the local XWayland
+  popup and automatic-placement behavior.
+- Make test_session_isolation enable the prelaunch splash explicitly,
+  since the global switch is now off by default; ctest passes 93/93.
+
 * Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-29.20261207gitc158ca8
 - Squash the Vulkan render-target/depth hardening into the main
   "feat(vulkan): enhance the Vulkan backend" commit.  The source tree is
