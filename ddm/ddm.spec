@@ -1,6 +1,6 @@
 Name:           ddm
 Version:        0.5.0
-Release:        13%{?dist}
+Release:        14%{?dist}
 Summary:        Deepin Display Manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/linuxdeepin/ddm
@@ -96,6 +96,18 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
 %{_libdir}/cmake/DDM/
 
 %changelog
+* Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-14
+- Restore the immediate Treeland restart after the last Treeland session.
+  The previous revision made the greeter wait for user@UID.service, so a slow
+  or stuck user manager could leave the display without a compositor for 30
+  seconds or indefinitely.
+- Keep the login race fix by blocking only new logins for the UID that just
+  logged out until its old logind session and user@UID.service are gone.
+  Other users are not blocked.
+- Use TerminateSession() as the primary logout path again so DDE's
+  dde-session-shutdown.target performs the ordered user-service stop.  Retry
+  and fail over the Treeland restart instead of waiting for the user manager.
+
 * Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-13
 - Keep logins blocked until the old user@UID.service has really exited.
   The previous 15-second timeout restarted the greeter while the user manager

@@ -23,27 +23,28 @@ processing the old stop jobs, systemd rejects the new `dde-session.target`
 start job because `dde-session-pre.target`/`dde-shell` still have stop jobs
 queued.
 
-The patch therefore:
+The patch therefore separates the two problems:
 
-- uses logind `TerminateUser()` for the last single-mode Treeland session, so
-  the whole per-user systemd manager is terminated, not just the logind session
-  scope (it falls back to `TerminateSession()` when the UID cannot be resolved
-  or another DDM session is active);
-- waits for both the logind session and `user@UID.service` to disappear.  If
-  the user manager does not exit, DDM escalates to `TerminateUser()`,
-  `StopUnit("user@UID.service")` and finally `KillUnit(..., SIGKILL)`;
-- keeps the UID blocked even after a fallback: if the greeter has to be
-  restarted after 30 seconds, `login()` and autologin are still rejected until
-  `user@UID.service` is really gone, so a new session can never be attached to
-  the old, still-stopping manager;
-- destroys the old grouped VT and restarts `treeland.service` after the user
-  manager is gone (or after the 30-second fallback with logins still blocked);
-- skips the wait and restart while the system is shutting down or rebooting.
+- keeps the upstream logind `TerminateSession()` logout path, so DDE's
+  `dde-session-manager.service` `ExecStopPost` and
+  `dde-session-shutdown.target` still perform the ordered stop of the user
+  services; DDM does not kill the whole user itself;
+- records the logging-out UID, user name and logind session ID, and rejects
+  `login()` / autologin only for that UID while the old logind session or
+  `user@UID.service` is still active.  Other users are not blocked;
+- destroys the old grouped VT and restarts `treeland.service` immediately when
+  the last Treeland session ends, so the greeter is not held hostage by a slow
+  or stuck user manager;
+- retries `RestartUnit` once, falls back to asking the existing Treeland to
+  show the greeter if the restart cannot be requested, and does the same if the
+  VT switch does not complete within five seconds;
+- skips the restart while the system is shutting down or rebooting.
 
 For a logout initiated by DDE itself (for example
-`SessionManager1.RequestLogout()`), the DDE shutdown target normally stops the
-user manager; DDM still waits for it and escalates if it does not exit.  This
-keeps the fix independent of changes to the `dde-session` package.
+`SessionManager1.RequestLogout()`), DDM sees the same session end and applies
+the same UID block and immediate greeter restart.  This keeps the fix
+independent of changes to the `dde-session` package while avoiding any delay
+before the greeter returns.
 
 ## Build notes
 
