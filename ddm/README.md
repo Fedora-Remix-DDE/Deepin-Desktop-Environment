@@ -29,18 +29,21 @@ The patch therefore:
   the whole per-user systemd manager is terminated, not just the logind session
   scope (it falls back to `TerminateSession()` when the UID cannot be resolved
   or another DDM session is active);
-- waits for both the logind session and `user@UID.service` to disappear, with
-  escalation to `TerminateUser()` / `StopUnit("user@UID.service")` if a user
-  manager does not exit;
-- rejects new logins and autologin while the teardown is in progress;
-- destroys the old grouped VT and restarts `treeland.service` only after the
-  user manager is gone;
+- waits for both the logind session and `user@UID.service` to disappear.  If
+  the user manager does not exit, DDM escalates to `TerminateUser()`,
+  `StopUnit("user@UID.service")` and finally `KillUnit(..., SIGKILL)`;
+- keeps the UID blocked even after a fallback: if the greeter has to be
+  restarted after 30 seconds, `login()` and autologin are still rejected until
+  `user@UID.service` is really gone, so a new session can never be attached to
+  the old, still-stopping manager;
+- destroys the old grouped VT and restarts `treeland.service` after the user
+  manager is gone (or after the 30-second fallback with logins still blocked);
 - skips the wait and restart while the system is shutting down or rebooting.
 
 For a logout initiated by DDE itself (for example
 `SessionManager1.RequestLogout()`), the DDE shutdown target normally stops the
-user manager; DDM still waits for it and escalates only on timeout.  This keeps
-the fix independent of changes to the `dde-session` package.
+user manager; DDM still waits for it and escalates if it does not exit.  This
+keeps the fix independent of changes to the `dde-session` package.
 
 ## Build notes
 

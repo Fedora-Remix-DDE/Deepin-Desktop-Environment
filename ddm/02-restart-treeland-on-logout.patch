@@ -1,8 +1,8 @@
 diff --git a/src/daemon/Display.cpp b/src/daemon/Display.cpp
-index 53c8aca..e5b21f2 100644
+index 53c8aca..69aa55c 100644
 --- a/src/daemon/Display.cpp
 +++ b/src/daemon/Display.cpp
-@@ -39,10 +39,17 @@
+@@ -39,17 +39,27 @@
  #include "Login1Manager.h"
  
  #include <QDBusConnection>
@@ -20,7 +20,8 @@ index 53c8aca..e5b21f2 100644
  
  #include <pwd.h>
  #include <qstringliteral.h>
-@@ -50,6 +57,8 @@
++#include <signal.h>
+ #include <systemd/sd-login.h>
  #include <sys/time.h>
  #include <unistd.h>
  #include <linux/vt.h>
@@ -29,7 +30,7 @@ index 53c8aca..e5b21f2 100644
  #include <utility>
  
  #define STRINGIFY(x) #x
-@@ -118,6 +127,160 @@ namespace DDM {
+@@ -118,6 +128,186 @@ namespace DDM {
          return daemonApp->seatdControl()->findAvailableVt();
      }
  
@@ -156,6 +157,32 @@ index 53c8aca..e5b21f2 100644
 +        return true;
 +    }
 +
++    static bool killUserManager(uid_t uid)
++    {
++        if (uid == 0)
++            return false;
++
++        QDBusInterface manager(QStringLiteral("org.freedesktop.systemd1"),
++                               QStringLiteral("/org/freedesktop/systemd1"),
++                               QStringLiteral("org.freedesktop.systemd1.Manager"),
++                               QDBusConnection::systemBus());
++        if (!manager.isValid())
++            return false;
++
++        const QDBusMessage reply =
++            manager.call(QStringLiteral("KillUnit"),
++                         QStringLiteral("user@%1.service").arg(uid),
++                         QStringLiteral("all"),
++                         static_cast<int>(SIGKILL));
++        if (reply.type() == QDBusMessage::ErrorMessage) {
++            qWarning() << "[Display] Failed to kill user manager for uid" << uid
++                       << ":" << reply.errorMessage();
++            return false;
++        }
++
++        return true;
++    }
++
 +    static bool systemIsShuttingDown()
 +    {
 +        QDBusInterface systemd(QStringLiteral("org.freedesktop.systemd1"),
@@ -190,7 +217,7 @@ index 53c8aca..e5b21f2 100644
      Display::Display(SeatManager *parent, QString name)
          : QObject(parent)
          , name(name)
-@@ -208,6 +371,11 @@ namespace DDM {
+@@ -208,6 +398,12 @@ namespace DDM {
          if (!m_started)
              return;
  
@@ -198,11 +225,12 @@ index 53c8aca..e5b21f2 100644
 +            m_logoutTimer->stop();
 +        m_logoutState = LogoutState::None;
 +        m_logoutTty = 0;
++        m_blockedLogoutUid = 0;
 +
          for (auto *auth : std::as_const(auths)) {
              disconnect(auth, &Auth::sessionFinished, nullptr, nullptr);
              delete auth;
-@@ -230,7 +398,177 @@ namespace DDM {
+@@ -230,7 +426,237 @@ namespace DDM {
          emit stopped();
      }
  
@@ -282,14 +310,35 @@ index 53c8aca..e5b21f2 100644
 +
 +        m_logoutState = LogoutState::Waiting;
 +        m_logoutUid = uid;
++        m_blockedLogoutUid = uid;
 +        m_logoutSessionId = sessionId;
 +        m_logoutTty = tty;
 +        m_logoutEscalated = false;
-+        m_logoutStopUnitRequested = false;
++        m_logoutKillRequested = false;
++        m_logoutFallbackStarted = false;
++        m_logoutStopRetryAt = 10000;
++        m_logoutNextWarningAt = 15000;
 +        m_logoutElapsed.start();
++
++        qWarning() << "[Display] Waiting for the user manager of uid" << uid
++                   << "to exit before restarting Treeland";
 +
 +        ensureLogoutTimer();
 +        m_logoutTimer->start();
++    }
++
++    bool Display::logoutUserManagerStillActive()
++    {
++        if (m_blockedLogoutUid == 0)
++            return false;
++
++        if (userManagerActive(m_blockedLogoutUid))
++            return true;
++
++        qInfo() << "[Display] User manager for uid" << m_blockedLogoutUid
++                << "is gone; accepting logins again";
++        m_blockedLogoutUid = 0;
++        return false;
 +    }
 +
 +    void Display::pollLogoutWait()
@@ -310,20 +359,50 @@ index 53c8aca..e5b21f2 100644
 +        }
 +
 +        const qint64 elapsed = m_logoutElapsed.elapsed();
++
++        // Give the desktop's own shutdown target a few seconds to stop the
++        // session cleanly, then terminate the whole user.  Waiting for
++        // user@UID.service is the important part: a new session started
++        // while the old manager is still processing its replace-irreversibly
++        // stop jobs cannot start dde-session.target.
 +        if (elapsed >= 5000 && !m_logoutEscalated) {
 +            m_logoutEscalated = true;
 +            qWarning() << "[Display] User manager for uid" << m_logoutUid
 +                       << "still active; terminating user";
 +            if (!terminateUser(m_logoutUid))
 +                stopUserManager(m_logoutUid);
-+        } else if (elapsed >= 10000 && !m_logoutStopUnitRequested) {
-+            m_logoutStopUnitRequested = true;
++        }
++
++        if (elapsed >= m_logoutStopRetryAt) {
++            m_logoutStopRetryAt = elapsed + 5000;
 +            qWarning() << "[Display] User manager for uid" << m_logoutUid
 +                       << "still active; stopping user@ unit directly";
 +            stopUserManager(m_logoutUid);
-+        } else if (elapsed >= 15000) {
-+            qWarning() << "[Display] Timed out waiting for logout of uid"
-+                       << m_logoutUid << "; continuing";
++        }
++
++        if (elapsed >= 15000 && !m_logoutKillRequested) {
++            m_logoutKillRequested = true;
++            qWarning() << "[Display] User manager for uid" << m_logoutUid
++                       << "did not exit; sending SIGKILL";
++            if (!killUserManager(m_logoutUid))
++                stopUserManager(m_logoutUid);
++        }
++
++        if (elapsed >= m_logoutNextWarningAt) {
++            m_logoutNextWarningAt = elapsed + 10000;
++            qWarning() << "[Display] Still waiting for the user manager of uid"
++                       << m_logoutUid << "to exit";
++        }
++
++        // A user manager that never exits must not leave the display black
++        // forever.  Restart the greeter after a long grace period, but keep
++        // m_blockedLogoutUid set so a new session can never reuse the old,
++        // still-stopping user manager.
++        if (elapsed >= 30000 && !m_logoutFallbackStarted) {
++            m_logoutFallbackStarted = true;
++            qCritical() << "[Display] User manager for uid" << m_logoutUid
++                        << "still active after 30s; restarting the greeter but"
++                        << "blocking new logins until it exits";
 +            finishLogoutWait();
 +        }
 +    }
@@ -337,24 +416,33 @@ index 53c8aca..e5b21f2 100644
 +            m_logoutTimer->stop();
 +
 +        const bool shuttingDown = systemIsShuttingDown();
-+        m_logoutState = LogoutState::None;
++        const bool userManagerGone = !userManagerActive(m_logoutUid);
++
++        m_logoutState = LogoutState::Restarting;
 +        m_logoutEscalated = false;
-+        m_logoutStopUnitRequested = false;
++        m_logoutKillRequested = false;
++        m_logoutFallbackStarted = false;
++        m_logoutStopRetryAt = 0;
++        m_logoutNextWarningAt = 0;
++
++        if (userManagerGone)
++            m_blockedLogoutUid = 0;
 +
 +        // The grouped VT belongs to the old Treeland session.  Destroy it
 +        // only after the user manager has gone, so old clients cannot race
-+        // with the new greeter.
++        // with the new greeter.  On the 30s fallback path the manager is
++        // still stopping, but logins remain blocked below.
 +        if (m_logoutTty > 0) {
 +            daemonApp->seatdControl()->destroyGroupVt(m_logoutTty);
 +            m_logoutTty = 0;
 +        }
 +
 +        if (shuttingDown) {
++            m_logoutState = LogoutState::None;
 +            qWarning() << "[Display] System is shutting down; not restarting Treeland";
 +            return;
 +        }
 +
-+        m_logoutState = LogoutState::Restarting;
 +        if (!restartTreelandOnGreeterVt()) {
 +            qWarning() << "[Display] Failed to restart Treeland after logout";
 +            m_logoutState = LogoutState::None;
@@ -380,7 +468,7 @@ index 53c8aca..e5b21f2 100644
          // send logged in users (for possible crash recovery)
          SocketWriter writer(socket);
          bool hasActiveUser = false;
-@@ -251,6 +589,11 @@ namespace DDM {
+@@ -251,6 +677,11 @@ namespace DDM {
          }
  
          writer << quint32(DaemonMessages::ShowGreeter);
@@ -392,7 +480,7 @@ index 53c8aca..e5b21f2 100644
      }
  
      void Display::recordLastLogin(const QString &user, const Session *session) {
-@@ -262,6 +605,12 @@ namespace DDM {
+@@ -262,6 +693,19 @@ namespace DDM {
      void Display::login(QLocalSocket *socket,
                          const QString &user, const QString &password,
                          const Session &session) {
@@ -402,10 +490,17 @@ index 53c8aca..e5b21f2 100644
 +            return;
 +        }
 +
++        if (logoutUserManagerStillActive()) {
++            qWarning() << "[Display] Rejecting login while the previous user manager"
++                       << "is still active";
++            emit loginFailed(socket, user);
++            return;
++        }
++
          if (user == QLatin1String("dde")) {
              qWarning() << "Login attempt for user dde";
              emit loginFailed(socket, user);
-@@ -429,12 +778,63 @@ namespace DDM {
+@@ -429,12 +873,63 @@ namespace DDM {
          }
  
          connect(auth, &Auth::sessionFinished, this, [this, auth]() {
@@ -471,7 +566,7 @@ index 53c8aca..e5b21f2 100644
          });
          daemonApp->displayManager()->AddSession(sessionId, name, auth->user, auth->tty);
          daemonApp->displayManager()->setLastSession(sessionId);
-@@ -446,6 +846,11 @@ namespace DDM {
+@@ -446,6 +941,17 @@ namespace DDM {
      }
  
      bool Display::startAutologin() {
@@ -480,10 +575,16 @@ index 53c8aca..e5b21f2 100644
 +            return false;
 +        }
 +
++        if (logoutUserManagerStillActive()) {
++            qWarning() << "[Display] Skipping autologin while the previous user manager"
++                       << "is still active";
++            return false;
++        }
++
          const QString user = mainConfig()->autologinUser();
          if (user.isEmpty())
              return false;
-@@ -506,17 +911,69 @@ namespace DDM {
+@@ -506,17 +1012,69 @@ namespace DDM {
  
      void Display::logout([[maybe_unused]] QLocalSocket *socket, const QString &id) {
          qDebug() << "Logout requested for session id" << id;
@@ -564,7 +665,7 @@ index 53c8aca..e5b21f2 100644
  
      void Display::lock([[maybe_unused]] QLocalSocket *socket, const QString &id) {
 diff --git a/src/daemon/Display.h b/src/daemon/Display.h
-index fa9d41e..7303ee5 100644
+index fa9d41e..1344d27 100644
 --- a/src/daemon/Display.h
 +++ b/src/daemon/Display.h
 @@ -26,10 +26,14 @@
@@ -582,7 +683,7 @@ index fa9d41e..7303ee5 100644
  
  namespace DDM {
      class Auth;
-@@ -140,12 +144,58 @@ namespace DDM {
+@@ -140,12 +144,76 @@ namespace DDM {
           */
          bool startAutologin();
  
@@ -606,6 +707,12 @@ index fa9d41e..7303ee5 100644
 +        /** Finish logout after the user manager is gone. */
 +        void finishLogoutWait();
 +
++        /**
++         * Return true while the systemd user manager of the last logged-out
++         * user is still active.  Clears the block when it has exited.
++         */
++        bool logoutUserManagerStillActive();
++
 +        /** Lazily create the logout polling timer. */
 +        void ensureLogoutTimer();
 +
@@ -628,12 +735,24 @@ index fa9d41e..7303ee5 100644
 +        QString m_logoutSessionId;
 +        uid_t m_logoutUid{ 0 };
 +
++        /**
++         * UID whose user manager must be gone before a new login is allowed.
++         * Kept after the logout wait times out, so a stuck user manager can
++         * never be reused by the next session.
++         */
++        uid_t m_blockedLogoutUid{ 0 };
++
 +        /** Grouped VT of the session, destroyed after teardown completes. */
 +        int m_logoutTty{ 0 };
 +
 +        /** Escalation state for a user manager that does not exit. */
 +        bool m_logoutEscalated{ false };
-+        bool m_logoutStopUnitRequested{ false };
++        bool m_logoutKillRequested{ false };
++        bool m_logoutFallbackStarted{ false };
++
++        /** Next retry/warning times for a user manager that does not exit. */
++        qint64 m_logoutStopRetryAt{ 0 };
++        qint64 m_logoutNextWarningAt{ 0 };
 +
 +        QElapsedTimer m_logoutElapsed;
 +        QTimer *m_logoutTimer{ nullptr };

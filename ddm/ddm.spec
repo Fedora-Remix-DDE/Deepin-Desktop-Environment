@@ -1,6 +1,6 @@
 Name:           ddm
 Version:        0.5.0
-Release:        12%{?dist}
+Release:        13%{?dist}
 Summary:        Deepin Display Manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/linuxdeepin/ddm
@@ -96,6 +96,15 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
 %{_libdir}/cmake/DDM/
 
 %changelog
+* Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-13
+- Keep logins blocked until the old user@UID.service has really exited.
+  The previous 15-second timeout restarted the greeter while the user manager
+  could still be processing replace-irreversibly stop jobs; the next session
+  was then attached to that manager and dde-session.target was rejected.
+- Escalate to StopUnit() and SIGKILL if the user manager does not exit, and
+  use a 30-second greeter fallback that still rejects login and autologin
+  until user@UID.service is gone.
+
 * Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-12
 - Wait for the systemd user manager to exit before restarting Treeland.
   TerminateSession() only kills the logind session scope; dde-shell and the
