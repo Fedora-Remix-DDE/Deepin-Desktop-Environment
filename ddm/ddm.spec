@@ -1,6 +1,6 @@
 Name:           ddm
 Version:        0.5.0
-Release:        14%{?dist}
+Release:        15%{?dist}
 Summary:        Deepin Display Manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/linuxdeepin/ddm
@@ -96,6 +96,18 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
 %{_libdir}/cmake/DDM/
 
 %changelog
+* Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-15
+- Fully tear down the old user before restarting Treeland.  TerminateSession()
+  starts DDE's ordered shutdown, then DDM escalates to TerminateUser(),
+  KillUser(SIGKILL) and StopUnit("user@UID.service") until the old logind
+  session and user manager are really gone.
+- Only after that confirmation destroy the old grouped VT and restart
+  treeland.service.  The greeter therefore cannot appear while the old user
+  manager is still active, which fixes the false "password is incorrect"
+  error after logout.
+- Ignore login/autologin during teardown and restart instead of sending
+  loginFailed(), since no authentication has been attempted.
+
 * Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-14
 - Restore the immediate Treeland restart after the last Treeland session.
   The previous revision made the greeter wait for user@UID.service, so a slow

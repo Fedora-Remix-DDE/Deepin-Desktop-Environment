@@ -23,28 +23,27 @@ processing the old stop jobs, systemd rejects the new `dde-session.target`
 start job because `dde-session-pre.target`/`dde-shell` still have stop jobs
 queued.
 
-The patch therefore separates the two problems:
+The patch therefore fully tears down the old user before restarting Treeland:
 
-- keeps the upstream logind `TerminateSession()` logout path, so DDE's
+- calls logind `TerminateSession()` first, so DDE's
   `dde-session-manager.service` `ExecStopPost` and
-  `dde-session-shutdown.target` still perform the ordered stop of the user
-  services; DDM does not kill the whole user itself;
-- records the logging-out UID, user name and logind session ID, and rejects
-  `login()` / autologin only for that UID while the old logind session or
-  `user@UID.service` is still active.  Other users are not blocked;
-- destroys the old grouped VT and restarts `treeland.service` immediately when
-  the last Treeland session ends, so the greeter is not held hostage by a slow
-  or stuck user manager;
-- retries `RestartUnit` once, falls back to asking the existing Treeland to
-  show the greeter if the restart cannot be requested, and does the same if the
-  VT switch does not complete within five seconds;
-- skips the restart while the system is shutting down or rebooting.
+  `dde-session-shutdown.target` can stop the user services in order;
+- after a short grace period escalates to logind `TerminateUser()`, then
+  `KillUser(..., SIGKILL)` for any remaining processes;
+- stops `user@UID.service` directly if it is still active afterwards;
+- waits until the old logind session is gone and `user@UID.service` is no
+  longer active/activating/deactivating;
+- only then destroys the old grouped VT and restarts `treeland.service`, so
+  the new greeter never appears while the old user manager is still around;
+- ignores login and autologin during teardown/restart instead of reporting a
+  password failure, because no authentication has been attempted;
+- skips the teardown and restart while the system is shutting down or
+  rebooting.
 
 For a logout initiated by DDE itself (for example
-`SessionManager1.RequestLogout()`), DDM sees the same session end and applies
-the same UID block and immediate greeter restart.  This keeps the fix
-independent of changes to the `dde-session` package while avoiding any delay
-before the greeter returns.
+`SessionManager1.RequestLogout()`), DDM sees the session end, performs the
+same forced teardown, and only then restarts Treeland.  The greeter therefore
+appears only after the old user manager is really gone.
 
 ## Build notes
 
