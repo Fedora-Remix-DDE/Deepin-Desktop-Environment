@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit a2f5591f09347aaefc36534ec1c477ce2fc54ea4
-%global shortcommit a2f5591
+%global commit 6d1667974e8a8c4671284e4790103bf5bc5a8221
+%global shortcommit 6d16679
 
 Name:           treeland
 Version:        0.12.2
-Release:        30.20261208git%{shortcommit}%{?dist}
+Release:        31.20261208git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -190,6 +190,20 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-31.20261208git6d16679
+- Expose the committed ext-background-effect-v1 blur region from
+  WSurfaceItem as clipped, surface-local rectangles plus a full-surface
+  flag.  The raw region is kept so a surface resize can re-clip, and a
+  region outside the surface no longer enables blur.
+- Mask the finished blur/glass output inside the RenderBufferBlitter
+  content instead of wrapping the blitter in a QML layer, so the backdrop
+  copy stays in the main WBufferRenderer on GLES2 and Vulkan.  A region
+  covering the whole surface skips the mask and keeps the old behavior.
+- The ext-background-effect-v1 protocol test now covers partial,
+  multi-rect, negative-origin, out-of-surface, empty, full-surface and
+  rapid updates in headless and nested Wayland modes under pixman, GLES2
+  and Vulkan; ctest passes 93/93.
+
 * Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-30.20261208gita2f5591
 - Rebase treeland-enhanced onto linuxdeepin/treeland master
   bbaf294f4 and keep all local Vulkan, input-method, placement and
