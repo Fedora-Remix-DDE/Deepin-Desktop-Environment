@@ -3,11 +3,12 @@
 
 Name:           dde-services
 Version:        6.2.2
-Release:        0.3.20261120git%{shortcommit}%{?dist}
+Release:        0.4.20261209git%{shortcommit}%{?dist}
 Summary:        DDE system and session service plugins
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT
 URL:            https://github.com/linuxdeepin/dde-services
 Source0:        %{url}/archive/%{commit}/dde-services-%{commit}.tar.gz
+Patch0:         01-fix-portal-shortcut-stale-id.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -101,6 +102,15 @@ This package contains the DdeShortcutI18n CMake module.
 %{_prefix}/lib/cmake/DdeShortcutI18n/
 
 %changelog
+* Wed Dec 09 2026 mozixun <mozixun@fedoraproject.org> - 6.2.2-0.4.20261209gitf22b96b
+- Resolve duplicate triggers inside one GlobalShortcuts Bind request instead
+  of failing the complete request with Keybinding1.Error.Conflict.
+- Prefer the current Bind's new shortcut over a stale historical ID when
+  migrating Chrome/Electron profile UUIDs, persist the stale ID as disabled,
+  and return the successfully bound subset.
+- Add regression coverage for stale-history migration, two new IDs sharing a
+  trigger, and preserving a trigger owned by another live session.
+
 * Mon Nov 30 2026 mozixun <mozixun@fedoraproject.org> - 6.2.2-0.3.20261120gitf22b96b
 - Package the new dde-global-shortcuts-provider binary, user service and
   translation directory installed by the f22b96b snapshot.
