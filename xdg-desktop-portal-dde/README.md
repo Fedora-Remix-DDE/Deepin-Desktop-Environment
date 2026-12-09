@@ -13,18 +13,19 @@ Spec: `xdg-desktop-portal-dde.spec`
 ## Build notes
 
 The package provides the DDE XDG desktop portal backend used by the
-`dde-desktop` group. The fork is the main delta; local patches are kept
-separate and documented here.
+`dde-desktop` group. The source is the Fedora Remix fork pinned by commit;
+the package carries no local patches.
 
-## Local patches
+## Source delta
 
-- `01-fix-list-shortcuts-inactive.patch`: do not return enabled-but-inactive
-  records from `GlobalShortcutsController::ListShortcuts`.
+The `ListShortcuts` fix is part of the pinned fork commit `3e267cd`:
+`GlobalShortcutsController::ListShortcuts` no longer returns
+enabled-but-inactive records from the persistent store.
 
-  Chromium/Electron applications such as Bilibili call `ListShortcuts` before
-  `BindShortcuts` and treat a returned shortcut ID as already registered. After
-  logout/relogin the persistent portal store still has the ID enabled, but its
-  runtime session reference is gone (`active=false`). Returning that record
-  made the application skip `BindShortcuts`, so the shortcut stayed unbound
-  for the new session. Filter inactive history and keep a regression test for
-  this case.
+Chromium/Electron applications such as Bilibili call `ListShortcuts` before
+`BindShortcuts` and treat a returned shortcut ID as already registered. After
+logout/relogin the persistent portal store still has the ID enabled, but its
+runtime session reference is gone (`active=false`). Returning that record
+made the application skip `BindShortcuts`, so the shortcut stayed unbound
+for the new session. The fork commit filters inactive history and adds a
+regression test for this case.
