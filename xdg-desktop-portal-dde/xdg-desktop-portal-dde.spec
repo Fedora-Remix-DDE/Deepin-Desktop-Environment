@@ -4,11 +4,12 @@
 
 Name:           xdg-desktop-portal-dde
 Version:        1.1.12
-Release:        3.20261204git%{shortcommit}%{?dist}
+Release:        4.20261204git%{shortcommit}%{?dist}
 Summary:        Deepin backend implementation for xdg-desktop-portal
 License:        LGPL-3.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced
 Source0:        %{url}/archive/%{commit}/xdg-desktop-portal-dde-enhanced-%{commit}.tar.gz
+Patch0:         01-fix-list-shortcuts-inactive.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -53,7 +54,7 @@ services for screenshots, screen cast, wallpaper, notifications, file
 selection, access and global shortcuts to sandboxed applications.
 
 %prep
-%autosetup -n xdg-desktop-portal-dde-enhanced-%{commit}
+%autosetup -p1 -n xdg-desktop-portal-dde-enhanced-%{commit}
 
 %build
 %cmake -GNinja -DBUILD_TESTING=ON
@@ -84,6 +85,13 @@ selection, access and global shortcuts to sandboxed applications.
 %{_datadir}/dsg/icons/portal-screencast.dci
 
 %changelog
+* Wed Dec 09 2026 mozixun <mozixun@fedoraproject.org> - 1.1.12-4.20261204git367d19e
+- Do not return enabled-but-inactive portal shortcuts from ListShortcuts.
+  Chromium/Electron apps (e.g. Bilibili) use ListShortcuts to decide whether
+  to call BindShortcuts; returning a persisted record after logout/relogin
+  made them skip BindShortcuts, leaving the global shortcut unbound.
+- Add a regression test for enabled-but-inactive history.
+
 * Fri Dec 04 2026 mozixun <mozixun@fedoraproject.org> - 1.1.12-3.20261204git367d19e
 - Switch to the xdg-desktop-portal-dde-enhanced master branch.
 - Route org.freedesktop.impl.portal.Settings to xdg-desktop-portal-gtk.

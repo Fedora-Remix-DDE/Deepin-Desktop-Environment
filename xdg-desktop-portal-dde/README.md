@@ -13,5 +13,18 @@ Spec: `xdg-desktop-portal-dde.spec`
 ## Build notes
 
 The package provides the DDE XDG desktop portal backend used by the
-`dde-desktop` group. It currently carries no local `.patch` files; the fork is
-the delta.
+`dde-desktop` group. The fork is the main delta; local patches are kept
+separate and documented here.
+
+## Local patches
+
+- `01-fix-list-shortcuts-inactive.patch`: do not return enabled-but-inactive
+  records from `GlobalShortcutsController::ListShortcuts`.
+
+  Chromium/Electron applications such as Bilibili call `ListShortcuts` before
+  `BindShortcuts` and treat a returned shortcut ID as already registered. After
+  logout/relogin the persistent portal store still has the ID enabled, but its
+  runtime session reference is gone (`active=false`). Returning that record
+  made the application skip `BindShortcuts`, so the shortcut stayed unbound
+  for the new session. Filter inactive history and keep a regression test for
+  this case.
