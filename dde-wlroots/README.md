@@ -10,6 +10,23 @@ Spec: `dde-wlroots.spec`
 > repository. The fork carries the Fedora compatibility changes below and is
 > pinned by commit in the spec.
 
+Pinned commit: `9df3c9cb3fa1bba7e174ac2b617cf9643551c075` (`9df3c9c`),
+packaged as `dde-wlroots 0.20.2-7.20261207git9df3c9c`.
+
+## Fork delta
+
+Besides the two build patches below, the fork carries the renderer work
+Treeland needs:
+
+- Vulkan render buffer acquire/ownership fixes (UNDEFINED first acquire,
+  GENERAL first DMA-BUF readback, skip FOREIGN for own render buffers);
+- optional sampleable render buffers and the Qt Quick texture-sync bridge;
+- clearing the two-pass blend image on first use;
+- XWayland XEmbed focus handling and the association/map race fix;
+- restoring stock pointer-grab replacement during drags (the popup-grab
+  priority experiment was dropped in release 5 because it broke popup-based
+  drop targets).
+
 ## Patches
 
 ### `01-relax-pixman.patch`

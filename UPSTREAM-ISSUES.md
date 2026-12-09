@@ -4,7 +4,7 @@ These are build- or distro-portability issues in upstream DDE projects.  They
 are worked around in the specs in this directory and should be reported or
 sent as patches upstream.  None of them is a behavioural DDE change.
 
-## Source fork tracking (2026-11-30)
+## Source fork tracking (2026-12-09)
 
 The packaging now follows these maintained forks:
 
@@ -12,8 +12,12 @@ The packaging now follows these maintained forks:
   branch `master`.
 - `treeland`: `https://github.com/Fedora-Remix-DDE/treeland-enhanced.git`,
   branch `master`.
-- `xdg-desktop-portal-dde`: `https://github.com/LFRon/xdg-desktop-portal-dde.git`,
-  branch `master`.
+- `xdg-desktop-portal-dde`:
+  `https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced.git`,
+  branch `master`, pinned at `3e267cd`.
+- `dde-services`: `https://github.com/Fedora-Remix-DDE/dde-services.git`,
+  branch `fedora-remix/portal-shortcut-stale-id`, based on linuxdeepin
+  `f22b96b` and pinned at `2983944`.
 - `dde-clipboard`: `https://github.com/LFRon/dde-clipboard-fix.git`, branch
   `fix/screenshot-copy`, pinned at commit
   `6c112622355b7bc5a6a706dac1cecda3eead0a50` (2026-12-03).
@@ -21,21 +25,52 @@ The packaging now follows these maintained forks:
 `xdg-desktop-portal-dde` is the DDE backend for the distro-provided
 `xdg-desktop-portal` and is a mandatory package in the `dde-desktop` group.
 
-### Temporary dde-services source pin
+### dde-services source pin
 
-`dde-services` is temporarily pinned to the post-6.2.1 master commit
-`f22b96b7d4b26c09aaa8dff373d3a65fcbd927a9`.  This brings in the
-`treeland_compositor_action_v1` shortcut migration and the GlobalShortcuts
-portal provider chain required by `xdg-desktop-portal-dde`.  The package uses
-the pre-release version `6.2.2-0.1.20261120gitf22b96b`, so the next released
-`6.2.2` tarball naturally supersedes it.  At that release, restore the normal
-release tarball URL and drop the snapshot release.
+`dde-services` is pinned to a Fedora Remix fork branch based on the
+post-6.2.1 master commit `f22b96b7d4b26c09aaa8dff373d3a65fcbd927a9`.
+`f22b96b` brings in the `treeland_compositor_action_v1` shortcut migration and
+the GlobalShortcuts portal provider chain required by
+`xdg-desktop-portal-dde`; the fork commit `2983944` on top of it fixes the
+duplicate-trigger Bind failure.  The package uses the pre-release version
+`6.2.2-0.5.20261209git2983944`, so the next released `6.2.2` tarball
+naturally supersedes it.  At that release, restore the normal release tarball
+URL, keep the duplicate-trigger fix checked against upstream, and drop the
+snapshot release.
 
 Update 2026-12-02: the upstream `6.2.2` tag was created on the
 `develop/2500u3` release branch, but that branch does not contain the
 `dde-global-shortcuts-provider` / `xdg-desktop-portal` shortcut provider
 chain that is only on `master` after `f22b96b`.  The snapshot pin therefore
 stays until the release branch (or a later tag) includes it.
+
+## xdg-desktop-portal-dde / GlobalShortcuts ListShortcuts
+
+- `GlobalShortcutsController::ListShortcuts` returned every store record with
+  `enabled=true`, including records whose live session reference was already
+  gone (`active=false`).
+- Chromium/Electron clients call `ListShortcuts` before `BindShortcuts` and
+  treat a returned ID as already registered.  After a logout/relogin the
+  persistent record made them skip `BindShortcuts`, so the shortcut stayed
+  unbound for the new session while the application still reported success.
+- Suggested upstream fix: only expose shortcuts that are active in a live
+  session; the persistent store is for remembering triggers, not for claiming
+  that a session already bound them.
+- Local source: `xdg-desktop-portal-dde-enhanced` commit `3e267cd` filters
+  inactive records and adds `listBeforeBindOmitsInactiveHistory()`.
+
+## dde-services / GlobalShortcuts duplicate triggers in one Bind request
+
+- `PortalShortcutManager::commitSessionBindings()` rejected the whole request
+  with `Keybinding1.Error.Conflict` when two shortcut IDs in the same Bind
+  request used the same trigger.  Electron derives the ID from a per-profile
+  UUID, so a profile change sends the stale ID and the new ID with the same
+  trigger in one request, and nothing gets bound.
+- Suggested upstream fix: resolve conflicts per shortcut instead of per
+  request: prefer the ID declared by the current Bind when the historical ID
+  has no live session, persist the stale record as disabled, and leave a
+  trigger owned by another live session untouched.
+- Local source: `Fedora-Remix-DDE/dde-services` commit `2983944`.
 
 ## dde-clipboard / Xwayland screenshot copy
 
@@ -140,9 +175,13 @@ stays until the release branch (or a later tag) includes it.
     Qt >= 6.10.
 - Local workaround: `01-optional-examples.patch` makes examples optional;
   `02-strip-usr-include.patch` removes `/usr/include` from the imported
-  OpenGL/X11 targets; the spec builds with
-  `-DCMAKE_CXX_FLAGS="-Wno-deprecated-declarations -fPIE"`.  These are
-  distro build adaptations, not behavioural changes.
+  OpenGL/X11 targets; `03-tray-popup-lifecycle.patch` closes tray popups
+  before their shell surface is destroyed; `04-fix-hidden-dock-black-band.patch`
+  makes the dock wake-up strip translucent before the native window exists.
+  The spec builds with
+  `-DCMAKE_CXX_FLAGS="%{build_cxxflags} -Wno-deprecated-declarations"`;
+  Fedora's `%build_cxxflags` already carries `-fPIE`, so the spec does not add
+  it a second time.  These are distro build/runtime adaptations.
 
 ## deepin-gtk-theme / GTK3 client-side decorations
 
@@ -185,6 +224,27 @@ stays until the release branch (or a later tag) includes it.
   `margin-right: 0px` for `headerbar.default-decoration box.right` and
   `.titlebar.default-decoration box.right`.  Packaged as
   `deepin-gtk-theme-25.3.7-3`.
+
+## deepin-gtk-theme / missing GTK 4 stylesheet
+
+- Upstream has no `gtk-4.0` directory in the repository or in the 25.3.7
+  tarball, so `/usr/share/themes/deepin{,-dark}` contains only `gtk-2.0` and
+  `gtk-3.0`.
+- With `gtk-theme-name=deepin`, GTK 4 therefore cannot load
+  `/usr/share/themes/deepin/gtk-4.0/gtk.css` and silently falls back to its
+  built-in `Default` theme (the legacy Adwaita look), which is why plain GTK 4
+  applications do not match DDE.  libadwaita applications are not affected:
+  libadwaita forces `gtk-theme-name=Adwaita-empty` and loads its own
+  stylesheet from `resource:///org/gnome/Adwaita/styles/gtk.css`.
+- Suggested upstream fix: ship a GTK 4 stylesheet; reusing libadwaita's
+  Adwaita CSS is the least surprising choice for a Fedora desktop.
+- Local plan (not implemented yet): generate `gtk-4.0/gtk.css` and
+  `gtk-4.0/gtk-dark.css` plus `assets/*.svg` from the libadwaita gresource at
+  build time.  GTK 4.24.2 does not evaluate
+  `@media (prefers-color-scheme: dark)` inside a theme stylesheet, so the dark
+  variant must be generated by unwrapping those blocks.  A plain GTK 4 process
+  also cannot `@import` a libadwaita resource, so the CSS must be vendored.
+  Tracked in `Fedora-DDE完美补全计划.md` section 7.
 
 ## util-dfm
 

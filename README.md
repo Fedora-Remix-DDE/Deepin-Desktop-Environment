@@ -44,7 +44,7 @@ deliberately different and their package README states this explicitly:
 | `dde-wlroots` | `Fedora-DDE-Remix/dde-wlroots-enhanced` | Fedora wlroots fork used by Treeland |
 | `xdg-desktop-portal-dde` | `Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced` | Fedora/Treeland portal fork |
 | `dde-clipboard` | `LFRon/dde-clipboard-fix` | personal fix branch for large screenshot payloads |
-| `dde-services` | `linuxdeepin/dde-services` commit `f22b96b` | pinned snapshot, not a release tag |
+| `dde-services` | `Fedora-Remix-DDE/dde-services` branch `fedora-remix/portal-shortcut-stale-id` commit `2983944` | fork of `f22b96b` with the GlobalShortcuts duplicate-trigger fix |
 | `dde-desktop-comps` | local packaging | comps metadata is not an upstream RPM |
 | `openssl-compat`, `deepin-authenticate-compat` | local packaging | Fedora-only OpenSSL 3/4 shims |
 | `*-selinux` | local packaging | Fedora SELinux policy modules |
