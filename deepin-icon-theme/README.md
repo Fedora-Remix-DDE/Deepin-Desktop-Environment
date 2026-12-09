@@ -59,26 +59,19 @@ list `Papirus`, and `Sea` inherits a `deepin` theme that does not exist here.
 GTK 3 is unaffected: its title buttons are drawn from
 `gtk-3.0/assets/titlebutton-*.png` in the theme CSS, not from the icon theme.
 
-### Fix (planned, not implemented)
+### Fix (`02-inherit-adwaita.patch`)
 
-Put `Adwaita` **first** in each theme's `Inherits`; keep `Papirus` after it for
-the other icons:
+Only `bloom/index.theme` needs to change; the other themes inherit `bloom`
+(`bloom-dark -> bloom`, `bloom-classic -> bloom`,
+`bloom-classic-dark -> bloom-classic,bloom`, `vintage -> bloom`), so they pick
+the fix up automatically — verified by resolving `window-maximize-symbolic`
+through each theme. Put `Adwaita` **first**, keep `Papirus` after it for the
+other icons:
 
 ```ini
-# bloom/index.theme
-Inherits=Adwaita,Papirus,hicolor
-
-# bloom-classic/index.theme
-Inherits=bloom,Adwaita,Papirus,hicolor
-
-# bloom-dark/index.theme
-Inherits=bloom,bloom-classic,Adwaita,Papirus,hicolor
-
-# bloom-classic-dark/index.theme
-Inherits=bloom-classic,bloom,Adwaita,Papirus,hicolor
-
-# vintage/index.theme
-Inherits=bloom,Adwaita,Papirus,hicolor
+# bloom/index.theme  (the only file the patch touches)
+-Inherits= Papirus
++Inherits=Adwaita,Papirus,hicolor
 ```
 
 Order matters. `gtkicontheme.c` inserts each `Inherits` entry recursively and
@@ -104,7 +97,9 @@ missing `*-symbolic` window/menu icons resolve to Adwaita.  Verified with
 `Gtk.IconTheme.lookup_by_gicon()` plus offscreen renders; GTK 3 renders
 byte-identical before and after.
 
-Also add `Requires: adwaita-icon-theme` but do **not** hard-require
+The spec adds `Requires: adwaita-icon-theme` (GTK 3/4 already require it, so
+this adds no new dependency) and does **not** hard-require
 `papirus-icon-theme`; it stays an optional fallback.
 
-Tracked in `Fedora-DDE完美补全计划.md` section 7.
+Packaged as `deepin-icon-theme 2026.02.28-2`.  Tracked in
+`Fedora-DDE完美补全计划.md` section 7.
