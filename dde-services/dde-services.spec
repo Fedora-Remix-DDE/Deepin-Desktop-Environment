@@ -1,14 +1,13 @@
-%global commit f22b96b7d4b26c09aaa8dff373d3a65fcbd927a9
-%global shortcommit f22b96b
+%global commit 29839445d3bc7ce346e8e7f761aeaed4a79ec91e
+%global shortcommit 2983944
 
 Name:           dde-services
 Version:        6.2.2
-Release:        0.4.20261209git%{shortcommit}%{?dist}
+Release:        0.5.20261209git%{shortcommit}%{?dist}
 Summary:        DDE system and session service plugins
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT
-URL:            https://github.com/linuxdeepin/dde-services
+URL:            https://github.com/Fedora-Remix-DDE/dde-services
 Source0:        %{url}/archive/%{commit}/dde-services-%{commit}.tar.gz
-Patch0:         01-fix-portal-shortcut-stale-id.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -67,7 +66,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 This package contains the DdeShortcutI18n CMake module.
 
 %prep
-%autosetup -n dde-services-%{commit} -p1
+%autosetup -n dde-services-%{commit}
 
 %build
 %cmake -GNinja -DENABLE_COVERAGE=OFF
@@ -102,6 +101,14 @@ This package contains the DdeShortcutI18n CMake module.
 %{_prefix}/lib/cmake/DdeShortcutI18n/
 
 %changelog
+* Wed Dec 09 2026 mozixun <mozixun@fedoraproject.org> - 6.2.2-0.5.20261209git2983944
+- Pick up the Fedora Remix fork commit that resolves duplicate triggers
+  inside one GlobalShortcuts Bind request instead of failing the complete
+  request with Keybinding1.Error.Conflict.
+- Keep a trigger owned by another live session; prefer the current Bind's
+  newly declared ID and persist a stale historical ID as disabled.
+- Drop the package-local patch; the fork commit is the delta.
+
 * Wed Dec 09 2026 mozixun <mozixun@fedoraproject.org> - 6.2.2-0.4.20261209gitf22b96b
 - Resolve duplicate triggers inside one GlobalShortcuts Bind request instead
   of failing the complete request with Keybinding1.Error.Conflict.

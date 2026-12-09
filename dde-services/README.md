@@ -1,29 +1,35 @@
 # dde-services packaging notes
 
 Upstream: https://github.com/linuxdeepin/dde-services  
-Source used by this spec: linuxdeepin upstream, pinned snapshot commit `f22b96b`  
+Source used by this spec: **Fedora Remix fork**, pinned commit `2983944`  
+Fork: https://github.com/Fedora-Remix-DDE/dde-services  
 Spec: `dde-services.spec`
 
-> **Snapshot, not a release tag.** The spec fetches a pinned linuxdeepin
-> commit instead of a version tag until the next upstream release contains the
-> fixes used by this Remix.
+> **Snapshot + fork delta.** The spec fetches a pinned Fedora Remix fork
+> commit instead of a version tag. The fork is based on linuxdeepin
+> `f22b96b` and adds the GlobalShortcuts duplicate-trigger fix used by this
+> Remix.
 
-## Patches
+## Source delta
 
-### `01-fix-portal-shortcut-stale-id.patch`
+The fork commit `2983944` fixes `PortalShortcutManager` so a single Bind
+request containing both a stale historical shortcut ID and the current ID with
+the same trigger no longer fails as a request-wide
+`Keybinding1.Error.Conflict`.
 
-Chrome/Electron derive GlobalShortcuts IDs from a per-profile UUID. When that
-UUID changes, the old ID remains in the portal store and the application sends
-both the old and the new ID with the same trigger. `dde-services` treated that
-as a request-wide `Keybinding1.Error.Conflict`, so the new ID was never
-persisted and the migration could not complete.
+The request is resolved per shortcut:
 
-Resolve duplicate triggers per shortcut: prefer the current Bind's newly
-declared ID when no live session owns the conflicting historical ID, persist
-the historical record as disabled, and return the successfully bound subset.
-A trigger already owned by another live session is left untouched.
+- prefer the current Bind's newly declared ID when no live session owns the
+  conflicting historical ID;
+- persist the stale historical record as disabled;
+- leave a trigger already owned by another live session untouched;
+- return the successfully bound subset.
+
+Regression coverage includes stale-history migration, two new IDs sharing a
+trigger, and preserving a trigger owned by another live session.
 
 ## Build notes
 
 The package provides DDE session services and the `DdeShortcutI18n` CMake
-module. The source is the pinned linuxdeepin commit plus the local patch above.
+module. The source is the pinned Fedora Remix fork commit; the package carries
+no local patches.
