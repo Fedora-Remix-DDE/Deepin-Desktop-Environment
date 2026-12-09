@@ -1,7 +1,8 @@
 # dde-desktop-comps packaging notes
 
 Upstream: local Fedora DDE packaging (no upstream source repository)  
-Spec: `dde-desktop-comps.spec`
+Source used by this spec: this repository's `dde-desktop-comps/` directory  
+Spec: `dde-desktop-comps.spec` — packaged as `dde-desktop-comps 6.2.1-13`
 
 This package is not a Deepin upstream component. It ships:
 

@@ -1,6 +1,10 @@
 OpenSSL 3/4 SM3 and SM4 compatibility shims
 ==========================================
 
+Spec: `openssl-compat.spec` — packaged as `openssl-compat 1.0.0-2`.
+Sources: this repository's `openssl-compat/` directory (raw GitHub `SourceN`
+URLs); upstream is local Fedora packaging, not a linuxdeepin project.
+
 Fedora 45 ships OpenSSL 4.  Its headers still declare the OpenSSL 3 SM3/SM4
 helpers, but libcrypto 4 no longer exports:
 

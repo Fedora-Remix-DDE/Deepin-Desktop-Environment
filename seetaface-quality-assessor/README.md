@@ -1,8 +1,10 @@
 # seetaface-quality-assessor packaging notes
 
 Upstream: https://github.com/linuxdeepin/seetaface-quality-assessor  
-Source used by this spec: direct linuxdeepin fork of the SeetaFace module  
-Spec: `seetaface-quality-assessor.spec`
+Source used by this spec: direct linuxdeepin fork of the SeetaFace module,
+pinned commit `4ea33f03e9dac73a21502f1f69fcb0c0f0dd7ce0` (`4ea33f03`)  
+Spec: `seetaface-quality-assessor.spec` — packaged as
+`seetaface-quality-assessor 3.0.0-0.3.20251122git4ea33f03`
 
 ## Patches
 

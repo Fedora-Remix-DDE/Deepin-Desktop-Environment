@@ -3,7 +3,7 @@
 Upstream: https://github.com/linuxdeepin/dde-services  
 Source used by this spec: **Fedora Remix fork**, pinned commit `2983944`  
 Fork: https://github.com/Fedora-Remix-DDE/dde-services  
-Spec: `dde-services.spec`
+Spec: `dde-services.spec` — packaged as `dde-services 6.2.2-0.5.20261209git2983944`
 
 > **Snapshot + fork delta.** The spec fetches a pinned Fedora Remix fork
 > commit instead of a version tag. The fork is based on linuxdeepin
