@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit e4697ef849c8654da4f8985059dc25758d1036c0
-%global shortcommit e4697ef
+%global commit b19f44cc65db0ca7f749a3a376a4248dbc9b42dd
+%global shortcommit b19f44c
 
 Name:           treeland
-Version:        0.12.2
-Release:        32.20261210git%{shortcommit}%{?dist}
+Version:        0.12.3
+Release:        33.20261210git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -45,7 +45,7 @@ BuildRequires:  cmake(Dtk6Declarative)
 BuildRequires:  cmake(Dtk6SystemSettings)
 BuildRequires:  cmake(DDM) >= 0.5.0
 BuildRequires:  pkgconfig(dde-wlroots) >= 0.20.2
-BuildRequires:  dde-wlroots-devel >= 0.20.2-7
+BuildRequires:  dde-wlroots-devel >= 0.20.2-8
 BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
 BuildRequires:  pkgconfig(libseat) >= 0.2.0
 BuildRequires:  pkgconfig(libudev)
@@ -175,6 +175,9 @@ environment.  It integrates with DDM for the greeter and lock screen.
 %{_datadir}/bash-completion/completions/treeland-debug
 %{_datadir}/zsh/site-functions/_treeland-debug
 %{_datadir}/fish/vendor_completions.d/treeland-debug.fish
+%{_datadir}/bash-completion/completions/treeland-debug-categories.txt
+%{_datadir}/zsh/site-functions/treeland-debug-categories.txt
+%{_datadir}/fish/vendor_completions.d/treeland-debug-categories.txt
 
 %post
 %systemd_post treeland.service
@@ -190,6 +193,21 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 0.12.3-33.20261210gitb19f44c
+- Track treeland-enhanced b19f44c, rebased onto linuxdeepin/treeland master
+  826214e45.
+- Adopt upstream X11 override-redirect client placement, the output placement
+  tracker, mirror-primary delegation and ext-image-copy-capture offscreen
+  rendering.
+- Keep the local Vulkan backend on the upstream WBufferRenderer
+  beginRender(wlr_buffer*) / beginRenderImpl() / isSceneDirty() interfaces.
+- Keep the input-method session isolation, X11 scene-stack mirroring,
+  automatic toplevel centering, partial blur regions, VT CRTC resync,
+  fractional DPI and drag-icon lifecycle fixes.
+- Require dde-wlroots-devel >= 0.20.2-8 for the capture pause/resume APIs used
+  by 0.12.3.
+- Install the new treeland-debug log-category completion files.
+
 * Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-32.20261210gite4697ef
 - Track treeland-enhanced e4697ef, with the drag icon lifecycle fix folded
   into the pointer-drag commit.

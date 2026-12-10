@@ -9,16 +9,18 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `e4697ef849c8654da4f8985059dc25758d1036c0` (`e4697ef`),
-packaged as `treeland 0.12.2-32.20261210gite4697ef`.
+Pinned commit: `b19f44cc65db0ca7f749a3a376a4248dbc9b42dd` (`b19f44c`),
+packaged as `treeland 0.12.3-33.20261210gitb19f44c`.
+
+The fork is rebased onto `linuxdeepin/treeland` master `826214e45` (0.12.3).
 
 ## Fork delta
 
 The fork carries the Fedora/Treeland work that upstream does not have:
 
 - Vulkan/GLES2/Pixman renderer fallback chain and the Vulkan backend;
-- XWayland popup anchoring, scene/native stack mirroring and
-  override-redirect placement;
+- X11 scene/native stack mirroring, popup bounds and X11 window-type
+  classification;
 - fractional DPI handling for Electron/Chromium via XSETTINGS
   `Gdk/UnscaledDPI`;
 - input-method key routing and per-session IME state;
