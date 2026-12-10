@@ -1,7 +1,7 @@
 # dde-control-center packaging notes
 
 Upstream: https://github.com/linuxdeepin/dde-control-center  
-Source used by this spec: direct linuxdeepin upstream (6.2.2)  
+Source used by this spec: direct linuxdeepin upstream (6.3.0)  
 Spec: `dde-control-center.spec`
 
 ## Patches
@@ -24,3 +24,10 @@ of regenerating it. This is a build-only Fedora adaptation.
 The spec builds the control center against Fedora's Qt 6, DTK 6,
 `deepin-pw-check-devel` and `dareader-devel`. The accounts/authentication
 plugins are part of the normal Fedora build.
+
+6.3.0 adds a separate settings data service.  The package now also installs
+`dde-control-center-settings` (wrapper in `/usr/bin`, binary in
+`/usr/libexec/deepin`), the `org.deepin.dde.ControlCenter.Settings1` D-Bus
+service and `org.deepin.dde.control-center-settings.service`.  The new
+service uses `Qt6::Qml`; the existing `cmake(Qt6Qml)` and
+`cmake(Qt6QmlModelsPrivate)` build requirements already provide it.

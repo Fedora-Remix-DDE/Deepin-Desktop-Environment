@@ -1,8 +1,8 @@
 %global debug_package %{nil}
 
 Name:           dde-shell
-Version:        6.2.2
-Release:        5%{?dist}
+Version:        6.3.0
+Release:        1%{?dist}
 Summary:        DDE shell, dock and desktop plugin framework
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-shell
@@ -10,7 +10,6 @@ Source0:        %{url}/archive/%{version}/dde-shell-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-shell/01-optional-examples.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-shell/02-strip-usr-include.patch
 Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-shell/03-tray-popup-lifecycle.patch
-Patch3:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-shell/04-fix-hidden-dock-black-band.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -114,6 +113,12 @@ This package contains the dde-shell headers and CMake configuration.
 %{_libdir}/cmake/DDEShellDock/
 
 %changelog
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-1
+- Update to 6.3.0.
+- Drop 04-fix-hidden-dock-black-band.patch: upstream now sets
+  WA_TranslucentBackground before winId().
+- Keep and refresh the Fedora build and tray popup patches.
+
 * Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 6.2.2-5
 - Sync the wake-up strip patch comment cleanup; no functional change.
 

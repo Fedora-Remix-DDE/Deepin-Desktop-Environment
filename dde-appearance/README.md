@@ -1,7 +1,7 @@
 # dde-appearance packaging notes
 
 Upstream: https://github.com/linuxdeepin/dde-appearance  
-Source used by this spec: direct linuxdeepin upstream (6.2.2)  
+Source used by this spec: direct linuxdeepin upstream (6.3.0)  
 Spec: `dde-appearance.spec`
 
 ## Patches

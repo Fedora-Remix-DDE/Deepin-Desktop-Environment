@@ -1,5 +1,5 @@
 Name:           dde-session
-Version:        6.2.2
+Version:        6.3.0
 Release:        1%{?dist}
 Summary:        DDE session manager and session targets
 License:        GPL-3.0-or-later
@@ -86,6 +86,9 @@ helper binaries used during login and logout.
 %systemd_user_postun_with_restart dde-session-manager.service
 
 %changelog
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-1
+- Update to 6.3.0.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.2.2-1
 - Update to 6.2.2.
 * Sat Nov 21 2026 mozixun <mozixun@fedoraproject.org> - 6.2.1-1

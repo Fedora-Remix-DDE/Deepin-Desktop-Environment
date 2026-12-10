@@ -346,7 +346,12 @@ and `dde-tray-loader` can be updated independently.
 ## Source archives
 
 Every `SourceN` and `PatchN` entry is a fully qualified https URL.  Upstream
-tarballs come from the GitHub/GitLab tag archives; the small local helper files
+tarballs come from the GitHub/GitLab tag archives.  For the DTK 6.7.56
+release, `dtkcore`, `dtkgui` and `dtkwidget` are pinned to the upstream
+"New release 6.7.56" commits (`30a9c480`, `8bf397c7`, `8a34d161`) because
+upstream tagged `dtkcommon`, `dtklog`, `dtkdeclarative` and
+`dde-qtintegration` but not those three modules.  The commits are the exact
+release commits and carry the same 6.7.56 version.  The small local helper files
 (systemd presets, sysusers config, compat shims) are fetched from this spec
 repository itself.  COPR can therefore build each package directly from its
 online spec URL, with `%_disable_source_fetch` set to 0, without a prebuilt

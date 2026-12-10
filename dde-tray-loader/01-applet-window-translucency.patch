@@ -1,8 +1,8 @@
 diff --git a/src/loader/pluginitem.cpp b/src/loader/pluginitem.cpp
-index a60b2ce..4865ace 100644
+index ee6151b..ffa238f 100644
 --- a/src/loader/pluginitem.cpp
 +++ b/src/loader/pluginitem.cpp
-@@ -99,9 +99,7 @@ QWidget *PluginItem::itemPopupApplet()
+@@ -95,9 +95,7 @@ QWidget *PluginItem::itemPopupApplet()
  
          dock::WidgetPlugin::updateDockContainerState(m_pluginsItemInterface, true);
  
@@ -14,10 +14,10 @@ index a60b2ce..4865ace 100644
          auto pluginPopup = Plugin::PluginPopup::get(popup->windowHandle());
          connect(pluginPopup, &Plugin::PluginPopup::eventGeometry, this, &PluginItem::updatePopupSize);
 diff --git a/src/loader/widgetplugin.cpp b/src/loader/widgetplugin.cpp
-index 206962b..0ef45ed 100644
+index 75a7037..cccfbe9 100644
 --- a/src/loader/widgetplugin.cpp
 +++ b/src/loader/widgetplugin.cpp
-@@ -263,6 +263,25 @@ void WidgetPlugin::requestRefreshWindowVisible(PluginsItemInterface * const item
+@@ -261,6 +261,25 @@ void WidgetPlugin::requestRefreshWindowVisible(PluginsItemInterface * const item
      Q_UNUSED(itemKey)
  }
  
@@ -43,7 +43,7 @@ index 206962b..0ef45ed 100644
  void WidgetPlugin::requestSetAppletVisible(PluginsItemInterface * const itemInter, const QString &itemKey, const bool visible)
  {
      QWidget* appletWidget = itemInter->itemPopupApplet(itemKey);
-@@ -295,9 +314,7 @@ void WidgetPlugin::requestSetAppletVisible(PluginsItemInterface * const itemInte
+@@ -293,9 +312,7 @@ void WidgetPlugin::requestSetAppletVisible(PluginsItemInterface * const itemInte
              Plugin::PluginPopup::remove(appletWidget->windowHandle());
          }
  
@@ -55,7 +55,7 @@ index 206962b..0ef45ed 100644
          bool hasCreated = Plugin::PluginPopup::contains(appletWidget->windowHandle());
          auto pluginPopup = Plugin::PluginPopup::get(appletWidget->windowHandle());
 diff --git a/src/loader/widgetplugin.h b/src/loader/widgetplugin.h
-index 6b538ae..353b7d7 100644
+index 90fe51a..2c68dcc 100644
 --- a/src/loader/widgetplugin.h
 +++ b/src/loader/widgetplugin.h
 @@ -42,6 +42,7 @@ public:

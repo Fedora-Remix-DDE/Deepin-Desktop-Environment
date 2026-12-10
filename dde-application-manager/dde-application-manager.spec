@@ -1,5 +1,5 @@
 Name:           dde-application-manager
-Version:        6.2.2
+Version:        6.3.0
 Release:        1%{?dist}
 Summary:        Application manager for the Deepin desktop environment
 License:        GPL-3.0-or-later
@@ -16,8 +16,8 @@ BuildRequires:  cmake(Qt6Concurrent)
 BuildRequires:  cmake(Qt6WaylandClient)
 BuildRequires:  cmake(Qt6CorePrivate)
 BuildRequires:  cmake(Qt6WaylandClientPrivate)
-BuildRequires:  cmake(Dtk6Core)
-BuildRequires:  cmake(TreelandProtocols)
+BuildRequires:  cmake(Dtk6Core) >= 6.7.56
+BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
 BuildRequires:  dde-api-devel
 
 Requires:       dde-daemon
@@ -83,6 +83,12 @@ rm -f  %{buildroot}%{_datadir}/deepin/dde-application-manager/hooks.d/2-debFix.j
 %{_libdir}/cmake/DDEApplicationManager/
 
 %changelog
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-1
+- Update to 6.3.0.
+- Require TreelandProtocols 0.9.0 for the new activation-token protocol.
+- Require dtkcore 6.7.56 for the DConfig subpaths API used by the session
+  override discovery.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.2.2-1
 - Update to 6.2.2.
 * Sun Nov 22 2026 mozixun <mozixun@fedoraproject.org> - 6.2.1-3

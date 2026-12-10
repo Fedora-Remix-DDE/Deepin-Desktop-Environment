@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mozixun <mozixun@fedoraproject.org>
+Date: Thu, 10 Dec 2026 00:00:00 +0800
+Subject: [PATCH] build: use dde-api 6.3.0 for the new Wayland bindings
+
+dde-daemon 6.3.0 adds the Treeland keyboard-layout helper, which imports
+github.com/linuxdeepin/dde-api/wayland and .../wayland/core.  Those packages
+first appear in dde-api 6.3.0, but the released go.mod still pins the
+20260511 pseudo-version.  Deepin's Debian packaging builds with
+GO111MODULE=off and a system dde-api-dev, so it never saw the stale pin; the
+Fedora package builds with Go modules.
+
+Point the module at the dde-api 6.3.0 tag commit (f37d43e22828) and update
+the go.sum lines so the build is reproducible.
+
+diff --git a/go.mod b/go.mod
+--- a/go.mod
++++ b/go.mod
+@@ -8,7 +8,7 @@
+ 	github.com/fsnotify/fsnotify v1.8.0
+ 	github.com/godbus/dbus/v5 v5.1.0
+ 	github.com/jouyouyun/hardware v0.1.8
+-	github.com/linuxdeepin/dde-api v0.0.0-20260511093853-07ca3f2f1232
++	github.com/linuxdeepin/dde-api v0.0.0-20261210093459-f37d43e22828
+ 	github.com/linuxdeepin/go-dbus-factory v0.0.0-20260804093636-709f57a20d4a
+ 	github.com/linuxdeepin/go-gir v0.0.0-20251204113853-1873b5530f50
+ 	github.com/linuxdeepin/go-lib v0.0.0-20260205120541-a1f572ce1442
+diff --git a/go.sum b/go.sum
+--- a/go.sum
++++ b/go.sum
+@@ -28,8 +28,8 @@
+ github.com/kr/pty v1.1.1/go.mod h1:pFQYn66WHrOpPYNljwOMqo10TkYh1fy3cYio2l3bCsQ=
+ github.com/kr/text v0.1.0 h1:45sCR5RtlFHMR4UwH9sdQ5TC8v0qDQCHnXt+kaKSTVE=
+ github.com/kr/text v0.1.0/go.mod h1:4Jbv+DJW3UT/LiOwJeYQe1efqtUx/iVham/4vfdArNI=
+-github.com/linuxdeepin/dde-api v0.0.0-20260511093853-07ca3f2f1232 h1:1jSUHQ4FlFGhhhLiCzbXvcH+JIW92gGLWOQExbl/6SI=
+-github.com/linuxdeepin/dde-api v0.0.0-20260511093853-07ca3f2f1232/go.mod h1:etFJ3bz0/U3wklOLPLn7A4DM5VBQJ4yHhHaWpCEzzV8=
++github.com/linuxdeepin/dde-api v0.0.0-20261210093459-f37d43e22828 h1:mXxhkPzFYEZmMHRa0lh82KIZ7Aa+KEfulI7dVTr838M=
++github.com/linuxdeepin/dde-api v0.0.0-20261210093459-f37d43e22828/go.mod h1:etFJ3bz0/U3wklOLPLn7A4DM5VBQJ4yHhHaWpCEzzV8=
+ github.com/linuxdeepin/go-dbus-factory v0.0.0-20260804093636-709f57a20d4a h1:OLlPMMm/LdxpSjGuZhmK0hkM6ovwzYuXVB2EIFmMofY=
+ github.com/linuxdeepin/go-dbus-factory v0.0.0-20260804093636-709f57a20d4a/go.mod h1:dfpixHkqiijg3P7w5QArkMyC7+vlHcutN5R6zHIn8is=
+ github.com/linuxdeepin/go-gir v0.0.0-20250812023606-b28aaee32ac9/go.mod h1:a0tox5vepTQu5iO6rdKc4diGT+fkyXZlRROM8ULEvaI=

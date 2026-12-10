@@ -1,8 +1,8 @@
 diff --git a/panels/dock/tray/SurfacePopup.qml b/panels/dock/tray/SurfacePopup.qml
-index c01475e..5ddb9bd 100644
+index f5cd5d5..b762fa3 100644
 --- a/panels/dock/tray/SurfacePopup.qml
 +++ b/panels/dock/tray/SurfacePopup.qml
-@@ -114,6 +114,20 @@ Item {
+@@ -135,6 +135,20 @@ Item {
          sizeFollowsWindow: false
      }
  
@@ -42,10 +42,10 @@ index 1e768d1..29e7156 100644
          target: DockCompositor
          function onPopupCreated(popupSurface) {
 diff --git a/panels/dock/tray/TrayItemSurfacePopup.qml b/panels/dock/tray/TrayItemSurfacePopup.qml
-index 1308cf3..42bd20d 100644
+index 64f69ce..cd651a5 100644
 --- a/panels/dock/tray/TrayItemSurfacePopup.qml
 +++ b/panels/dock/tray/TrayItemSurfacePopup.qml
-@@ -144,6 +144,30 @@ Item {
+@@ -146,6 +146,30 @@ Item {
          }
      }
  

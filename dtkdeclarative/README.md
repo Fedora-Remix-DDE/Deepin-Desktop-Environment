@@ -1,7 +1,7 @@
 # dtkdeclarative packaging notes
 
 Upstream: https://github.com/linuxdeepin/dtkdeclarative  
-Source used by this spec: direct linuxdeepin upstream (6.7.55)  
+Source used by this spec: direct linuxdeepin upstream (6.7.56)  
 Spec: `dtk6declarative.spec`
 
 ## Patches
@@ -17,3 +17,7 @@ invokable as well.
 
 This is a DTK QML module used by dde-shell, dde-launchpad and other QML
 components. The patch is a Qt 6.11 compatibility fix.
+
+dtkdeclarative 6.7.56 is built against the 6.7.56 dtkcore/dtkgui release
+commits (see the top-level README: those modules have no 6.7.56 tag yet), so
+the spec keeps the usual `>= %{version}` build floor.

@@ -1,7 +1,7 @@
 # deepin-qt6integration packaging notes
 
 Upstream: https://github.com/linuxdeepin/dde-qtintegration  
-Source used by this spec: direct linuxdeepin upstream (6.7.55)  
+Source used by this spec: direct linuxdeepin upstream (6.7.56)  
 Spec: `deepin-qt6integration.spec`
 
 ## Patches

@@ -1,5 +1,5 @@
 Name:           dde-launchpad
-Version:        6.2.2
+Version:        6.3.0
 Release:        1%{?dist}
 Summary:        Application launcher for the Deepin desktop environment
 License:        GPL-3.0-or-later
@@ -59,6 +59,9 @@ launcher applet for DDE.
 %{_datadir}/deepin-log-viewer/deepin-log.conf.d/org.deepin.dde.launchpad.json
 
 %changelog
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-1
+- Update to 6.3.0.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.2.2-1
 - Update to 6.2.2.
 * Sun Nov 22 2026 mozixun <mozixun@fedoraproject.org> - 6.2.1-2

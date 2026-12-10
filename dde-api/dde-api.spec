@@ -1,8 +1,8 @@
 %global debug_package %{nil}
 
 Name:           dde-api
-Version:        6.2.2
-Release:        2%{?dist}
+Version:        6.3.0
+Release:        1%{?dist}
 Summary:        Go language bindings and helper services for dde-daemon
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-api
@@ -112,6 +112,11 @@ fi
 %systemd_postun_with_restart deepin-login-sound.service deepin-shutdown-sound.service deepin-api-device.service deepin-sound-theme-player.service deepin-locale-helper.service
 
 %changelog
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-1
+- Update to 6.3.0.
+- Add the new Go Wayland transport helpers compiled by build-dev; the
+  installed file list is unchanged.
+
 * Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 6.2.2-2
 - Ship a systemd preset for deepin-locale-helper.service and reapply it on
   upgrade.  Fedora's 99-default-disable.preset left the unit disabled, so

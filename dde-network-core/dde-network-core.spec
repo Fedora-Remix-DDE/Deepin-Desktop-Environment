@@ -1,12 +1,11 @@
 Name:           dde-network-core
-Version:        6.2.2
+Version:        6.3.0
 Release:        1%{?dist}
 Summary:        DDE network library, service and desktop plugins
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-network-core
 Source0:        %{url}/archive/%{version}/dde-network-core-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-network-core/01-skip-dss-plugin.patch
-Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-network-core/02-nm-api-compat.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -135,6 +134,12 @@ The network tray plugin for the DDE dock.
 %{_datadir}/dde-dock/icons/dcc-setting/dcc-network.dci
 
 %changelog
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-1
+- Update to 6.3.0.
+- Drop 02-nm-api-compat.patch: upstream merged the ENABLE_DEEPIN_NMQT
+  switch and the stock-NetworkManager compatibility helpers.
+- Keep 01-skip-dss-plugin.patch for the optional lock-screen plugin.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.2.2-1
 - Update to 6.2.2.
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.2.1-8

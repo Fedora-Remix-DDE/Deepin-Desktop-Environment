@@ -131,14 +131,13 @@ stays until the release branch (or a later tag) includes it.
   always present.  A runtime introspection check still cannot detect a fork
   that keeps the same method name but changes the argument signature, so it
   is not a complete ABI guarantee.
-- Local workaround: `02-nm-api-compat.patch` restores the missing
-  `ENABLE_DEEPIN_NMQT` CMake definition and uses the existing
-  `USE_DEEPIN_NMQT` macro.  The option defaults to `OFF`; Deepin 25's
-  `debian/rules` enables it unconditionally.  Fedora builds pass `OFF`,
-  which filters unsupported options, uses the standard activation methods,
-  masks the private Reapply flag, and logs activation errors instead of
-  dropping them.  Deepin builds keep `ON` and the private
-  `ActivateConnection2` path unchanged.
+- Fixed upstream in 6.3.0: the `ENABLE_DEEPIN_NMQT` switch and the
+  `addAndActivateConnection2Compat`/`compatReapplyFlags` helpers are now in
+  the upstream tree.  Fedora builds pass `OFF`, which filters unsupported
+  options, uses the standard activation methods, masks the private Reapply
+  flag, and logs activation errors instead of dropping them.  Deepin builds
+  keep `ON` and the private `ActivateConnection2` path unchanged.  The
+  former `02-nm-api-compat.patch` is no longer shipped.
 - `network-service-plugin/src/system/nmaccess.cpp` passes
   `reapplyFlags` (DConfig default 2) to `Device.Reapply`.  Value 2 is the
   Deepin-only `PRESERVE_DHCP` extension; stock NetworkManager only accepts
@@ -152,10 +151,36 @@ stays until the release branch (or a later tag) includes it.
   password dialog was pre-filled with the old value; that encourages
   resending the same wrong password.  The Wayland dialog also used a
   `Qt::Tool`/frameless window, which Treeland cannot map as a popup.
-- Local workaround: the single `02-nm-api-compat.patch` masks unsupported
-  Reapply flags, logs Reapply errors, uses the correct D-Bus service name
-  and hook path, avoids pre-filling `RequestNew` secrets, and uses a regular
-  Wayland dialog window.
+- Also fixed upstream in 6.3.0: it masks unsupported Reapply flags, logs
+  Reapply errors, uses the correct D-Bus service name and hook path, avoids
+  pre-filling `RequestNew` secrets, and uses a regular Wayland dialog
+  window.
+
+## DTK 6.7.56 / missing release tags for dtkcore, dtkgui and dtkwidget
+
+- Upstream published `dtkcommon`, `dtklog`, `dtkdeclarative` and
+  `dde-qtintegration` 6.7.56 tags on 2026-12-08, but `dtkcore`, `dtkgui`
+  and `dtkwidget` only have the "chore: New release 6.7.56" commits on
+  master, without tags.
+- dde-application-manager 6.3.0 uses the new
+  `DConfig::subpaths()`/`subpathsChanged()` API from dtkcore 6.7.56, so it
+  cannot build against 6.7.55.
+- Local workaround: pin those three specs to the upstream release commits
+  (`30a9c480`, `8bf397c7`, `8a34d161`) and use the commit archive URL.  The
+  source is still direct upstream, not a fork.
+- Suggested upstream fix: create the missing 6.7.56 tags.
+
+## dde-daemon / stale dde-api pin in 6.3.0
+
+- 6.3.0 adds the Treeland keyboard-layout helper, which imports
+  `github.com/linuxdeepin/dde-api/wayland` and `.../wayland/core`.  Those
+  packages first appear in dde-api 6.3.0, but the released `go.mod` still
+  pins `v0.0.0-20260511093853-07ca3f2f1232`.  Deepin's Debian build uses
+  `GO111MODULE=off` with a system `dde-api-dev`, so it does not notice.
+- Suggested upstream fix: bump the dde-api requirement in `go.mod`/`go.sum`
+  to the 6.3.0 tag commit.
+- Local workaround: `02-dde-api-6.3-wayland.patch` updates `go.mod` and the
+  two `go.sum` lines to `v0.0.0-20261210093459-f37d43e22828`.
 
 ## dde-shell
 
@@ -176,9 +201,9 @@ stays until the release branch (or a later tag) includes it.
 - Local workaround: `01-optional-examples.patch` makes examples optional;
   `02-strip-usr-include.patch` removes `/usr/include` from the imported
   OpenGL/X11 targets; `03-tray-popup-lifecycle.patch` closes tray popups
-  before their shell surface is destroyed; `04-fix-hidden-dock-black-band.patch`
-  makes the dock wake-up strip translucent before the native window exists.
-  The spec builds with
+  before their shell surface is destroyed.  Upstream 6.3.0 now sets
+  `WA_TranslucentBackground` before `winId()` in the dock wake-up strip, so
+  `04-fix-hidden-dock-black-band.patch` was dropped.  The spec builds with
   `-DCMAKE_CXX_FLAGS="%{build_cxxflags} -Wno-deprecated-declarations"`;
   Fedora's `%build_cxxflags` already carries `-fPIE`, so the spec does not add
   it a second time.  These are distro build/runtime adaptations.

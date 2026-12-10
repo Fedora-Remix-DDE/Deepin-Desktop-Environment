@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           dtkcommon
-Version:        6.7.55
+Version:        6.7.56
 Release:        1%{?dist}
 Summary:        A public project for building DTK libraries
 License:        BSD-3-Clause
@@ -45,6 +45,9 @@ This package contains the DTK CMake helper modules.
 %{_libdir}/cmake/DtkBuildHelper/
 
 %changelog
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.7.56-1
+- Update to 6.7.56.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.7.55-1
 - Update to 6.7.55.
 * Sun Nov 22 2026 mozixun <mozixun@fedoraproject.org> - 6.7.54-2

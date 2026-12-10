@@ -1,5 +1,5 @@
 Name:           dde-control-center
-Version:        6.2.2
+Version:        6.3.0
 Release:        1%{?dist}
 Summary:        Control center for the Deepin desktop environment
 License:        GPL-3.0-or-later
@@ -117,6 +117,10 @@ install -Dm644 %{SOURCE1} %{buildroot}%{_datadir}/dde-control-center/logo/fedora
 %{_datadir}/dsg/configs/org.deepin.region-format.json
 %{_datadir}/metainfo/org.deepin.dde.controlcenter.metainfo.xml
 %{_userunitdir}/org.deepin.dde.control-center.service
+%{_userunitdir}/org.deepin.dde.control-center-settings.service
+%{_bindir}/dde-control-center-settings
+%{_libexecdir}/deepin/dde-control-center-settings
+%{_datadir}/dbus-1/services/org.deepin.dde.ControlCenter.Settings1.service
 
 %files devel
 %{_includedir}/dde-control-center/
@@ -125,6 +129,11 @@ install -Dm644 %{SOURCE1} %{buildroot}%{_datadir}/dde-control-center/logo/fedora
 %{_libdir}/cmake/DdeControlCenter/
 
 %changelog
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-1
+- Update to 6.3.0.
+- Package the new settings data service: /usr/bin and libexec wrappers,
+  the ControlCenter.Settings1 D-Bus service and its user unit.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.2.2-1
 - Update to 6.2.2.
 * Tue Dec 01 2026 mozixun <mozixun@fedoraproject.org> - 6.2.1-4

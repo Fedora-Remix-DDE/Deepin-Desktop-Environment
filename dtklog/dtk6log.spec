@@ -1,7 +1,7 @@
 %global srcname dtklog
 
 Name:           dtk6log
-Version:        6.7.55
+Version:        6.7.56
 Release:        1%{?dist}
 Summary:        Simple, convenient and thread-safe logger for Qt-based C++ apps
 License:        LGPL-2.1-or-later
@@ -49,6 +49,9 @@ This package contains development files for %{name}.
 %{_qt6_archdatadir}/mkspecs/modules/qt_lib_dtklog.pri
 
 %changelog
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.7.56-1
+- Update to 6.7.56.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.7.55-1
 - Update to 6.7.55.
 * Sat Nov 21 2026 mozixun <mozixun@fedoraproject.org> - 6.7.54-1

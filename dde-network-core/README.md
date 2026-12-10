@@ -1,7 +1,7 @@
 # dde-network-core packaging notes
 
 Upstream: https://github.com/linuxdeepin/dde-network-core  
-Source used by this spec: direct linuxdeepin upstream (6.2.2)  
+Source used by this spec: direct linuxdeepin upstream (6.3.0)  
 Spec: `dde-network-core.spec`
 
 ## Patches
@@ -12,15 +12,11 @@ which Fedora does not build. The patch makes the subdirectory optional
 (`BUILD_DSS_PLUGIN`, default ON for upstream) and the spec passes `OFF`, so
 the package does not fail on a missing lock-screen dependency.
 
-### `02-nm-api-compat.patch`
-Deepin's NetworkManagerQt fork adds a private `addAndActivateConnection2`
-API. Fedora uses stock NetworkManagerQt, which does not have it. The patch
-adds the `ENABLE_DEEPIN_NMQT` build switch (default OFF), routes the call
-through a compatibility helper on Fedora and keeps the Deepin path available
-to Deepin's own Debian packaging. This is a build-time ABI switch, not a
-runtime probe.
-
 ## Build notes
 
-The spec builds with `-DENABLE_DEEPIN_NMQT=OFF` and without the DSS plugin.
+Upstream 6.3.0 merged the stock-NetworkManager compatibility work: the
+`ENABLE_DEEPIN_NMQT` build switch and the `addAndActivateConnection2Compat` /
+`compatReapplyFlags` helpers are now in the upstream tree, so the old
+`02-nm-api-compat.patch` is gone.  The Fedora spec still passes
+`-DENABLE_DEEPIN_NMQT=OFF` and keeps the optional DSS plugin disabled.
 The dock network plugin and the secret dialog are installed normally.

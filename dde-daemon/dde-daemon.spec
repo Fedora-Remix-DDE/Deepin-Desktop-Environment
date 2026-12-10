@@ -1,13 +1,14 @@
 %global debug_package %{nil}
 
 Name:           dde-daemon
-Version:        6.2.2
+Version:        6.3.0
 Release:        1%{?dist}
 Summary:        Daemon handling the DDE session settings
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-daemon
 Source0:        %{url}/archive/%{version}/dde-daemon-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-daemon/01-skip-policy-regeneration.patch
+Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-daemon/02-dde-api-6.3-wayland.patch
 Source1:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-daemon/90-dde-daemon.preset
 
 BuildRequires:  golang
@@ -131,6 +132,12 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 
 %changelog
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-1
+- Update to 6.3.0.
+- Refresh the polkit policy build patch for the new Makefile.
+- Add 02-dde-api-6.3-wayland.patch: 6.3.0 imports the new dde-api
+  Wayland packages but still pins a snapshot from before they existed.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.2.2-1
 - Update to 6.2.2.
 * Tue Nov 24 2026 mozixun <mozixun@fedoraproject.org> - 6.2.1-12

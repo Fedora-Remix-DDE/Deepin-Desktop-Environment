@@ -1,7 +1,7 @@
 # dde-shell packaging notes
 
 Upstream: https://github.com/linuxdeepin/dde-shell  
-Source used by this spec: direct linuxdeepin upstream (6.2.2)  
+Source used by this spec: direct linuxdeepin upstream (6.3.0)  
 Spec: `dde-shell.spec`
 
 ## Patches
@@ -24,13 +24,10 @@ outlive it and keep a stale surface. The patch closes the tooltip, menu and
 sub-popup when their `shellSurface` emits `aboutToDestroy`, preventing
 use-after-destroy state in the dock.
 
-### `04-fix-hidden-dock-black-band.patch`
-The 15px smart-hidden dock wake-up strip called `winId()` before setting
-`WA_TranslucentBackground`. The layer surface was therefore created with an
-opaque XRGB buffer and painted a black band at the screen edge. The patch sets
-the attribute before the native window is created.
-
 ## Build notes
 
-The first two patches are Fedora build adaptations. The last two are dock
-runtime fixes. The package installs the shell, panels, dock and QML modules.
+The first two patches are Fedora build adaptations; the third is a dock
+runtime fix.  Upstream 6.3.0 now sets `WA_TranslucentBackground` before
+`winId()` in `TreeLandDockWakeUpArea`, so the former
+`04-fix-hidden-dock-black-band.patch` is gone.  The package installs the
+shell, panels, dock and QML modules.

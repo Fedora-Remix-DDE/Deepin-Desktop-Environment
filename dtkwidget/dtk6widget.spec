@@ -1,12 +1,14 @@
 %global srcname dtkwidget
+%global commit 8a34d161dbe12c6bcf3e03872d2b0aafbf1110f4
+%global shortcommit 8a34d161
 
 Name:           dtk6widget
-Version:        6.7.55
+Version:        6.7.56
 Release:        1%{?dist}
 Summary:        Deepin base graphical widgets library
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dtkwidget
-Source0:        %{url}/archive/%{version}/%{srcname}-%{version}.tar.gz
+Source0:        %{url}/archive/%{commit}/%{srcname}-%{version}.tar.gz
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -43,7 +45,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 This package contains development files for %{name}.
 
 %prep
-%autosetup -n %{srcname}-%{version} -p1 -C
+%autosetup -n %{srcname}-%{commit} -p1 -C
 sed -i 's|/dtk@DTK_VERSION_MAJOR@/DWidget||' misc/DtkWidget.pc.in
 
 %build
@@ -73,6 +75,10 @@ sed -i 's|/dtk@DTK_VERSION_MAJOR@/DWidget||' misc/DtkWidget.pc.in
 %{_qt6_docdir}/*.qch
 
 %changelog
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.7.56-1
+- Update to 6.7.56 from the upstream release commit 8a34d161; upstream has
+- not created a 6.7.56 tag for this module.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.7.55-1
 - Update to 6.7.55.
 * Sun Nov 22 2026 mozixun <mozixun@fedoraproject.org> - 6.7.54-2
