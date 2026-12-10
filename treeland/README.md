@@ -9,8 +9,8 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `6d1667974e8a8c4671284e4790103bf5bc5a8221` (`6d16679`),
-packaged as `treeland 0.12.2-31.20261208git6d16679`.
+Pinned commit: `e4697ef849c8654da4f8985059dc25758d1036c0` (`e4697ef`),
+packaged as `treeland 0.12.2-32.20261210gite4697ef`.
 
 ## Fork delta
 
@@ -22,6 +22,8 @@ The fork carries the Fedora/Treeland work that upstream does not have:
 - fractional DPI handling for Electron/Chromium via XSETTINGS
   `Gdk/UnscaledDPI`;
 - input-method key routing and per-session IME state;
+- pointer-drag hover/release handling and drag-icon teardown tied to
+  `wlr_drag_icon` rather than the client `wl_surface`;
 - partial `ext-background-effect-v1` blur regions (release 31);
 - CRTC mode resynchronisation after VT switches.
 

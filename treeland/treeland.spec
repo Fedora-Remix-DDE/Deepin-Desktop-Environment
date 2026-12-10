@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 6d1667974e8a8c4671284e4790103bf5bc5a8221
-%global shortcommit 6d16679
+%global commit e4697ef849c8654da4f8985059dc25758d1036c0
+%global shortcommit e4697ef
 
 Name:           treeland
 Version:        0.12.2
-Release:        31.20261208git%{shortcommit}%{?dist}
+Release:        32.20261210git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -190,6 +190,18 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-32.20261210gite4697ef
+- Track treeland-enhanced e4697ef, with the drag icon lifecycle fix folded
+  into the pointer-drag commit.
+- Follow wlr_drag_icon::events.destroy instead of the client icon
+  wl_surface lifetime, so the compositor removes the drag thumbnail when
+  the drag ends even if an XWayland target leaves the source surface alive.
+- Hide the drag surface item when no surface is attached, and keep
+  DragController's start-only requestDrag contract separate from the
+  cursor's drag-surface notification.  This avoids invoking DragController
+  after wlr_drag is gone and prevents the drag-thumbnail residue without
+  synthesizing dnd_finished or destroying the data source.
+
 * Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-31.20261208git6d16679
 - Expose the committed ext-background-effect-v1 blur region from
   WSurfaceItem as clipped, surface-local rectangles plus a full-surface
