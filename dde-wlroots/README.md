@@ -10,8 +10,8 @@ Spec: `dde-wlroots.spec`
 > repository. The fork carries the Fedora compatibility changes below and is
 > pinned by commit in the spec.
 
-Pinned commit: `9df3c9cb3fa1bba7e174ac2b617cf9643551c075` (`9df3c9c`),
-packaged as `dde-wlroots 0.20.2-7.20261207git9df3c9c`.
+Pinned commit: `8cb7f1e7a0456466e0b99bb667413f044605f783` (`8cb7f1e`),
+packaged as `dde-wlroots 0.20.2-8.20261210git8cb7f1e`.
 
 ## Fork delta
 
@@ -25,7 +25,10 @@ Treeland needs:
 - XWayland XEmbed focus handling and the association/map race fix;
 - restoring stock pointer-grab replacement during drags (the popup-grab
   priority experiment was dropped in release 5 because it broke popup-based
-  drop targets).
+  drop targets);
+- rebased onto `linuxdeepin/dde-wlroots` master 79eac1c, including
+  `_NET_WM_STATE` clearing and the ext-image-copy-capture/screencopy
+  pause/resume work.
 
 ## Patches
 

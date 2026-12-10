@@ -1,10 +1,10 @@
-%global commit 9df3c9cb3fa1bba7e174ac2b617cf9643551c075
-%global shortcommit 9df3c9c
+%global commit 8cb7f1e7a0456466e0b99bb667413f044605f783
+%global shortcommit 8cb7f1e
 %global debug_package %{nil}
 
 Name:           dde-wlroots
 Version:        0.20.2
-Release:        7.20261207git%{shortcommit}%{?dist}
+Release:        8.20261210git%{shortcommit}%{?dist}
 Summary:        Static wlroots build for Treeland and Waylib
 License:        MIT AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-DDE-Remix/dde-wlroots-enhanced
@@ -87,6 +87,16 @@ build Treeland and Waylib.  There is no dde-wlroots shared library.
 %{_libdir}/pkgconfig/dde-wlroots.pc
 
 %changelog
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-8.20261210git8cb7f1e
+- Track dde-wlroots-enhanced 8cb7f1e, rebased onto linuxdeepin/dde-wlroots
+  master 79eac1c.
+- Pick up upstream _NET_WM_STATE clearing when clients drop states from the
+  property, plus ext-image-copy-capture and screencopy pause/resume support.
+- Keep the local Vulkan renderer work, the XWayland XEmbed focus fix, and
+  stock pointer-grab replacement during drags.
+- Verified the rebased tree against the Fedora 45 pixman and PNP-ID build
+  patches.
+
 * Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-7.20261207git9df3c9c
 - Track dde-wlroots-enhanced 9df3c9c.  Align the Vulkan renderer's
   first-acquire and ownership paths with the Vulkan specification.
