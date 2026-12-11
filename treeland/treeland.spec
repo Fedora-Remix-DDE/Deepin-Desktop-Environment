@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 4b59ce1a7aac2155cd06b92628e9fd7902943f98
-%global shortcommit 4b59ce1
+%global commit 9d44673d1d8be3c313a7b96add0173f03ce06107
+%global shortcommit 9d44673
 
 Name:           treeland
 Version:        0.12.3
-Release:        35.20261211git%{shortcommit}%{?dist}
+Release:        36.20261211git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -193,6 +193,12 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Fri Dec 11 2026 mozixun <mozixun@fedoraproject.org> - 0.12.3-36.20261211git9d44673
+- Track treeland-enhanced 9d44673.
+- Reset the treeland-sd Wayland socket activation failure counter after a
+  successful activation, so a later transient failure starts a fresh fast
+  retry window instead of inheriting the 5s backoff.
+
 * Fri Dec 11 2026 mozixun <mozixun@fedoraproject.org> - 0.12.3-35.20261211git4b59ce1
 - Track treeland-enhanced 4b59ce1.
 - Validate client capture copy buffers against the crop size before writing.
