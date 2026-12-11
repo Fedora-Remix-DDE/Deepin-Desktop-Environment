@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit b19f44cc65db0ca7f749a3a376a4248dbc9b42dd
-%global shortcommit b19f44c
+%global commit bb1bde1a498b2fef810a2f45a3ad189687ca870d
+%global shortcommit bb1bde1
 
 Name:           treeland
 Version:        0.12.3
-Release:        33.20261210git%{shortcommit}%{?dist}
+Release:        34.20261211git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -193,6 +193,18 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Fri Dec 11 2026 mozixun <mozixun@fedoraproject.org> - 0.12.3-34.20261211gitbb1bde1
+- Track treeland-enhanced bb1bde1.
+- Fix the Vulkan hardware cursor fast path.  On DRM,
+  wlr_output_impl.move_cursor() only records the new cursor position; the
+  cursor plane is programmed by the next output commit.  The fast path
+  returned success without scheduling that commit, so on an otherwise static
+  screen the cursor was only updated when some unrelated content frame
+  committed, which made the hardware cursor stutter badly.
+- A cursor-plane move now schedules a state-only output commit, and a
+  deferred cursor buffer commit forces a state-only commit even when the
+  frame has no main scene buffer.
+
 * Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 0.12.3-33.20261210gitb19f44c
 - Track treeland-enhanced b19f44c, rebased onto linuxdeepin/treeland master
   826214e45.

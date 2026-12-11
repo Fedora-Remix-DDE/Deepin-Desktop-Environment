@@ -9,8 +9,8 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `b19f44cc65db0ca7f749a3a376a4248dbc9b42dd` (`b19f44c`),
-packaged as `treeland 0.12.3-33.20261210gitb19f44c`.
+Pinned commit: `bb1bde1a498b2fef810a2f45a3ad189687ca870d` (`bb1bde1`),
+packaged as `treeland 0.12.3-34.20261211gitbb1bde1`.
 
 The fork is rebased onto `linuxdeepin/treeland` master `826214e45` (0.12.3).
 
