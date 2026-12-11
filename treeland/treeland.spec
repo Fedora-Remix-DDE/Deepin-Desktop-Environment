@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit bb1bde1a498b2fef810a2f45a3ad189687ca870d
-%global shortcommit bb1bde1
+%global commit 4b59ce1a7aac2155cd06b92628e9fd7902943f98
+%global shortcommit 4b59ce1
 
 Name:           treeland
 Version:        0.12.3
-Release:        34.20261211git%{shortcommit}%{?dist}
+Release:        35.20261211git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -193,6 +193,20 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Fri Dec 11 2026 mozixun <mozixun@fedoraproject.org> - 0.12.3-35.20261211git4b59ce1
+- Track treeland-enhanced 4b59ce1.
+- Validate client capture copy buffers against the crop size before writing.
+- Bound the blur region rectangles exposed to QML.
+- Install deferred DRM cursor buffers before the output commit and recreate
+  cursor swapchains when their format changes.
+- Restore the treeland.sh subprocess preflight for the VirtualBox EGL crash.
+- Force the initial suspended input-method state for background sessions and
+  keep retrying an unaccepted Wayland socket instead of publishing it.
+- Cache negative XWayland window-type reads, guard the drag release seat
+  lifetime, and keep the initial placement retryable until a surface item
+  exists.
+- Keep DISABLE_XWAYLAND builds compiling.
+
 * Fri Dec 11 2026 mozixun <mozixun@fedoraproject.org> - 0.12.3-34.20261211gitbb1bde1
 - Track treeland-enhanced bb1bde1.
 - Fix the Vulkan hardware cursor fast path.  On DRM,
