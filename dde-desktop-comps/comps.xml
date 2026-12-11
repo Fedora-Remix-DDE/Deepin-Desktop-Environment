@@ -10,6 +10,7 @@
     <packagelist>
       <packagereq type="mandatory">NetworkManager</packagereq>
       <packagereq type="mandatory">accountsservice</packagereq>
+      <packagereq type="mandatory">breeze-icon-theme-fedora</packagereq>
       <packagereq type="mandatory">dcc-network-plugin</packagereq>
       <packagereq type="mandatory">dde-account-faces</packagereq>
       <packagereq type="mandatory">dde-api</packagereq>
@@ -66,6 +67,8 @@
       <packagereq type="mandatory">mediawriter</packagereq>
       <packagereq type="mandatory">pipewire</packagereq>
       <packagereq type="mandatory">pipewire-pulseaudio</packagereq>
+      <packagereq type="mandatory">plasma-breeze</packagereq>
+      <packagereq type="mandatory">plasma-breeze-common</packagereq>
       <packagereq type="mandatory">plasma-discover</packagereq>
       <packagereq type="mandatory">plasma-discover-flatpak</packagereq>
       <packagereq type="mandatory">plasma-discover-packagekit</packagereq>
