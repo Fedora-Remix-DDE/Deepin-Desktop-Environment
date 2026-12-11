@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 9d44673d1d8be3c313a7b96add0173f03ce06107
-%global shortcommit 9d44673
+%global commit 9b1db35356e58206850c58c066c8d711e2fb49e5
+%global shortcommit 9b1db35
 
 Name:           treeland
-Version:        0.12.3
-Release:        36.20261211git%{shortcommit}%{?dist}
+Version:        0.12.4
+Release:        37.20261211git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -193,6 +193,17 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Fri Dec 11 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-37.20261211git9b1db35
+- Track treeland-enhanced 9b1db35, rebased onto upstream treeland 0.12.4
+  (f7a395844).
+- Constrain XdgPopup through the upstream xdg_positioner unconstrain path;
+  keep the input-method placement parent and the X11/input-method popup edge
+  clamp.
+- Adopt touchpad workspace swipe phases and the multitask-view Alt+`
+  shortcut fix.
+- Drop the quick-launchpad personalization compat now that dde-launchpad
+  6.3.0 and DTK 6.7.56 use treeland-decoration.
+
 * Fri Dec 11 2026 mozixun <mozixun@fedoraproject.org> - 0.12.3-36.20261211git9d44673
 - Track treeland-enhanced 9d44673.
 - Reset the treeland-sd Wayland socket activation failure counter after a
