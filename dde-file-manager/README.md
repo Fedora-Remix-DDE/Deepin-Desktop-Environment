@@ -40,3 +40,19 @@ regression cannot silently bring back the broken mode.
 The spec builds the framework, libraries, services plugins and desktop
 package. The AppImage thumbnail feature is intentionally disabled, not the
 AppImage MIME type itself.
+
+## Runtime GVfs backends
+
+Fedora splits the GVfs device backends into subpackages.  DFM's protocol
+device monitor and network mounter need them at runtime, so the spec requires:
+
+- `gvfs-mtp` for Android MTP;
+- `gvfs-gphoto2` for PTP cameras and Android PTP mode;
+- `gvfs-afc` for iPhone/iPad AFC;
+- `gvfs-smb` for SMB root browsing and the GVfs fallback mount path;
+- `gvfs-nfs` for NFS.
+
+The base `gvfs` package already provides FTP/SFTP/DAV/HTTP/CDDA/network/DNSSD.
+`gvfs-goa` is intentionally not required: DDE does not integrate GNOME
+Online Accounts.
+

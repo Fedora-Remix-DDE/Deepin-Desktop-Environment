@@ -1,6 +1,6 @@
 Name:           dde-file-manager
 Version:        6.6.13
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        File manager for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-file-manager
@@ -75,6 +75,14 @@ Requires:       util-dfm-burn
 Requires:       util-dfm-search
 Requires:       gvfs
 Requires:       gvfs-fuse
+# GVfs backends for the protocol device monitor (MTP/PTP/AFC) and the
+# network mounter (SMB/NFS).  Fedora splits these out of the base gvfs
+# package; without them the corresponding devices never appear.
+Requires:       gvfs-mtp
+Requires:       gvfs-gphoto2
+Requires:       gvfs-afc
+Requires:       gvfs-smb
+Requires:       gvfs-nfs
 Requires:       polkit
 Requires:       cryfs
 Requires:       fuse
@@ -223,6 +231,13 @@ fi
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-trash/
 
 %changelog
+* Fri Dec 11 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-3
+- Require the GVfs backends used by the protocol device monitor and
+  network mounter: gvfs-mtp for Android MTP, gvfs-gphoto2 for PTP,
+  gvfs-afc for iOS devices, gvfs-smb for SMB root browsing/GVfs
+  fallback, and gvfs-nfs for NFS.  Fedora splits these out of the base
+  gvfs package, so phones and network shares did not appear before.
+
 * Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-2
 - Install dfm-trash.sh and dde-property-dialog as executable programs.
   The 0644 trash helper made the desktop Trash icon fail with systemd
