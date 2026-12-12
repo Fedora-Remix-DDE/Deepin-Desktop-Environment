@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 9b1db35356e58206850c58c066c8d711e2fb49e5
-%global shortcommit 9b1db35
+%global commit 5d9ceb5ec7fabd30139ae0000f6d4822b808f69d
+%global shortcommit 5d9ceb5
 
 Name:           treeland
 Version:        0.12.4
-Release:        37.20261211git%{shortcommit}%{?dist}
+Release:        39.20261212git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -193,6 +193,21 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-39.20261212git5d9ceb5
+- Track treeland-enhanced 5d9ceb5.
+- Add a compositor-side interactive resize band for client-side decorated
+  toplevels. Chromium's CSD edge hit-test stops after an initially-maximized
+  restore under fractional scaling; the band activates in the decoration
+  shadow and keeps the window resizable while SSD windows keep their existing
+  Decoration.qml band.
+- Keep the prelaunch splash restore-rect fix from release 38.
+
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-38.20261212gitab2dd4f
+- Track treeland-enhanced ab2dd4f.
+- Clear the prelaunch splash restore rect when converting the splash wrapper
+  to a toplevel. A Wayland client that maps maximized no longer restores to
+  the splash/work-area size, which could leave no on-screen edge to resize.
+
 * Fri Dec 11 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-37.20261211git9b1db35
 - Track treeland-enhanced 9b1db35, rebased onto upstream treeland 0.12.4
   (f7a395844).
