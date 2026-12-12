@@ -1,6 +1,6 @@
 Name:           gio-qt
 Version:        0.0.16
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        GIO wrapper for Qt
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/gio-qt
@@ -61,5 +61,8 @@ This package contains development files for %{name}.
 %{_libdir}/pkgconfig/gio-qt6.pc
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.0.16-2
+- Rebuild against Qt 6.12.
+
 * Sat Nov 21 2026 mozixun <mozixun@fedoraproject.org> - 0.0.16-1
 - Initial Fedora package.

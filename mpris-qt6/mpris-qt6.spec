@@ -1,6 +1,6 @@
 Name:           mpris-qt6
 Version:        1.0.0.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Qt 6 MPRIS interface and adaptor library
 License:        LGPL-2.1-or-later
 URL:            https://github.com/deepin-community/qt6mpris
@@ -45,5 +45,8 @@ Headers, CMake/qmake feature files and pkg-config metadata for mpris-qt6.
 %{_includedir}/qt6/MprisQt/
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 1.0.0.1-2
+- Rebuild against Qt 6.12.
+
 * Mon Nov 23 2026 mozixun <mozixun@fedoraproject.org> - 1.0.0.1-1
 - Initial Fedora package for deepin-music.

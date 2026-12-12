@@ -4,7 +4,7 @@
 
 Name:           dtk6gui
 Version:        6.7.56
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Deepin Toolkit, GUI module for DDE look and feel
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dtkgui
@@ -70,6 +70,9 @@ This package contains development files for %{name}.
 %{_qt6_archdatadir}/mkspecs/modules/*.pri
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.7.56-2
+- Rebuild against Qt 6.12.
+
 * Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.7.56-1
 - Update to 6.7.56 from the upstream release commit 8bf397c7; upstream has
 - not created a 6.7.56 tag for this module.

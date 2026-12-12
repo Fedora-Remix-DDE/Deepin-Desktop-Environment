@@ -2,7 +2,7 @@
 
 Name:           dtk6systemsettings
 Version:        6.6.22
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Deepin Tool Kit system settings library
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dtksystemsettings
@@ -49,5 +49,8 @@ This package contains development files for %{name}.
 %{_libdir}/qt6/qt_lib_dtk6systemsettings.pri
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.6.22-2
+- Rebuild against Qt 6.12.
+
 * Sat Nov 21 2026 mozixun <mozixun@fedoraproject.org> - 6.6.22-1
 - Initial Fedora package (DTK 6.6.22, Qt 6 only).

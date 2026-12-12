@@ -1,6 +1,6 @@
 Name:           deepin-editor
 Version:        6.6.13
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Text editor for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-editor
@@ -55,6 +55,9 @@ environment, with syntax highlighting, tabbed editing and print support.
 %{_datadir}/icons/hicolor/scalable/apps/deepin-editor.svg
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-2
+- Rebuild against Qt 6.12.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-1
 - Update to 6.6.13.
 * Sun Nov 22 2026 mozixun <mozixun@fedoraproject.org> - 6.6.4-3

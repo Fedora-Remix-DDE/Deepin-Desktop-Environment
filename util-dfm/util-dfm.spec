@@ -1,6 +1,6 @@
 Name:           util-dfm
 Version:        1.4.6
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        I/O, mount, burn and search libraries for DDE File Manager
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/util-dfm
@@ -119,6 +119,9 @@ This package contains development files for %{name}.
 %{_libdir}/libdfm6-search.so
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 1.4.6-4
+- Rebuild against Qt 6.12.
+
 * Sun Nov 22 2026 mozixun <mozixun@fedoraproject.org> - 1.4.6-3
 - Add the missing Dtk6Core build dependency.
 

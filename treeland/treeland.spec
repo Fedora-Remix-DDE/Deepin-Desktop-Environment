@@ -5,7 +5,7 @@
 
 Name:           treeland
 Version:        0.12.4
-Release:        40.20261212git%{shortcommit}%{?dist}
+Release:        41.20261212git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -193,6 +193,9 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-41.20261212gitdfb12512
+- Rebuild against Qt 6.12.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-40.20261212git5a5de91
 - Track treeland-enhanced dfb12512.
 - Animate the restore of an initially-maximized XdgToplevel: snapshot the

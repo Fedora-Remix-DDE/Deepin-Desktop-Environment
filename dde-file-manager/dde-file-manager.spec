@@ -1,6 +1,6 @@
 Name:           dde-file-manager
 Version:        6.6.13
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        File manager for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-file-manager
@@ -231,6 +231,9 @@ fi
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-trash/
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-4
+- Rebuild against Qt 6.12.
+
 * Fri Dec 11 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-3
 - Require the GVfs backends used by the protocol device monitor and
   network mounter: gvfs-mtp for Android MTP, gvfs-gphoto2 for PTP,

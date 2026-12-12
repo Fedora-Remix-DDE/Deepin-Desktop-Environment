@@ -1,6 +1,6 @@
 Name:           deepin-screen-recorder
 Version:        6.7.4
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Screen capture and recording tool for the Deepin desktop
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT AND CC-BY-4.0 AND CC0-1.0
 URL:            https://github.com/linuxdeepin/deepin-screen-recorder
@@ -109,6 +109,9 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.7.4-3
+- Rebuild against Qt 6.12.
+
 * Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 6.7.4-2
 - Drop Debian multiarch include paths that only exist on x86_64.
   They are not used on Fedora and must not leak into other arches.

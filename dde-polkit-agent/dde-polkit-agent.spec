@@ -1,6 +1,6 @@
 Name:           dde-polkit-agent
 Version:        6.0.25
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        PolicyKit authentication agent for DDE
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-polkit-agent
@@ -58,6 +58,9 @@ This package contains the dde-polkit-agent extension headers.
 %{_includedir}/dpa/
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.0.25-3
+- Rebuild against Qt 6.12.
+
 * Sun Nov 22 2026 mozixun <mozixun@fedoraproject.org> - 6.0.25-2
 - Add Qt6Qml/Qt6Quick required by DDEShellConfig.
 

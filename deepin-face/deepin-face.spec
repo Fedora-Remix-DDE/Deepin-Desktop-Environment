@@ -1,6 +1,6 @@
 Name:           deepin-face
 Version:        2.0.18
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Face recognition service for Deepin authentication
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-face
@@ -76,5 +76,8 @@ install -Dm644 debian/tmpfiles %{buildroot}%{_tmpfilesdir}/deepin-face.conf
 %ghost %{_localstatedir}/log/deepin-face.log
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 2.0.18-2
+- Rebuild against Qt 6.12.
+
 * Sun Nov 22 2026 mozixun <mozixun@fedoraproject.org> - 2.0.18-1
 - Initial Fedora package.

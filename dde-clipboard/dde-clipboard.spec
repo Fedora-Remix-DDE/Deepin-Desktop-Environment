@@ -3,7 +3,7 @@
 
 Name:           dde-clipboard
 Version:        6.1.39
-Release:        6.20261203git%{shortcommit}%{?dist}
+Release:        7.20261203git%{shortcommit}%{?dist}
 Summary:        Clipboard history service for DDE
 License:        GPL-3.0-or-later
 URL:            https://github.com/LFRon/dde-clipboard-fix
@@ -70,6 +70,9 @@ clipboard plugin.
 %{_userunitdir}/dde-clipboard-daemon.service
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.1.39-7.20261203git6c11262
+- Rebuild against Qt 6.12.
+
 * Thu Dec 03 2026 mozixun <mozixun@fedoraproject.org> - 6.1.39-6.20261203git6c11262
 - Track the LFRon dde-clipboard-fix fix/screenshot-copy branch at commit
   6c11262 to deliver large screenshot payloads through non-blocking

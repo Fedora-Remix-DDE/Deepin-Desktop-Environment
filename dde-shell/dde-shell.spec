@@ -2,7 +2,7 @@
 
 Name:           dde-shell
 Version:        6.3.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        DDE shell, dock and desktop plugin framework
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-shell
@@ -113,6 +113,9 @@ This package contains the dde-shell headers and CMake configuration.
 %{_libdir}/cmake/DDEShellDock/
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-2
+- Rebuild against Qt 6.12.
+
 * Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-1
 - Update to 6.3.0.
 - Drop 04-fix-hidden-dock-black-band.patch: upstream now sets

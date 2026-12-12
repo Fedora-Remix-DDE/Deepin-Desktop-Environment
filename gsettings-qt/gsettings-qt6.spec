@@ -2,7 +2,7 @@
 
 Name:           gsettings-qt6
 Version:        1.1.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Qt 6 wrapper for GSettings
 License:        LGPL-3.0-only
 URL:            https://gitlab.com/ubports/development/core/gsettings-qt
@@ -50,5 +50,8 @@ This package contains development files for %{name}.
 %{_libdir}/pkgconfig/gsettings-qt6.pc
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 1.1.1-2
+- Rebuild against Qt 6.12.
+
 * Sat Nov 21 2026 mozixun <mozixun@fedoraproject.org> - 1.1.1-1
 - Initial Fedora package (Qt 6 build).

@@ -1,6 +1,6 @@
 Name:           dde-tray-loader
 Version:        6.3.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Tray plugin loader and dock plugins for DDE
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-tray-loader
@@ -105,6 +105,9 @@ if [ -d %{buildroot}%{_prefix}/etc/dde-dock ]; then mv %{buildroot}%{_prefix}/et
 %{_libdir}/cmake/DdeDock/
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-2
+- Rebuild against Qt 6.12.
+
 * Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-1
 - Update to 6.3.0.
 - Refresh the applet translucency patch; the new mail tray plugin is

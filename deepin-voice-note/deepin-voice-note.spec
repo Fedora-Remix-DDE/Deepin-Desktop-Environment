@@ -1,6 +1,6 @@
 Name:           deepin-voice-note
 Version:        6.6.10
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Voice and text note application for the Deepin desktop
 
 License:        GPL-3.0-or-later
@@ -67,6 +67,9 @@ sed -i '1{/^#!/d}' \
 %{_datadir}/icons/hicolor/scalable/apps/deepin-voice-note.svg
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.6.10-2
+- Rebuild against Qt 6.12.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.6.10-1
 - Update to 6.6.10.
 * Sun Nov 22 2026 mozixun <mozixun@fedoraproject.org> - 6.6.7-1

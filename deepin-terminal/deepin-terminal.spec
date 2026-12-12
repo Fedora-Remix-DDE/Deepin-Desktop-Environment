@@ -1,6 +1,6 @@
 Name:           deepin-terminal
 Version:        6.5.43
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Terminal emulator for the Deepin desktop environment
 License:        GPL-3.0-or-later AND BSD-3-Clause
 URL:            https://github.com/linuxdeepin/deepin-terminal
@@ -72,6 +72,9 @@ rm -r %{buildroot}%{_includedir}/terminalwidget6/ \
 %{_datadir}/icons/hicolor/scalable/apps/deepin-terminal.svg
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.5.43-2
+- Rebuild against Qt 6.12.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.5.43-1
 - Update to 6.5.43.
 * Sun Nov 22 2026 mozixun <mozixun@fedoraproject.org> - 6.5.42-3

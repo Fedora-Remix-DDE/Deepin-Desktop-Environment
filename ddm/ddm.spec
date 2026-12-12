@@ -1,6 +1,6 @@
 Name:           ddm
 Version:        0.5.0
-Release:        18%{?dist}
+Release:        19%{?dist}
 Summary:        Deepin Display Manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/linuxdeepin/ddm
@@ -97,6 +97,9 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
 %{_libdir}/cmake/DDM/
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-19
+- Rebuild against Qt 6.12.
+
 * Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-18
 - Add per-UID logout teardown for multi-user sessions.  Every Treeland
   session now terminates only its own logind session and user@UID.service;

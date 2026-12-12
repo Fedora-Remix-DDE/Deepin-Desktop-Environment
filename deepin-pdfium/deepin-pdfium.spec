@@ -1,6 +1,6 @@
 Name:           deepin-pdfium
 Version:        1.5.8
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        PDF rendering library based on PDFium
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-pdfium
@@ -55,6 +55,9 @@ This package contains development files for %{name}.
 %{_libdir}/cmake/deepin-pdfium/
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 1.5.8-3
+- Rebuild against Qt 6.12.
+
 * Sun Nov 22 2026 mozixun <mozixun@fedoraproject.org> - 1.5.8-2
 - Backport fileIdentifier() and imageObjectRects() for deepin-reader 6.6.
 

@@ -1,6 +1,6 @@
 Name:           dde-app-services
 Version:        1.0.48
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        DConfig service and tools for DDE
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-app-services
@@ -61,6 +61,9 @@ command line tool and the DConfig editor.
 %systemd_postun_with_restart dde-dconfig-daemon.service
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 1.0.48-2
+- Rebuild against Qt 6.12.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 1.0.48-1
 - Update to 1.0.48.
 * Sun Nov 22 2026 mozixun <mozixun@fedoraproject.org> - 1.0.47-2

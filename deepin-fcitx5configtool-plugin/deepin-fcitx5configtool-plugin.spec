@@ -1,6 +1,6 @@
 Name:           deepin-fcitx5configtool-plugin
 Version:        6.0.43
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Fcitx5 input method configuration plugin for DDE Control Center
 License:        GPL-2.0-or-later AND LGPL-2.1-or-later
 URL:            https://github.com/linuxdeepin/deepin-fcitx5configtool-plugin
@@ -73,6 +73,9 @@ Control Center.
 %{_datadir}/locale/*/LC_MESSAGES/deepin-fcitx5-configtool.mo
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.0.43-2
+- Rebuild against Qt 6.12.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.0.43-1
 - Update to 6.0.43.
 * Sat Nov 21 2026 mozixun <mozixun@fedoraproject.org> - 6.0.41-1

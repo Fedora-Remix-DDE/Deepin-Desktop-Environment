@@ -4,7 +4,7 @@
 
 Name:           dtk6core
 Version:        6.7.56
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Deepin tool kit core modules
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dtkcore
@@ -70,6 +70,9 @@ sed -i 's|/etc/os-version|/etc/dde-version|' src/dsysinfo.cpp
 %{_qt6_archdatadir}/mkspecs/features/*.prf
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.7.56-2
+- Rebuild against Qt 6.12.
+
 * Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.7.56-1
 - Update to 6.7.56 from the upstream release commit 30a9c480; upstream has
 - not created a 6.7.56 tag for this module.

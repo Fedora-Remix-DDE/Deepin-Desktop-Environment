@@ -1,6 +1,6 @@
 Name:           deepin-font-manager
 Version:        6.5.45
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Font manager for the Deepin desktop environment
 
 License:        GPL-3.0-or-later
@@ -59,6 +59,9 @@ custom text and sizes, and provides a preview plugin for the file manager.
 %{_datadir}/icons/hicolor/scalable/apps/deepin-font-manager.svg
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.5.45-2
+- Rebuild against Qt 6.12.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.5.45-1
 - Update to 6.5.45.
 - Package the new org.deepin.font-manager DConfig file.

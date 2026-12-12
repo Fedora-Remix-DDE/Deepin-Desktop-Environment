@@ -4,7 +4,7 @@
 
 Name:           xdg-desktop-portal-dde
 Version:        1.1.12
-Release:        4.20261209git%{shortcommit}%{?dist}
+Release:        5.20261209git%{shortcommit}%{?dist}
 Summary:        Deepin backend implementation for xdg-desktop-portal
 License:        LGPL-3.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced
@@ -84,6 +84,9 @@ selection, access and global shortcuts to sandboxed applications.
 %{_datadir}/dsg/icons/portal-screencast.dci
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 1.1.12-5.20261209git3e267cd
+- Rebuild against Qt 6.12.
+
 * Wed Dec 09 2026 mozixun <mozixun@fedoraproject.org> - 1.1.12-4.20261209git3e267cd
 - Pick up the Fedora Remix commit that stops ListShortcuts from returning
   enabled-but-inactive persisted shortcuts. Chromium/Electron apps (e.g.

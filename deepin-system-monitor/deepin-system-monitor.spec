@@ -1,6 +1,6 @@
 Name:           deepin-system-monitor
 Version:        6.5.51
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        System monitor for the Deepin desktop environment
 
 License:        GPL-3.0-or-later AND MIT AND LGPL-3.0-or-later
@@ -102,6 +102,9 @@ system load in the panel.
 %{_datadir}/polkit-1/actions/org.deepin.deepin-system-monitor-system-server.policy
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.5.51-3
+- Rebuild against Qt 6.12.
+
 * Thu Dec 03 2026 mozixun <mozixun@fedoraproject.org> - 6.5.51-2
 - Give the V3 dde-shell system monitor tray carrier a dedicated item key
   and hide it through the dock hidden-surface mechanism, so it no longer

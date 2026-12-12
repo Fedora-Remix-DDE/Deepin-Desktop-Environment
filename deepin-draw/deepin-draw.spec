@@ -1,6 +1,6 @@
 Name:           deepin-draw
 Version:        6.5.44
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Lightweight drawing tool for the Deepin desktop environment
 
 License:        GPL-3.0-or-later AND CC0-1.0 AND CC-BY-4.0 AND BSD-3-Clause
@@ -63,5 +63,8 @@ edit images with shapes, text, layers and image adjustments.
 %{_datadir}/mime/packages/deepin-draw.xml
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.5.44-2
+- Rebuild against Qt 6.12.
+
 * Sun Nov 22 2026 mozixun <mozixun@fedoraproject.org> - 6.5.44-1
 - Initial Fedora package.

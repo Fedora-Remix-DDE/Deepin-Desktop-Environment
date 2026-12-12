@@ -2,7 +2,7 @@
 
 Name:           deepin-music
 Version:        7.0.74
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Music player for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-music
@@ -76,6 +76,9 @@ strip --strip-unneeded %{buildroot}%{_libdir}/libdmusic.so.1.0.0
 %{_datadir}/dsg/configs/org.deepin.music/
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 7.0.74-2
+- Rebuild against Qt 6.12.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 7.0.74-1
 - Update to 7.0.74.
 * Mon Nov 23 2026 mozixun <mozixun@fedoraproject.org> - 7.0.73-1

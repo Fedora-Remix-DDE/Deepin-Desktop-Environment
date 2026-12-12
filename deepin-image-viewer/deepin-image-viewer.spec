@@ -1,6 +1,6 @@
 Name:           deepin-image-viewer
 Version:        6.1.6
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Image viewer for the Deepin desktop environment
 
 License:        GPL-3.0-or-later AND CC0-1.0 AND CC-BY-4.0
@@ -73,6 +73,9 @@ editing and OCR-based live text.
 %{_datadir}/icons/hicolor/scalable/apps/deepin-image-viewer.svg
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.1.6-2
+- Rebuild against Qt 6.12.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.1.6-1
 - Update to 6.1.6.
 - Add the new required libexif, libtiff and libheif build dependencies.

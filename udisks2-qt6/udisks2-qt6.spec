@@ -1,6 +1,6 @@
 Name:           udisks2-qt6
 Version:        6.0.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Qt 6 wrapper for the UDisks2 D-Bus API
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/udisks2-qt6
@@ -44,5 +44,8 @@ This package contains development files for %{name}.
 %{_libdir}/cmake/udisks2-qt6/
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.0.1-2
+- Rebuild against Qt 6.12.
+
 * Sat Nov 21 2026 mozixun <mozixun@fedoraproject.org> - 6.0.1-1
 - Initial Fedora package.

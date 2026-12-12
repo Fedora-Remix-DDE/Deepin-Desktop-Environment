@@ -1,6 +1,6 @@
 Name:           deepin-compressor
 Version:        6.5.41
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Archive manager for the Deepin desktop environment
 License:        GPL-3.0-or-later AND GPL-2.0-or-later AND LGPL-2.1-or-later AND MPL-1.1
 URL:            https://github.com/linuxdeepin/deepin-compressor
@@ -72,6 +72,9 @@ sed -i 's|/lib/qt${QT_VERSION_MAJOR}/bin/lrelease|%{_qt6_bindir}/lrelease|' cmak
 %{_datadir}/mime/packages/deepin-compressor.xml
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.5.41-3
+- Rebuild against Qt 6.12.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.5.41-2
 - Add Qt's LibrariesPath to the archive plugin search paths.  The
   hard-coded /usr/lib missed /usr/lib64/deepin-compressor/plugins on

@@ -1,6 +1,6 @@
 Name:           deepin-deepinid-client
 Version:        7.0.9
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Deepin ID account client
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-deepinid-client
@@ -46,5 +46,8 @@ the Deepin Control Center and Deepin Home.
 %{_datadir}/icons/hicolor/128x128/apps/deepin-id.png
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 7.0.9-2
+- Rebuild against Qt 6.12.
+
 * Sat Nov 21 2026 mozixun <mozixun@fedoraproject.org> - 7.0.9-1
 - Initial Fedora package (Qt 6).

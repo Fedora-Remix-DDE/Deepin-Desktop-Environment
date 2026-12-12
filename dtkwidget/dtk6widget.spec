@@ -4,7 +4,7 @@
 
 Name:           dtk6widget
 Version:        6.7.56
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Deepin base graphical widgets library
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dtkwidget
@@ -75,6 +75,9 @@ sed -i 's|/dtk@DTK_VERSION_MAJOR@/DWidget||' misc/DtkWidget.pc.in
 %{_qt6_docdir}/*.qch
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.7.56-2
+- Rebuild against Qt 6.12.
+
 * Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.7.56-1
 - Update to 6.7.56 from the upstream release commit 8a34d161; upstream has
 - not created a 6.7.56 tag for this module.
