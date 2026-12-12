@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 5d9ceb5ec7fabd30139ae0000f6d4822b808f69d
-%global shortcommit 5d9ceb5
+%global commit dfb125122762b39f09e4cd47c1017dd26a1e61c9
+%global shortcommit dfb12512
 
 Name:           treeland
 Version:        0.12.4
-Release:        39.20261212git%{shortcommit}%{?dist}
+Release:        40.20261212git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -193,14 +193,20 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-40.20261212git5a5de91
+- Track treeland-enhanced dfb12512.
+- Animate the restore of an initially-maximized XdgToplevel: snapshot the
+  maximized content, let the client choose its normal size, and start the
+  geometry animation from the committed rect. A serial-guarded fallback lands
+  the state if the client never commits; wrapper implicit sizing stays intact
+  so later interactive resizes keep following the surface item.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-39.20261212git5d9ceb5
 - Track treeland-enhanced 5d9ceb5.
 - Add a compositor-side interactive resize band for client-side decorated
   toplevels. Chromium's CSD edge hit-test stops after an initially-maximized
-  restore under fractional scaling; the band activates in the decoration
-  shadow and keeps the window resizable while SSD windows keep their existing
-  Decoration.qml band.
-- Keep the prelaunch splash restore-rect fix from release 38.
+  restore; the band activates in the decoration shadow and keeps the window
+  resizable while SSD windows keep their existing Decoration.qml band.
 
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-38.20261212gitab2dd4f
 - Track treeland-enhanced ab2dd4f.
