@@ -1,6 +1,6 @@
 Name:           dde-file-manager
 Version:        6.6.13
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        File manager for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-file-manager
@@ -10,6 +10,7 @@ Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 # Keep the event converter callback in one shared framework definition.
 Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/02e1bdb0b632479ff9d20479982c5abbba7abf84/dde-file-manager/0001-dpf-centralize-event-converter.patch
 Patch3:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-file-manager/03-install-scripts-as-programs.patch
+Patch4:         04-wayland-non-grabbing-completer-popup.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -231,6 +232,18 @@ fi
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-trash/
 
 %changelog
+* Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-5
+- Use a non-grabbing completion popup on Wayland.  QCompleter::setPopup()
+  forces Qt::Popup, and Qt Wayland only creates a grabbing popup when both
+  a transient parent and lastInputDevice are available.  When the address
+  bar receives its first input through the input method, lastInputDevice
+  can still be null, so the popup is rejected and focus churn loses key
+  release events; the address bar then keeps inserting '/' characters.
+  Replace the popup type with Qt::ToolTip after setPopup() on Wayland so
+  it remains an xdg_popup anchored to the address bar without grabbing the
+  keyboard, and stop calling activateWindow()/setFocus() for that popup.
+  Keep the previous Popup behaviour on non-Wayland platforms.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-4
 - Rebuild against Qt 6.12.
 
