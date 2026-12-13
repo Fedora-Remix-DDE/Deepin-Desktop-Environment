@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
-%global commit f34ae9506e7b1aa7d11000901a44865baf75b346
-%global shortcommit f34ae95
+%global commit 49c0ddcc0be3f0572d0dfb1f0087c9f3ecd5a478
+%global shortcommit 49c0ddc
 
 Name:           treeland
 Version:        0.12.4
@@ -194,7 +194,7 @@ environment.  It integrates with DDM for the greeter and lock screen.
 
 %changelog
 * Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-42.20261213gitb617ea2
-- Track treeland-enhanced f34ae95.
+- Track treeland-enhanced 49c0ddc.
 - Pipeline Vulkan scanout with a per-frame DRM fence: export the Qt Quick
   frame semaphore as a sync_file, import it into a wlroots timeline and attach
   it to the output commit instead of waiting the whole GPU queue in
