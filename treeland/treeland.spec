@@ -5,7 +5,7 @@
 
 Name:           treeland
 Version:        0.12.4
-Release:        42.20261213git%{shortcommit}%{?dist}
+Release:        43.20261213git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -193,8 +193,10 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
-* Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-42.20261213gitb617ea2
+* Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-43.20261213git49c0ddc
 - Track treeland-enhanced 49c0ddc.
+- Build the synchronous finish fallback unconditionally; the Vulkan renderer
+  targets Qt 6.12 and no longer carries Qt 6.11 code paths.
 - Pipeline Vulkan scanout with a per-frame DRM fence: export the Qt Quick
   frame semaphore as a sync_file, import it into a wlroots timeline and attach
   it to the output commit instead of waiting the whole GPU queue in

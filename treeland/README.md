@@ -10,7 +10,7 @@ Spec: `treeland.spec`
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
 Pinned commit: `49c0ddcc0be3f0572d0dfb1f0087c9f3ecd5a478` (`49c0ddc`),
-packaged as `treeland 0.12.4-42.20261213git49c0ddc`.
+packaged as `treeland 0.12.4-43.20261213git49c0ddc`.
 
 The fork is rebased onto `linuxdeepin/treeland` master `f7a395844` (0.12.4).
 
