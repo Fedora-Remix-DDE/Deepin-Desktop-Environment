@@ -4,7 +4,7 @@
 
 Name:           dtk6core
 Version:        6.7.56
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Deepin tool kit core modules
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dtkcore
@@ -46,7 +46,7 @@ This package contains development files for %{name}.
 sed -i 's|/etc/os-version|/etc/dde-version|' src/dsysinfo.cpp
 
 %build
-%cmake -GNinja -DDTK5=OFF
+%cmake -GNinja -DDTK5=OFF -DBUILD_WITH_SYSTEMD=ON
 %cmake_build
 
 %install
@@ -70,6 +70,13 @@ sed -i 's|/etc/os-version|/etc/dde-version|' src/dsysinfo.cpp
 %{_qt6_archdatadir}/mkspecs/features/*.prf
 
 %changelog
+* Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 6.7.56-3
+- Build with BUILD_WITH_SYSTEMD=ON.  The spec already required libsystemd
+  but never enabled the option, so DLogManager::registerJournalAppender()
+  was a no-op and every qCDebug/qCInfo from DTK-based services was dropped.
+  This is why Treeland's journal only contained the explicit
+  sd_journal_send() renderer report.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.7.56-2
 - Rebuild against Qt 6.12.
 
