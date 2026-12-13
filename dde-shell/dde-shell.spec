@@ -1,10 +1,10 @@
 %global debug_package %{nil}
-%global commit 187acfa84d4f7ddbccd98f58338dbdbe3ba8fa3e
-%global shortcommit 187acfa
+%global commit 8cb9121a2889cd96c100d34610ac4fd6c58b3b5d
+%global shortcommit 8cb9121
 
 Name:           dde-shell
 Version:        6.3.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        DDE shell, dock and desktop plugin framework
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-shell
@@ -115,6 +115,18 @@ This package contains the dde-shell headers and CMake configuration.
 %{_libdir}/cmake/DDEShellDock/
 
 %changelog
+* Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-4
+- Keep the tray popup teardown fix: notify delegates before removing tray
+  rows, defer removal, close the tray popup through a real close() helper,
+  reparent menu/tooltip content before QML destruction, and avoid
+  grabToImage during teardown.  Re-check the current surface list before
+  the deferred row removal.
+- Fix taskbar app context menus by passing the icon anchor to
+  LP.Menu.open().  The menu is created inside a ListView delegate, so
+  findWindow() could not reach the dock window and the native QMenu had no
+  transient parent.  Drop the previous PanelMenu-based DockMenu
+  replacement and its incorrect "all LP.Menu paths are broken" rationale.
+
 * Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-3
 - Make tray popup teardown safe: notify delegates before removing tray
   rows, close the icon popup when its surface disappears, reparent menu
