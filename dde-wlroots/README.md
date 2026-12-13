@@ -10,8 +10,8 @@ Spec: `dde-wlroots.spec`
 > repository. The fork carries the Fedora compatibility changes below and is
 > pinned by commit in the spec.
 
-Pinned commit: `8cb7f1e7a0456466e0b99bb667413f044605f783` (`8cb7f1e`),
-packaged as `dde-wlroots 0.20.2-8.20261210git8cb7f1e`.
+Pinned commit: `9bb37ab7db73dc81b85912ae02b90359ce766a68` (`9bb37ab`),
+packaged as `dde-wlroots 0.20.2-9.20261213git9bb37ab`.
 
 ## Fork delta
 

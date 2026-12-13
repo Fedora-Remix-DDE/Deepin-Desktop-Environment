@@ -1,10 +1,10 @@
-%global commit 8cb7f1e7a0456466e0b99bb667413f044605f783
-%global shortcommit 8cb7f1e
+%global commit 9bb37ab7db73dc81b85912ae02b90359ce766a68
+%global shortcommit 9bb37ab
 %global debug_package %{nil}
 
 Name:           dde-wlroots
 Version:        0.20.2
-Release:        8.20261210git%{shortcommit}%{?dist}
+Release:        9.20261213git%{shortcommit}%{?dist}
 Summary:        Static wlroots build for Treeland and Waylib
 License:        MIT AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-DDE-Remix/dde-wlroots-enhanced
@@ -87,6 +87,15 @@ build Treeland and Waylib.  There is no dde-wlroots shared library.
 %{_libdir}/pkgconfig/dde-wlroots.pc
 
 %changelog
+* Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-9.20261213git9bb37ab
+- Track dde-wlroots-enhanced 9bb37ab.
+- Apply the output state wait timeline to the cursor plane and accepted
+  libliftoff layer planes, so compositor-rendered cursor and layer content is
+  fenced by the same submission as the primary plane.
+- Expose wlr_output_cursor_in_fence_supported() for compositors that need to
+  keep cursor content updates synchronous when the cursor plane has no
+  IN_FENCE_FD.
+
 * Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-8.20261210git8cb7f1e
 - Track dde-wlroots-enhanced 8cb7f1e, rebased onto linuxdeepin/dde-wlroots
   master 79eac1c.

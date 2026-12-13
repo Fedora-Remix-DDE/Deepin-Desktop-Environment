@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit dfb125122762b39f09e4cd47c1017dd26a1e61c9
-%global shortcommit dfb12512
+%global commit f34ae9506e7b1aa7d11000901a44865baf75b346
+%global shortcommit f34ae95
 
 Name:           treeland
 Version:        0.12.4
-Release:        41.20261212git%{shortcommit}%{?dist}
+Release:        42.20261213git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -45,7 +45,7 @@ BuildRequires:  cmake(Dtk6Declarative)
 BuildRequires:  cmake(Dtk6SystemSettings)
 BuildRequires:  cmake(DDM) >= 0.5.0
 BuildRequires:  pkgconfig(dde-wlroots) >= 0.20.2
-BuildRequires:  dde-wlroots-devel >= 0.20.2-8
+BuildRequires:  dde-wlroots-devel >= 0.20.2-9
 BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
 BuildRequires:  pkgconfig(libseat) >= 0.2.0
 BuildRequires:  pkgconfig(libudev)
@@ -193,6 +193,18 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-42.20261213gitb617ea2
+- Track treeland-enhanced f34ae95.
+- Pipeline Vulkan scanout with a per-frame DRM fence: export the Qt Quick
+  frame semaphore as a sync_file, import it into a wlroots timeline and attach
+  it to the output commit instead of waiting the whole GPU queue in
+  QRhi::finish().
+- Fence cursor and accepted hardware-layer planes with the same timeline.
+- Keep the synchronous queue wait as a fallback for state-only frames, cursor
+  content on outputs without cursor in-fence support, and any frame that fails
+  the one-time wlr_output_test_state self-test.
+- Require dde-wlroots-devel >= 0.20.2-9 for the cursor/layer fence API.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-41.20261212gitdfb12512
 - Rebuild against Qt 6.12.
 
