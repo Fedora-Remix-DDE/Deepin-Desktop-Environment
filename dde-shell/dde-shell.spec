@@ -1,12 +1,14 @@
 %global debug_package %{nil}
+%global commit 187acfa84d4f7ddbccd98f58338dbdbe3ba8fa3e
+%global shortcommit 187acfa
 
 Name:           dde-shell
 Version:        6.3.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        DDE shell, dock and desktop plugin framework
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-shell
-Source0:        %{url}/archive/%{version}/dde-shell-%{version}.tar.gz
+Source0:        https://github.com/Fedora-Remix-DDE/dde-shell/archive/%{commit}/dde-shell-%{commit}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-shell/01-optional-examples.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-shell/02-strip-usr-include.patch
 Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-shell/03-tray-popup-lifecycle.patch
@@ -70,7 +72,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 This package contains the dde-shell headers and CMake configuration.
 
 %prep
-%autosetup -n dde-shell-%{version} -p1
+%autosetup -n dde-shell-%{commit} -p1
 
 %build
 %cmake -GNinja -DBUILD_WITH_X11=ON -DBUILD_TESTING=OFF -DBUILD_EXAMPLES=OFF \
@@ -113,6 +115,15 @@ This package contains the dde-shell headers and CMake configuration.
 %{_libdir}/cmake/DDEShellDock/
 
 %changelog
+* Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-3
+- Make tray popup teardown safe: notify delegates before removing tray
+  rows, close the icon popup when its surface disappears, reparent menu
+  and tooltip content back to the owner before QML destruction, and avoid
+  grabToImage during teardown.
+- Open dock application context menus through the panel's own
+  PanelMenu/QQuickWindow popup instead of the native Qt.labs.platform
+  QMenu, which cannot attach an xdg_popup to a layer-shell dock.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-2
 - Rebuild against Qt 6.12.
 
