@@ -1,0 +1,12 @@
+{
+  "magic": "dsg.config.override",
+  "version": "1.0",
+  "contents": {
+    "font": {
+      "value": "Noto Sans CJK SC"
+    },
+    "monoFont": {
+      "value": "Noto Sans Mono"
+    }
+  }
+}

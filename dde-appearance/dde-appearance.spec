@@ -1,11 +1,12 @@
 Name:           dde-appearance
 Version:        6.3.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Appearance service for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-appearance
 Source0:        %{url}/archive/%{version}/dde-appearance-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/refs/heads/main/dde-appearance/01-gtk-wayland-settings.patch
+Patch1:         02-normalize-fonts.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -68,6 +69,12 @@ fonts, wallpapers and the fake window manager used by Treeland sessions.
 %{_userunitdir}/dde-fakewm.service
 
 %changelog
+* Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-3
+- Resolve configured font families through fontconfig when they are not
+  installed under the exact old Deepin name, and persist the canonical
+  family ids at startup.  This prevents Source Han Sans SC / Noto Mono
+  defaults from blocking every font and font-size update.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-2
 - Rebuild against Qt 6.12.
 

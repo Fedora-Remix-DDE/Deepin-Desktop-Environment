@@ -1,6 +1,6 @@
 Name:           dde-control-center
 Version:        6.3.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Control center for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-control-center
@@ -8,6 +8,7 @@ Source0:        %{url}/archive/%{version}/dde-control-center-%{version}.tar.gz
 Source1:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-control-center/fedora-dde-remix-logo.svg
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-control-center/01-fedora-branding.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-control-center/02-skip-ts-convert.patch
+Patch2:         03-treeland-font-state.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -129,6 +130,14 @@ install -Dm644 %{SOURCE1} %{buildroot}%{_datadir}/dde-control-center/logo/fedora
 %{_libdir}/cmake/DdeControlCenter/
 
 %changelog
+* Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-3
+- Read the authoritative Treeland font state from DPlatformTheme instead
+  of the stale compatibility values in dde-appearance.
+- Only persist font changes on user activation, so loading the font page
+  no longer rewrites the Treeland configuration with the first list item.
+- Keep raw output mode refresh rates so the current refresh rate matches
+  the rate list and is not displayed as an empty value.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-2
 - Rebuild against Qt 6.12.
 

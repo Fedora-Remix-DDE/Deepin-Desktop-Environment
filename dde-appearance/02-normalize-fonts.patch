@@ -1,0 +1,106 @@
+diff -Nur a/src/service/impl/appearancemanager.cpp b/src/service/impl/appearancemanager.cpp
+--- a/src/service/impl/appearancemanager.cpp	2026-12-10 17:35:01.000000000 +0800
++++ b/src/service/impl/appearancemanager.cpp	2026-12-13 19:43:47.221028849 +0800
+@@ -83,6 +83,7 @@
+     // subthemes需要在获取ScaleFactor后再初始化
+     m_subthemes.reset(new Subthemes(this));
+ 
++    normalizeFonts();
+     initCoordinate();
+     initUserObj();
+     initCurrentBgs();
+@@ -664,6 +665,45 @@
+     return rgbaList.join(",");
+ }
+ 
++void AppearanceManager::normalizeFonts()
++{
++    const QStringList standards = m_fontsManager->listStandard();
++    const QStringList monospaces = m_fontsManager->listMonospace();
++    if (standards.isEmpty() || monospaces.isEmpty()) {
++        qWarning() << "font list is empty, skip font normalization";
++        return;
++    }
++
++    QString standard = m_fontsManager->resolveFamily(m_property->standardFont);
++    if (standard.isEmpty()) {
++        standard = standards.first();
++    }
++
++    QString monospace = m_fontsManager->resolveFamily(m_property->monospaceFont);
++    if (monospace.isEmpty()) {
++        monospace = monospaces.first();
++    }
++
++    if (standard == m_property->standardFont
++        && monospace == m_property->monospaceFont) {
++        return;
++    }
++
++    qInfo() << "normalize invalid fonts:"
++            << m_property->standardFont << m_property->monospaceFont
++            << "->" << standard << monospace;
++
++    // This emits PropertiesChanged and stores the canonical ids in DConfig.
++    m_property->standardFont = standard;
++    m_property->monospaceFont = monospace;
++    m_settingDconfig.setValue(GSKEYFONTSTANDARD, standard);
++    m_settingDconfig.setValue(GSKEYFONTMONOSPACE, monospace);
++
++    if (m_fontsManager->isFontSizeValid(m_property->fontSize)) {
++        doUpdateFonts(m_property->fontSize);
++    }
++}
++
+ void AppearanceManager::initCoordinate()
+ {
+     QString context;
+diff -Nur a/src/service/impl/appearancemanager.h b/src/service/impl/appearancemanager.h
+--- a/src/service/impl/appearancemanager.h	2026-12-10 17:35:01.000000000 +0800
++++ b/src/service/impl/appearancemanager.h	2026-12-13 19:43:47.220677323 +0800
+@@ -154,6 +154,7 @@
+ 
+ private:
+     void initCoordinate();
++    void normalizeFonts();
+     void initUserObj();
+     void initCurrentBgs();
+     void initDtkSizeMode();
+diff -Nur a/src/service/modules/fonts/fontsmanager.cpp b/src/service/modules/fonts/fontsmanager.cpp
+--- a/src/service/modules/fonts/fontsmanager.cpp	2026-12-10 17:35:01.000000000 +0800
++++ b/src/service/modules/fonts/fontsmanager.cpp	2026-12-13 19:43:47.220600504 +0800
+@@ -61,6 +61,23 @@
+     return false;
+ }
+ 
++QString FontsManager::resolveFamily(const QString &id)
++{
++    if (isFontFamily(id)) {
++        return id;
++    }
++
++    // The configured family may be an old Deepin default or an alias that is
++    // not installed under that exact name.  Fall back to fontconfig and only
++    // accept a real family from our own table.
++    const QString resolved = fcFontMatch(id);
++    if (isFontFamily(resolved)) {
++        return resolved;
++    }
++
++    return {};
++}
++
+ bool FontsManager::isFontSizeValid(double size)
+ {
+     if(size >=7.0 && size <=22.0)
+diff -Nur a/src/service/modules/fonts/fontsmanager.h b/src/service/modules/fonts/fontsmanager.h
+--- a/src/service/modules/fonts/fontsmanager.h	2026-12-10 17:35:01.000000000 +0800
++++ b/src/service/modules/fonts/fontsmanager.h	2026-12-13 19:43:47.220532631 +0800
+@@ -44,6 +44,7 @@
+     FontsManager();
+     void refreshFamilyList();
+     bool isFontFamily(QString value);
++    QString resolveFamily(const QString &id);
+     bool isFontSizeValid(double size);
+     bool setFamily(QString standard, QString monospace, double size);
+     bool reset();

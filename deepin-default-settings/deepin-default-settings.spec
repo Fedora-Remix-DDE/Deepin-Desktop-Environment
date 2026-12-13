@@ -1,12 +1,14 @@
 Name:           deepin-default-settings
 Version:        1.0.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Fedora-safe Deepin skel and XDG defaults
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-default-settings
 Source0:        %{url}/archive/%{version}/deepin-default-settings-%{version}.tar.gz
 Source1:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/02e1bdb0b632479ff9d20479982c5abbba7abf84/deepin-default-settings/40-fedora-treeland-background.json
 Source2:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/02e1bdb0b632479ff9d20479982c5abbba7abf84/deepin-default-settings/40-fedora-appearance-background.json
+Source3:        40-fedora-dde-appearance-fonts.json
+Source4:        40-fedora-dde-treeland-fonts.json
 BuildArch:      noarch
 
 BuildRequires:  make
@@ -14,6 +16,8 @@ BuildRequires:  make
 Requires:       dde-file-manager-desktop
 Requires:       xdg-user-dirs
 Requires:       desktop-backgrounds-basic
+Requires:       google-noto-sans-cjk-fonts
+Requires:       google-noto-sans-mono-fonts
 
 %description
 This package installs the Fedora-safe subset of the Deepin default settings:
@@ -50,6 +54,8 @@ install -Dm644 usr.share.d/deepin-default-settings/fontconfig.json \
 
 install -Dm644 %{SOURCE1} %{buildroot}%{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.user/40-fedora-dde-background.json
 install -Dm644 %{SOURCE2} %{buildroot}%{_datadir}/dsg/configs/overrides/org.deepin.dde.appearance/org.deepin.dde.appearance/40-fedora-dde-background.json
+install -Dm644 %{SOURCE3} %{buildroot}%{_datadir}/dsg/configs/overrides/org.deepin.dde.appearance/org.deepin.dde.appearance/40-fedora-dde-fonts.json
+install -Dm644 %{SOURCE4} %{buildroot}%{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.user/40-fedora-dde-fonts.json
 
 %files
 %license LICENSE
@@ -72,11 +78,20 @@ install -Dm644 %{SOURCE2} %{buildroot}%{_datadir}/dsg/configs/overrides/org.deep
 %dir %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland
 %dir %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.user
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.user/40-fedora-dde-background.json
+%{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.user/40-fedora-dde-fonts.json
 %dir %{_datadir}/dsg/configs/overrides/org.deepin.dde.appearance
 %dir %{_datadir}/dsg/configs/overrides/org.deepin.dde.appearance/org.deepin.dde.appearance
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.appearance/org.deepin.dde.appearance/40-fedora-dde-background.json
+%{_datadir}/dsg/configs/overrides/org.deepin.dde.appearance/org.deepin.dde.appearance/40-fedora-dde-fonts.json
 
 %changelog
+* Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 1.0.0-5
+- Select the Fedora Noto CJK and Noto Sans Mono families for the DDE
+  appearance and Treeland font defaults.  The old Source Han Sans SC and
+  Noto Mono names are not installed on Fedora and made the control center
+  font selectors appear empty while also blocking font writes.
+- Require the Noto font packages that provide those defaults.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 1.0.0-4
 - Ship the standard user directories referenced by skel's
   user-dirs.dirs, so xdg-user-dirs-update does not collapse them to
