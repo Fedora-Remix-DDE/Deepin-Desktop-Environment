@@ -1,10 +1,10 @@
-%global commit 3e267cd209c1188f03199efe807b109a640b3d14
-%global shortcommit 3e267cd
+%global commit 27f0f737c154e70ca710dbba61dc7f0efac62f52
+%global shortcommit 27f0f73
 %global debug_package %{nil}
 
 Name:           xdg-desktop-portal-dde
-Version:        1.1.12
-Release:        5.20261209git%{shortcommit}%{?dist}
+Version:        6.3.0
+Release:        1.20261215git%{shortcommit}%{?dist}
 Summary:        Deepin backend implementation for xdg-desktop-portal
 License:        LGPL-3.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced
@@ -84,6 +84,17 @@ selection, access and global shortcuts to sandboxed applications.
 %{_datadir}/dsg/icons/portal-screencast.dci
 
 %changelog
+* Tue Dec 15 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-1.20261215git27f0f73
+- Sync the Fedora Remix fork with upstream xdg-desktop-portal-dde 6.3.0.
+- Make ScreenCast Start asynchronous and cancelable, and keep the source
+  chooser out of the first captured frame.
+- Own and bound restore_data, add a buffer-negotiation watchdog and DMA-BUF
+  to SHM fallback, unique PipeWire stream names and bounded damage requests.
+- Compose screenshots behind one all-output barrier, encode off the main
+  thread, and support integer/fractional mixed-DPI scaling.
+- Implement PickColor, export Notification on Wayland, and time-bound the
+  Access dialog withdrawal synchronization.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 1.1.12-5.20261209git3e267cd
 - Rebuild against Qt 6.12.
 
