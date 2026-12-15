@@ -1,6 +1,6 @@
 Name:           dde-desktop-comps
 Version:        6.2.1
-Release:        14%{?dist}
+Release:        15%{?dist}
 Summary:        Group metadata for the Deepin Desktop Environment
 License:        MIT
 URL:            https://github.com/Fedora-DDE-Remix/Deepin-Desktop-Environment
@@ -33,6 +33,9 @@ install -Dm644 %{SOURCE1} %{buildroot}%{_sysconfdir}/yum.repos.d/dde-desktop-com
 %config(noreplace) %{_sysconfdir}/yum.repos.d/dde-desktop-comps.repo
 
 %changelog
+* Tue Dec 15 2026 mozixun <mozixun@fedoraproject.org> - 6.2.1-15
+- Add deepin-calculator to the dde-desktop group.
+
 * Fri Dec 11 2026 mozixun <mozixun@fedoraproject.org> - 6.2.1-14
 - Add plasma-breeze, plasma-breeze-common and breeze-icon-theme-fedora to
   the dde-desktop group.

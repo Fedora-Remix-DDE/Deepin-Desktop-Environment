@@ -58,6 +58,7 @@
       <packagereq type="mandatory">deepin-wallpapers</packagereq>
       <packagereq type="mandatory">deepin-wayland-protocols</packagereq>
       <packagereq type="mandatory">dde-calendar</packagereq>
+      <packagereq type="mandatory">deepin-calculator</packagereq>
       <packagereq type="mandatory">fcitx5</packagereq>
       <packagereq type="mandatory">fedora-remix-logos</packagereq>
       <packagereq type="mandatory">gio-qt</packagereq>
