@@ -16,8 +16,12 @@ The packaging now follows these maintained forks:
   `https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced.git`,
   branch `master`, pinned at `3e267cd`.
 - `dde-services`: `https://github.com/Fedora-Remix-DDE/dde-services.git`,
-  branch `fedora-remix/portal-shortcut-stale-id`, based on linuxdeepin
-  `f22b96b` and pinned at `2983944`.
+  branch `fedora-remix/portal-shortcut-stale-id`, based on the upstream
+  `6.3.0` tag and pinned at `53b2105`.
+- `dde-shell`: `https://github.com/Fedora-Remix-DDE/dde-shell.git`,
+  branch `fix/crash`, based on upstream `master` commit `da8114f6` and
+  pinned at `0472220` for the tray-popup teardown and taskbar app-menu
+  fixes.
 - `dde-clipboard`: `https://github.com/LFRon/dde-clipboard-fix.git`, branch
   `fix/screenshot-copy`, pinned at commit
   `6c112622355b7bc5a6a706dac1cecda3eead0a50` (2026-12-03).
@@ -27,22 +31,17 @@ The packaging now follows these maintained forks:
 
 ### dde-services source pin
 
-`dde-services` is pinned to a Fedora Remix fork branch based on the
-post-6.2.1 master commit `f22b96b7d4b26c09aaa8dff373d3a65fcbd927a9`.
-`f22b96b` brings in the `treeland_compositor_action_v1` shortcut migration and
-the GlobalShortcuts portal provider chain required by
-`xdg-desktop-portal-dde`; the fork commit `2983944` on top of it fixes the
-duplicate-trigger Bind failure.  The package uses the pre-release version
-`6.2.2-0.5.20261209git2983944`, so the next released `6.2.2` tarball
-naturally supersedes it.  At that release, restore the normal release tarball
-URL, keep the duplicate-trigger fix checked against upstream, and drop the
-snapshot release.
-
-Update 2026-12-02: the upstream `6.2.2` tag was created on the
-`develop/2500u3` release branch, but that branch does not contain the
-`dde-global-shortcuts-provider` / `xdg-desktop-portal` shortcut provider
-chain that is only on `master` after `f22b96b`.  The snapshot pin therefore
-stays until the release branch (or a later tag) includes it.
+`dde-services` is pinned to the Fedora Remix branch
+`fedora-remix/portal-shortcut-stale-id`, now rebased onto the upstream
+`6.3.0` tag.  Upstream 6.3.0 includes the `treeland_compositor_action_v1`
+shortcut migration and the GlobalShortcuts portal provider chain required by
+`xdg-desktop-portal-dde`; the single fork commit `53b2105` fixes the
+duplicate-trigger Bind failure on top of that release.  The package uses the
+pre-release version `6.3.0-0.1.20261216git53b2105` so the next released
+`6.3.1` (or a `6.3.0` rebuild that includes the fix) naturally supersedes it.
+At that point, restore the normal release tarball URL, keep the
+duplicate-trigger fix checked against upstream, and drop the snapshot
+release.
 
 ## xdg-desktop-portal-dde / GlobalShortcuts ListShortcuts
 
@@ -70,7 +69,8 @@ stays until the release branch (or a later tag) includes it.
   request: prefer the ID declared by the current Bind when the historical ID
   has no live session, persist the stale record as disabled, and leave a
   trigger owned by another live session untouched.
-- Local source: `Fedora-Remix-DDE/dde-services` commit `2983944`.
+- Local source: `Fedora-Remix-DDE/dde-services` commit `53b2105`, based on
+  upstream `6.3.0`.
 
 ## dde-clipboard / Xwayland screenshot copy
 
@@ -165,10 +165,12 @@ stays until the release branch (or a later tag) includes it.
 - dde-application-manager 6.3.0 uses the new
   `DConfig::subpaths()`/`subpathsChanged()` API from dtkcore 6.7.56, so it
   cannot build against 6.7.55.
-- Local workaround: pin those three specs to the upstream release commits
-  (`30a9c480`, `8bf397c7`, `8a34d161`) and use the commit archive URL.  The
-  source is still direct upstream, not a fork.
-- Suggested upstream fix: create the missing 6.7.56 tags.
+- Local workaround (6.7.56 only): pin those three specs to the upstream
+  release commits (`30a9c480`, `8bf397c7`, `8a34d161`) and use the commit
+  archive URL.  The source is still direct upstream, not a fork.
+- Update 2026-12-16: upstream created the 6.7.57 tags for all DTK modules.
+  The specs now use the normal version tag archives again and the commit
+  pins are gone.
 
 ## dde-daemon / stale dde-api pin in 6.3.0
 

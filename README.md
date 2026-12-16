@@ -44,7 +44,8 @@ deliberately different and their package README states this explicitly:
 | `dde-wlroots` | `Fedora-DDE-Remix/dde-wlroots-enhanced` | Fedora wlroots fork used by Treeland |
 | `xdg-desktop-portal-dde` | `Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced` | Fedora/Treeland portal fork |
 | `dde-clipboard` | `LFRon/dde-clipboard-fix` | personal fix branch for large screenshot payloads |
-| `dde-services` | `Fedora-Remix-DDE/dde-services` branch `fedora-remix/portal-shortcut-stale-id` commit `2983944` | fork of `f22b96b` with the GlobalShortcuts duplicate-trigger fix |
+| `dde-services` | `Fedora-Remix-DDE/dde-services` branch `fedora-remix/portal-shortcut-stale-id` commit `53b2105` | fork of upstream `6.3.0` with the GlobalShortcuts duplicate-trigger fix |
+| `dde-shell` | `Fedora-Remix-DDE/dde-shell` branch `fix/crash` commit `0472220` | fork of upstream `master` (`da8114f6`) with the tray-popup teardown and taskbar app-menu fixes |
 | `dde-desktop-comps` | local packaging | comps metadata is not an upstream RPM |
 | `openssl-compat`, `deepin-authenticate-compat` | local packaging | Fedora-only OpenSSL 3/4 shims |
 | `*-selinux` | local packaging | Fedora SELinux policy modules |
@@ -346,16 +347,13 @@ and `dde-tray-loader` can be updated independently.
 ## Source archives
 
 Every `SourceN` and `PatchN` entry is a fully qualified https URL.  Upstream
-tarballs come from the GitHub/GitLab tag archives.  For the DTK 6.7.56
-release, `dtkcore`, `dtkgui` and `dtkwidget` are pinned to the upstream
-"New release 6.7.56" commits (`30a9c480`, `8bf397c7`, `8a34d161`) because
-upstream tagged `dtkcommon`, `dtklog`, `dtkdeclarative` and
-`dde-qtintegration` but not those three modules.  The commits are the exact
-release commits and carry the same 6.7.56 version.  The small local helper files
-(systemd presets, sysusers config, compat shims) are fetched from this spec
-repository itself.  COPR can therefore build each package directly from its
-online spec URL, with `%_disable_source_fetch` set to 0, without a prebuilt
-SRPM.
+tarballs come from the GitHub/GitLab tag archives.  DTK 6.7.57 now has tags
+for all modules, including `dtkcore`, `dtkgui` and `dtkwidget`, so those
+three specs no longer need the temporary 6.7.56 release-commit pins.  The
+small local helper files (systemd presets, sysusers config, compat shims)
+are fetched from this spec repository itself.  COPR can therefore build
+each package directly from its online spec URL, with
+`%_disable_source_fetch` set to 0, without a prebuilt SRPM.
 
 `fcitx5-dde-integration` is intentionally not packaged as an RPM because it
 replaces files owned by the Fedora `fcitx5` / `fcitx5-configtool` packages.
