@@ -54,6 +54,21 @@ Do not "fix" a fork package by pointing it back at `linuxdeepin` without
 checking the package README: the fork carries Fedora-specific integration that
 is not in the direct upstream tree.
 
+## Not maintained
+
+`deepin-desktop-base` is deliberately frozen and is **not** updated to newer
+upstream release-data tags.  The current 2026.10.28 release describes the
+last compatible Deepin 25.3 line; newer tags (for example 2026.12.10) only
+change the OS identity to Deepin 27.0.0 and would make `/etc/dde-version`,
+`/usr/share/deepin/desktop-version` and the About pages disagree with the
+DDE 6.3.0 / 25.3 package set shipped here.  Fedora remains the owner of
+`/etc/lsb-release`.
+
+The `dde-desktop` virtual package is not an RPM.  It is provided by the
+`dde-desktop-comps` group metadata installed from COPR, and consumed with
+`dnf groupinstall dde-desktop` (or `dnf group upgrade dde-desktop`).  There is
+no separate `dde-desktop` meta RPM to version or update.
+
 ## First DDE build guide
 
 This is the bootstrap order used for Fedora 45 COPR.  It assumes a clean COPR
@@ -326,10 +341,11 @@ OpenCV, GStreamer, PortAudio, libv4l and DTK6 libraries.
 (`/etc/locale.conf` and `localedef`). `dde-daemon` provides the
 `LangSelector1` session service used by the Language and region page.
 
-`dde-desktop` is a comps group, not an RPM package.  It installs the complete
-DDE Wayland desktop, including DDM, the session, the shell and the standard
-applications.  It uses VLC for music, GNOME Logs for journal viewing and
-Fedora Media Writer for USB image writing.
+`dde-desktop` is a comps virtual package, not an RPM.  The group metadata is
+provided by `dde-desktop-comps`, so `dnf groupinstall dde-desktop` installs
+the complete DDE Wayland desktop, including DDM, the session, the shell and
+the standard applications.  It uses VLC for music, GNOME Logs for journal
+viewing and Fedora Media Writer for USB image writing.
 
 COPR's Pulp storage cannot publish comps metadata, so `dde-desktop-comps`
 carries a small local comps repository and enables it.  Install the metadata
@@ -382,8 +398,8 @@ Apply it from the ISO kickstart or as a local integration step.
   without deprecation-as-error.  These are Fedora build adaptations, not
   behavioural DDE changes.
 - `dde-clipboard` tracks the `LFRon/dde-clipboard-fix` `fix/screenshot-copy`
-  branch until its fix for large screenshot payloads over non-blocking
-  Xwayland selection pipes is merged upstream.
+  branch, rebased on upstream 6.2.0, until its fix for large screenshot
+  payloads over non-blocking Xwayland selection pipes is merged upstream.
 - `deepin-fcitx5configtool-plugin` carries a build patch for Fedora fcitx5
   5.1.23 (C++20, Fcitx5 Utils include and `stringutils.h`) because upstream
   hard-codes C++17 in several subdirectories.
@@ -425,5 +441,6 @@ See `UPSTREAM-ISSUES.md` for the corresponding upstream fixes.
   Desktop symlinks and `user-dirs.dirs`.  Distribution-wide files such as
   `/etc/lsb-release`, PAM, sudoers, X11 and sysctl configuration are not
   installed by the RPM.
-- `deepin-desktop-base` intentionally does not ship `/etc/lsb-release`; Fedora
-  owns that file.
+- `deepin-desktop-base` is intentionally frozen at the last 25.3-compatible
+  release data and is not updated to the Deepin 27 tags; Fedora owns
+  `/etc/lsb-release`.  See the "Not maintained" section above.

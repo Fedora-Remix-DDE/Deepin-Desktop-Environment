@@ -23,8 +23,8 @@ The packaging now follows these maintained forks:
   pinned at `0472220` for the tray-popup teardown and taskbar app-menu
   fixes.
 - `dde-clipboard`: `https://github.com/LFRon/dde-clipboard-fix.git`, branch
-  `fix/screenshot-copy`, pinned at commit
-  `6c112622355b7bc5a6a706dac1cecda3eead0a50` (2026-12-03).
+  `fix/screenshot-copy`, rebased on upstream `6.2.0` and pinned at commit
+  `ebb8ed3571a4f25b6e8361089e2fff1084d77ce1` (2026-12-16).
 
 `xdg-desktop-portal-dde` is the DDE backend for the distro-provided
 `xdg-desktop-portal` and is a mandatory package in the `dde-desktop` group.
@@ -85,8 +85,8 @@ release.
   `QImageWriter`.
 - Local packaging: the `LFRon/dde-clipboard-fix` `fix/screenshot-copy` branch
   carries the fix.  The source is pinned to commit
-  `6c112622355b7bc5a6a706dac1cecda3eead0a50`, based on upstream 6.1.39, until
-  the change is merged upstream.
+  `ebb8ed3571a4f25b6e8361089e2fff1084d77ce1`, rebased on upstream 6.2.0,
+  until the change is merged upstream.
 
 ## deepin-fcitx5configtool-plugin
 
