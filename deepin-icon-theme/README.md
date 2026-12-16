@@ -1,8 +1,8 @@
 # deepin-icon-theme packaging notes
 
 Upstream: https://github.com/linuxdeepin/deepin-icon-theme  
-Source used by this spec: direct linuxdeepin upstream (2026.02.28)  
-Spec: `deepin-icon-theme.spec` — packaged as `deepin-icon-theme 2026.02.28-1`
+Source used by this spec: direct linuxdeepin upstream (2026.12.10)  
+Spec: `deepin-icon-theme.spec` — packaged as `deepin-icon-theme 2026.12.10-1`
 
 ## Patches
 
@@ -101,5 +101,5 @@ The spec adds `Requires: adwaita-icon-theme` (GTK 3/4 already require it, so
 this adds no new dependency) and does **not** hard-require
 `papirus-icon-theme`; it stays an optional fallback.
 
-Packaged as `deepin-icon-theme 2026.02.28-2`.  Tracked in
+Packaged as `deepin-icon-theme 2026.12.10-1`.  Tracked in
 `Fedora-DDE完美补全计划.md` section 7.

@@ -1,6 +1,6 @@
 Name:           deepin-icon-theme
-Version:        2026.02.28
-Release:        2%{?dist}
+Version:        2026.12.10
+Release:        1%{?dist}
 Summary:        Deepin icon themes
 
 License:        GPL-3.0-or-later
@@ -41,6 +41,11 @@ and hicolor icon sets used by the DDE desktop.
 %{_datadir}/icons/hicolor/
 
 %changelog
+* Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 2026.12.10-1
+- Update to 2026.12.10.
+- Keep the hicolor DESTDIR and Bloom Adwaita-inheritance patches; upstream
+  only bumps the icon data version.
+
 * Wed Dec 09 2026 mozixun <mozixun@fedoraproject.org> - 2026.02.28-2
 - Inherit Adwaita from Bloom so GTK 4 window buttons and the headerbar menu
   icon use GNOME's symbolic icons instead of Bloom's plain ones.
