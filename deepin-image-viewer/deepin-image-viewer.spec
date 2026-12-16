@@ -1,13 +1,12 @@
 Name:           deepin-image-viewer
-Version:        6.1.6
-Release:        2%{?dist}
+Version:        6.1.8
+Release:        1%{?dist}
 Summary:        Image viewer for the Deepin desktop environment
 
 License:        GPL-3.0-or-later AND CC0-1.0 AND CC-BY-4.0
 URL:            https://github.com/linuxdeepin/deepin-image-viewer
 Source0:        %{url}/archive/%{version}/deepin-image-viewer-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-image-viewer/01-system-opencv.patch
-Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-image-viewer/02-raw-plugin-null-device.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -73,6 +72,13 @@ editing and OCR-based live text.
 %{_datadir}/icons/hicolor/scalable/apps/deepin-image-viewer.svg
 
 %changelog
+* Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.1.8-1
+- Update to 6.1.8.
+- Drop 02-raw-plugin-null-device.patch; upstream now checks for a null
+  device in the xraw capabilities() path.
+- Upstream also adds AT-SPI accessible names, reuses view delegates to stop
+  memory growth when switching images, and adds V27 DFM daemon compatibility.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.1.6-2
 - Rebuild against Qt 6.12.
 
