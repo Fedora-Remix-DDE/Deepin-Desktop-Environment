@@ -1,14 +1,12 @@
 %global srcname dtkcore
-%global commit 30a9c480372f0fe27a0eccf7001356f7b1667fc0
-%global shortcommit 30a9c480
 
 Name:           dtk6core
-Version:        6.7.56
-Release:        3%{?dist}
+Version:        6.7.57
+Release:        1%{?dist}
 Summary:        Deepin tool kit core modules
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dtkcore
-Source0:        %{url}/archive/%{commit}/%{srcname}-%{version}.tar.gz
+Source0:        %{url}/archive/%{version}/%{srcname}-%{version}.tar.gz
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -40,7 +38,7 @@ Requires:       dtkcommon-devel%{_isa}
 This package contains development files for %{name}.
 
 %prep
-%autosetup -n %{srcname}-%{commit} -p1 -C
+%autosetup -n %{srcname}-%{version} -p1 -C
 # Fedora does not provide /etc/os-version; deepin-desktop-base provides
 # /etc/dde-version instead.
 sed -i 's|/etc/os-version|/etc/dde-version|' src/dsysinfo.cpp
@@ -70,6 +68,11 @@ sed -i 's|/etc/os-version|/etc/dde-version|' src/dsysinfo.cpp
 %{_qt6_archdatadir}/mkspecs/features/*.prf
 
 %changelog
+* Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-1
+- Update to 6.7.57 now that upstream has created the missing release tag.
+- Switch the source archive back from the pinned 6.7.56 release commit to
+  the normal version tag.
+
 * Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 6.7.56-3
 - Build with BUILD_WITH_SYSTEMD=ON.  The spec already required libsystemd
   but never enabled the option, so DLogManager::registerJournalAppender()

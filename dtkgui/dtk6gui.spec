@@ -1,14 +1,12 @@
 %global srcname dtkgui
-%global commit 8bf397c72e6666aaaf7b134ef464d93a623a7215
-%global shortcommit 8bf397c7
 
 Name:           dtk6gui
-Version:        6.7.56
-Release:        2%{?dist}
+Version:        6.7.57
+Release:        1%{?dist}
 Summary:        Deepin Toolkit, GUI module for DDE look and feel
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dtkgui
-Source0:        %{url}/archive/%{commit}/%{srcname}-%{version}.tar.gz
+Source0:        %{url}/archive/%{version}/%{srcname}-%{version}.tar.gz
 
 BuildRequires:  cmake
 BuildRequires:  extra-cmake-modules
@@ -47,7 +45,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 This package contains development files for %{name}.
 
 %prep
-%autosetup -n %{srcname}-%{commit} -p1 -C
+%autosetup -n %{srcname}-%{version} -p1 -C
 
 %build
 %cmake -GNinja -DDTK5=OFF
@@ -70,6 +68,11 @@ This package contains development files for %{name}.
 %{_qt6_archdatadir}/mkspecs/modules/*.pri
 
 %changelog
+* Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-1
+- Update to 6.7.57 now that upstream has created the missing release tag.
+- Switch the source archive back from the pinned 6.7.56 release commit to
+  the normal version tag.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.7.56-2
 - Rebuild against Qt 6.12.
 
