@@ -1,6 +1,6 @@
 Name:           dde-file-manager
-Version:        6.6.13
-Release:        5%{?dist}
+Version:        6.6.15
+Release:        1%{?dist}
 Summary:        File manager for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-file-manager
@@ -232,6 +232,14 @@ fi
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-trash/
 
 %changelog
+* Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.6.15-1
+- Update to 6.6.15.
+- Upstream adds Treeland dialog centring, AT-SPI accessible names, safer
+  shred reporting, crash-hook/plugin-blacklist recovery, use-after-free
+  fixes in the sidebar and crumb bar, Ctrl+drag copy on cross-process
+  Wayland DnD, and Delete-key auto-repeat protection.
+- Refresh all five Fedora patches against 6.6.15.
+
 * Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-5
 - Use a non-grabbing completion popup on Wayland.  QCompleter::setPopup()
   forces Qt::Popup, and Qt Wayland only creates a grabbing popup when both

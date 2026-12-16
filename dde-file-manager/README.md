@@ -1,7 +1,7 @@
 # dde-file-manager packaging notes
 
 Upstream: https://github.com/linuxdeepin/dde-file-manager  
-Source used by this spec: direct linuxdeepin upstream (6.6.13)  
+Source used by this spec: direct linuxdeepin upstream (6.6.15)  
 Spec: `dde-file-manager.spec`
 
 ## Patches
