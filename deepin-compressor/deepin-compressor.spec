@@ -1,6 +1,6 @@
 Name:           deepin-compressor
-Version:        6.5.41
-Release:        3%{?dist}
+Version:        6.5.43
+Release:        1%{?dist}
 Summary:        Archive manager for the Deepin desktop environment
 License:        GPL-3.0-or-later AND GPL-2.0-or-later AND LGPL-2.1-or-later AND MPL-1.1
 URL:            https://github.com/linuxdeepin/deepin-compressor
@@ -72,6 +72,13 @@ sed -i 's|/lib/qt${QT_VERSION_MAJOR}/bin/lrelease|%{_qt6_bindir}/lrelease|' cmak
 %{_datadir}/mime/packages/deepin-compressor.xml
 
 %changelog
+* Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.5.43-1
+- Update to 6.5.43.
+- Upstream fixes password-retry and preliminary-list state resets, removes
+  the FileArmor permission pre-check, and corrects overwrite-dialog
+  filename elision.
+- Refresh the three Fedora patches against 6.5.43.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.5.41-3
 - Rebuild against Qt 6.12.
 

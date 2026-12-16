@@ -1,7 +1,7 @@
 # deepin-compressor packaging notes
 
 Upstream: https://github.com/linuxdeepin/deepin-compressor  
-Source used by this spec: direct linuxdeepin upstream (6.5.41)  
+Source used by this spec: direct linuxdeepin upstream (6.5.43)  
 Spec: `deepin-compressor.spec`
 
 ## Patches
