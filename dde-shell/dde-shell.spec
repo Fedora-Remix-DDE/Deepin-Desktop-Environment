@@ -1,10 +1,10 @@
 %global debug_package %{nil}
-%global commit 8cb9121a2889cd96c100d34610ac4fd6c58b3b5d
-%global shortcommit 8cb9121
+%global commit 0472220a175b25c1325854be6f2a8e57489a5c5b
+%global shortcommit 0472220a
 
 Name:           dde-shell
 Version:        6.3.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        DDE shell, dock and desktop plugin framework
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-shell
@@ -40,6 +40,7 @@ BuildRequires:  dde-api-devel
 BuildRequires:  cmake(DDEApplicationManager)
 BuildRequires:  cmake(DdeTrayLoader)
 BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
+BuildRequires:  pkgconfig(wlr-protocols)
 BuildRequires:  pkgconfig(icu-uc)
 BuildRequires:  pkgconfig(icu-i18n)
 BuildRequires:  pkgconfig(icu-io)
@@ -115,6 +116,14 @@ This package contains the dde-shell headers and CMake configuration.
 %{_libdir}/cmake/DDEShellDock/
 
 %changelog
+* Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-5
+- Rebase the fix/crash branch onto upstream master da8114f6, bringing in
+  the dock card resize and Wayland display-mode OSD fixes on top of 6.3.0.
+- Keep the tray popup teardown and taskbar app-menu panel-window fixes.
+- Add pkgconfig(wlr-protocols) for the new display-mode OSD output
+  management protocol sources.
+- Refresh all three Fedora patches against the rebased source.
+
 * Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-4
 - Keep the tray popup teardown fix: notify delegates before removing tray
   rows, defer removal, close the tray popup through a real close() helper,

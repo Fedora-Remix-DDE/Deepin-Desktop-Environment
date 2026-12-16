@@ -1,7 +1,8 @@
 # dde-shell packaging notes
 
 Upstream: https://github.com/linuxdeepin/dde-shell  
-Source used by this spec: direct linuxdeepin upstream (6.3.0)  
+Source used by this spec: `Fedora-Remix-DDE/dde-shell` branch `fix/crash`,
+rebased on upstream `master` commit `da8114f6` (post-6.3.0)  
 Spec: `dde-shell.spec`
 
 ## Patches
@@ -29,5 +30,11 @@ use-after-destroy state in the dock.
 The first two patches are Fedora build adaptations; the third is a dock
 runtime fix.  Upstream 6.3.0 now sets `WA_TranslucentBackground` before
 `winId()` in `TreeLandDockWakeUpArea`, so the former
-`04-fix-hidden-dock-black-band.patch` is gone.  The package installs the
-shell, panels, dock and QML modules.
+`04-fix-hidden-dock-black-band.patch` is gone.
+
+The `fix/crash` branch additionally carries two local runtime fixes on top
+of upstream master: safe tray popup/menu teardown and a proper panel window
+for the taskbar application menu.  The branch is rebased onto upstream
+`master` so the packaging also receives the post-6.3.0 dock card-resize and
+Wayland display-mode fixes.  The package installs the shell, panels, dock
+and QML modules.
