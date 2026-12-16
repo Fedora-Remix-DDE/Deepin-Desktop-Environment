@@ -1,6 +1,6 @@
 Name:           deepin-gtk-theme
 Version:        25.3.7
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Deepin GTK themes
 
 License:        GPL-3.0-or-later
@@ -8,6 +8,7 @@ URL:            https://github.com/linuxdeepin/deepin-gtk-theme
 Source0:        %{url}/archive/%{version}/deepin-gtk-theme-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/refs/heads/main/deepin-gtk-theme/01-fsf-address.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/refs/heads/main/deepin-gtk-theme/02-headerbar-default-decoration.patch
+Patch2:         https://raw.githubusercontent.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/refs/heads/main/deepin-gtk-theme/03-maximized-restore-button.patch
 BuildArch:      noarch
 
 BuildRequires:  make
@@ -34,6 +35,9 @@ applications and GTK applications on the DDE desktop.
 %{_datadir}/themes/deepin-dark/
 
 %changelog
+* Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 25.3.7-4
+- Show the restore icon on maximized GTK 3 windows in both light and dark themes.
+
 * Fri Dec 04 2026 mozixun <mozixun@fedoraproject.org> - 25.3.7-3
 - Scope the .default-decoration right-side margin reset to default
   client-side titlebars instead of applying it to every headerbar.

@@ -17,6 +17,12 @@ title buttons and left an asymmetric gap on the right. The patch keeps the
 button padding intact and zeroes the right margin only for
 `headerbar.default-decoration`, matching Fedora's GTK 3 decoration metrics.
 
+### `03-maximized-restore-button.patch`
+GTK 3 keeps `.titlebutton.maximize` when the window is maximized. The theme
+hides GTK's symbolic icon, so the patch uses the window's `.maximized` class
+to select the existing restore images for normal, backdrop, hover and pressed
+states in all four GTK 3 stylesheets.
+
 ## Build notes
 
 This is a data/theme package, not compiled code. The spec installs the GTK,
