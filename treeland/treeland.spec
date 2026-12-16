@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 49c0ddcc0be3f0572d0dfb1f0087c9f3ecd5a478
-%global shortcommit 49c0ddc
+%global commit c20ca71e1a2ba94677bbd29137e720f7188dcc94
+%global shortcommit c20ca71
 
 Name:           treeland
 Version:        0.12.4
-Release:        43.20261213git%{shortcommit}%{?dist}
+Release:        44.20261216git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -193,6 +193,12 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-44.20261216gitc20ca71
+- Track treeland-enhanced c20ca71.
+- Fix a compositor abort when leaving Show Desktop with an unmapped modal
+  dialog. Minimize only participating windows and recheck activation after
+  synchronous focus changes.
+
 * Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-43.20261213git49c0ddc
 - Track treeland-enhanced 49c0ddc.
 - Build the synchronous finish fallback unconditionally; the Vulkan renderer
