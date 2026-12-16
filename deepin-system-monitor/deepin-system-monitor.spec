@@ -1,13 +1,12 @@
 Name:           deepin-system-monitor
-Version:        6.5.51
-Release:        3%{?dist}
+Version:        6.5.53
+Release:        1%{?dist}
 Summary:        System monitor for the Deepin desktop environment
 
 License:        GPL-3.0-or-later AND MIT AND LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-system-monitor
 Source0:        %{url}/archive/%{version}/deepin-system-monitor-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-system-monitor/01-skip-ts-convert.patch
-Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-system-monitor/02-system-monitor-tray-carrier.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -102,6 +101,14 @@ system load in the panel.
 %{_datadir}/polkit-1/actions/org.deepin.deepin-system-monitor-system-server.policy
 
 %changelog
+* Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.5.53-1
+- Update to 6.5.53.
+- Drop 02-system-monitor-tray-carrier.patch.  Upstream now makes the V3
+  dde-shell plugin a pure-card plugin (Attribute_HasCard only), so there is
+  no tray carrier to hide and the old item key workaround is obsolete.
+- Upstream also fixes SIGTERM/D-Bus name release, adds missing AT-SPI
+  accessible names, and aligns the dock card metrics with the media card.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.5.51-3
 - Rebuild against Qt 6.12.
 

@@ -1,7 +1,7 @@
 # deepin-system-monitor packaging notes
 
 Upstream: https://github.com/linuxdeepin/deepin-system-monitor  
-Source used by this spec: direct linuxdeepin upstream (6.5.51)  
+Source used by this spec: direct linuxdeepin upstream (6.5.53)  
 Spec: `deepin-system-monitor.spec`
 
 ## Patches
@@ -12,12 +12,9 @@ Fedora does not ship `deepin-policy-ts-convert` or
 already present in the source tree, so the patch removes the regeneration
 targets and installs the shipped files as-is.
 
-### `02-system-monitor-tray-carrier.patch`
-The V3 plugin's 24px tray carrier used the same item key as the legacy V2
-plugin, so the dock could not hide the carrier independently. The patch gives
-it the dedicated `system-monitor-tray-carrier` key and marks it
-`Attribute_CanSetting`, letting the dock hide it while the
-`system-monitor-card` surface remains visible.
+The former `02-system-monitor-tray-carrier.patch` is no longer needed:
+upstream 6.5.53 makes the V3 plugin a pure-card plugin (`Attribute_HasCard`
+only), so there is no tray carrier item to rename or hide.
 
 ## Build notes
 
