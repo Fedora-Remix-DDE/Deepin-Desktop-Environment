@@ -4,36 +4,51 @@ Date: Sat, 21 Nov 2026 00:00:00 +0800
 Subject: [PATCH] Build against Fedora fcitx5 5.1.23
 
 Fedora's fcitx5 headers require C++20 and fcitx-utils/stringutils.h.
-The upstream subdirectories pin CMAKE_CXX_STANDARD 17, so raise it and add
+The upstream subdirectories pin CMAKE_CXX_STANDARD 17 and replace the
+caller CXXFLAGS, so raise the standard, keep the Fedora flags, and add
 the Fcitx5 Utils include directory / forced include at the src/ level.
 
-diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
-@@ -3,5 +3,7 @@
+@@ -1,10 +1,12 @@
+ cmake_minimum_required(VERSION 3.7)
+ 
 -set(CMAKE_CXX_STANDARD 17)
 +set(CMAKE_CXX_STANDARD 20)
  set(CMAKE_INCLUDE_CURRENT_DIR ON)
  set(CMAKE_AUTOMOC ON)
  set(CMAKE_AUTORCC ON)
- set(CMAKE_CXX_FLAGS "-g -Wall")
+-set(CMAKE_CXX_FLAGS "-g -Wall")
++set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g -Wall")
 +include_directories(/usr/include/Fcitx5/Utils)
 +add_compile_options(-include fcitx-utils/stringutils.h)
-diff --git a/src/dcc-fcitx5configtool/CMakeLists.txt b/src/dcc-fcitx5configtool/CMakeLists.txt
+ 
+ # 增加安全编译参数
+ ADD_DEFINITIONS("-fstack-protector-strong -D_FORTIFY_SOURCE=2 -z noexecstack -pie -fPIC -z lazy")
 --- a/src/dcc-fcitx5configtool/CMakeLists.txt
 +++ b/src/dcc-fcitx5configtool/CMakeLists.txt
-@@ -7 +7 @@
+@@ -4,11 +4,11 @@
+ 
+ project(${PLUGIN_NAME})
+ 
 -set(CMAKE_CXX_STANDARD 17)
 +set(CMAKE_CXX_STANDARD 20)
-diff --git a/src/dcc-fcitx5configtool-exec/CMakeLists.txt b/src/dcc-fcitx5configtool-exec/CMakeLists.txt
---- a/src/dcc-fcitx5configtool-exec/CMakeLists.txt
-+++ b/src/dcc-fcitx5configtool-exec/CMakeLists.txt
-@@ -7 +7 @@
--set(CMAKE_CXX_STANDARD 17)
-+set(CMAKE_CXX_STANDARD 20)
-diff --git a/src/fcitx5helper/CMakeLists.txt b/src/fcitx5helper/CMakeLists.txt
+ set(CMAKE_INCLUDE_CURRENT_DIR ON)
+ set(CMAKE_AUTOMOC ON)
+ set(CMAKE_AUTORCC ON)
+-set(CMAKE_CXX_FLAGS "-g -Wall")
++set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g -Wall")
+ 
+ # 增加安全编译参数
+ ADD_DEFINITIONS("-fstack-protector-strong -D_FORTIFY_SOURCE=2 -z noexecstack -pie -fPIC -z lazy")
 --- a/src/fcitx5helper/CMakeLists.txt
 +++ b/src/fcitx5helper/CMakeLists.txt
-@@ -24 +24 @@
+@@ -21,7 +21,7 @@
+ endif()
+ 
+ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 -set(CMAKE_CXX_STANDARD 17)
 +set(CMAKE_CXX_STANDARD 20)
+ 
+ find_package(PkgConfig REQUIRED)
+ find_package(Qt${QT_DESIRED_VERSION} COMPONENTS Core DBus REQUIRED)
