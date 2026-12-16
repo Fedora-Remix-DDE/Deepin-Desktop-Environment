@@ -10,10 +10,10 @@ Spec: `xdg-desktop-portal-dde.spec`
 > `linuxdeepin/xdg-desktop-portal-dde` repository. The fork is pinned by
 > commit in the spec.
 
-Pinned commit: `27f0f737c154e70ca710dbba61dc7f0efac62f52` (`27f0f73`),
-packaged as `xdg-desktop-portal-dde 6.3.0-1.20261215git27f0f73`.
-This is upstream `xdg-desktop-portal-dde` 6.3.0 plus the Fedora Remix
-capture, settings and shortcut commits.
+Pinned commit: `9deff600dfed26bb6c9d2339ccb804dc10a93ce3` (`9deff60`),
+packaged as `xdg-desktop-portal-dde 6.3.0-2.20261216git9deff60`.
+Upstream `master` at `38fd782` includes both Settings changes since 6.3.0.
+The fork carries four downstream commits on top of that revision.
 
 ## Build notes
 
@@ -22,21 +22,34 @@ The package provides the DDE XDG desktop portal backend used by the
 the package carries no local patches.
 
 The source keeps Qt 6.8 compatibility. `QImage::flipped()` is used only on
-Qt 6.9 and newer, with a `QImage::mirrored()` fallback for Qt 6.8.
+Qt 6.9 and newer, with a `QImage::mirrored()` fallback for Qt 6.8. Building
+the appearance observer requires TreelandProtocols 0.9.0 or newer.
+
+## Settings
+
+`dde-portals.conf` selects DDE for Settings. Upstream uses
+`treeland_appearance_v1` on Wayland and `org.deepin.dde.Appearance1` on X11
+for `color-scheme` and `accent-color`, with the Qt palette as a fallback.
+
+Keep `xdg-desktop-portal-gtk` installed. DDE queries its backend directly
+for missing settings such as contrast, GTK and icon themes, fonts, cursor
+settings and the window button layout used by sandboxed GTK applications.
+Selecting both backends in `dde-portals.conf` would forward conflicting
+appearance signals even though reads prefer DDE.
 
 ## Source delta
 
 The fork carries more than the shortcut fix; its own commits cover:
 
-- Settings portal routing to `xdg-desktop-portal-gtk` (the DDE backend does
-  not implement `org.freedesktop.impl.portal.Settings`);
+- GTK compatibility for native Settings, empty `ReadAll` filters, asynchronous
+  appearance queries and recovery after a service or protocol disappears;
 - asynchronous, cancelable ScreenCast startup and spec-compliant PipeWire
   capture;
 - hardened screenshot capture and the consent flow;
 - multi-display screenshots with integer and fractional scaling;
 - `PickColor`, Wayland Notification export and bounded Access-dialog
   withdrawal synchronization;
-- `ListShortcuts` filtering of inactive persisted shortcuts (`27f0f73`).
+- `ListShortcuts` filtering of inactive persisted shortcuts (`9deff60`).
 
 ## GlobalShortcuts: `ListShortcuts` must not list inactive records
 

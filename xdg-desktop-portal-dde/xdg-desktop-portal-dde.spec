@@ -1,10 +1,10 @@
-%global commit 27f0f737c154e70ca710dbba61dc7f0efac62f52
-%global shortcommit 27f0f73
+%global commit 9deff600dfed26bb6c9d2339ccb804dc10a93ce3
+%global shortcommit 9deff60
 %global debug_package %{nil}
 
 Name:           xdg-desktop-portal-dde
 Version:        6.3.0
-Release:        1.20261215git%{shortcommit}%{?dist}
+Release:        2.20261216git%{shortcommit}%{?dist}
 Summary:        Deepin backend implementation for xdg-desktop-portal
 License:        LGPL-3.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced
@@ -33,7 +33,7 @@ BuildRequires:  cmake(Dtk6Core)
 BuildRequires:  cmake(Dtk6Gui)
 BuildRequires:  cmake(Dtk6Widget)
 BuildRequires:  cmake(Dtk6Declarative)
-BuildRequires:  cmake(TreelandProtocols)
+BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
 BuildRequires:  pkgconfig(libdrm)
 BuildRequires:  pkgconfig(wayland-client)
 BuildRequires:  pkgconfig(wayland-protocols)
@@ -49,8 +49,9 @@ Requires:       dde-services >= 1.0.51
 %description
 xdg-desktop-portal-dde provides the Deepin implementation of the
 desktop-agnostic xdg-desktop-portal backend.  It exposes DDE dialogs and
-services for screenshots, screen cast, wallpaper, notifications, file
-selection, access and global shortcuts to sandboxed applications.
+services for desktop settings, screenshots, screen cast, wallpaper,
+notifications, file selection, access and global shortcuts to sandboxed
+applications.
 
 %prep
 %autosetup -n xdg-desktop-portal-dde-enhanced-%{commit}
@@ -84,6 +85,15 @@ selection, access and global shortcuts to sandboxed applications.
 %{_datadir}/dsg/icons/portal-screencast.dci
 
 %changelog
+* Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-2.20261216git9deff60
+- Rebase on upstream master 38fd782 and use native DDE Settings on Wayland
+  and X11, with the Qt palette as a fallback.
+- Supplement missing settings from the GTK backend without forwarding
+  conflicting color-scheme or accent-color changes.
+- Handle empty ReadAll filters, appearance service restarts, delayed replies
+  and Treeland appearance protocol removal and rebinding.
+- Require TreelandProtocols 0.9.0 or newer for the appearance observer.
+
 * Tue Dec 15 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-1.20261215git27f0f73
 - Sync the Fedora Remix fork with upstream xdg-desktop-portal-dde 6.3.0.
 - Make ScreenCast Start asynchronous and cancelable, and keep the source
