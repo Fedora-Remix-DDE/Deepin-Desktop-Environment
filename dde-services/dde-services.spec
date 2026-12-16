@@ -1,9 +1,9 @@
-%global commit 29839445d3bc7ce346e8e7f761aeaed4a79ec91e
-%global shortcommit 2983944
+%global commit 53b2105e1411f573a5ff548e22515abcc08899ef
+%global shortcommit 53b2105
 
 Name:           dde-services
-Version:        6.2.2
-Release:        0.6.20261209git%{shortcommit}%{?dist}
+Version:        6.3.0
+Release:        0.1.20261216git%{shortcommit}%{?dist}
 Summary:        DDE system and session service plugins
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT
 URL:            https://github.com/Fedora-Remix-DDE/dde-services
@@ -22,11 +22,13 @@ BuildRequires:  cmake(Qt6WaylandClient)
 BuildRequires:  cmake(Qt6GuiPrivate)
 BuildRequires:  cmake(Qt6WaylandClientPrivate)
 BuildRequires:  cmake(Qt6LinguistTools)
+BuildRequires:  cmake(Qt6Test)
 BuildRequires:  cmake(Dtk6Core)
 BuildRequires:  cmake(Dtk6Gui)
 BuildRequires:  cmake(Dtk6Widget)
 BuildRequires:  cmake(Dtk6DConfig)
 BuildRequires:  cmake(TreelandProtocols) >= 0.7.0
+BuildRequires:  pkgconfig(treeland-protocols)
 BuildRequires:  cmake(deepin-qdbus-service)
 BuildRequires:  dbus-daemon
 BuildRequires:  pkgconfig(libpcap)
@@ -44,6 +46,8 @@ BuildRequires:  pkgconfig(xscrnsaver)
 BuildRequires:  pkgconfig(x11-xcb)
 BuildRequires:  pkgconfig(xcb)
 BuildRequires:  pkgconfig(xcb-keysyms)
+BuildRequires:  pkgconfig(xcb-randr)
+BuildRequires:  pkgconfig(xcb-record)
 BuildRequires:  pkgconfig(xcb-xinput)
 BuildRequires:  pkgconfig(xcb-xtest)
 BuildRequires:  pkgconfig(xtst)
@@ -101,6 +105,14 @@ This package contains the DdeShortcutI18n CMake module.
 %{_prefix}/lib/cmake/DdeShortcutI18n/
 
 %changelog
+* Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-0.1.20261216git53b2105
+- Move the Fedora Remix branch onto the released upstream 6.3.0 tag; the
+  branch now contains only the GlobalShortcuts duplicate-trigger fix.
+- Pick up the 6.3.0 GlobalShortcuts portal provider, XDG shortcut parsing,
+  portal shortcut store, power/RDP and ambient-brightness updates.
+- Add the xcb-randr, xcb-record, treeland-protocols and Qt6Test build
+  requirements used by the new shortcut/power backends and their tests.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.2.2-0.6.20261209git2983944
 - Rebuild against Qt 6.12.
 
