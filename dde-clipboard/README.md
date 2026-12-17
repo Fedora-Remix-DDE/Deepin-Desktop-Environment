@@ -11,7 +11,12 @@ Spec: `dde-clipboard.spec` — packaged as
 > not the direct `linuxdeepin/dde-clipboard` repository. The spec pins the
 > branch commit `ebb8ed3571a4f25b6e8361089e2fff1084d77ce1` (`ebb8ed3`).
 
-## Source delta
+## 源码分支修复 / Source delta
+
+修复来自基于 6.2.0 的 [`ebb8ed3`](https://github.com/LFRon/dde-clipboard-fix/commit/ebb8ed3571a4f25b6e8361089e2fff1084d77ce1)，
+spec 没有另加补丁。XWayland 的非阻塞管道一次可能写不完整张截图。分支在短写后继续传输，
+遇到 `EAGAIN` 时等待管道可写，接收端退出时处理 `SIGPIPE`。请求的图片 MIME 类型完全匹配时
+直接返回原始字节，避免大截图被截断或重复编码后粘贴异常。
 
 The fix serves clipboard writes through a retry loop that waits for
 `POLLOUT` on `EAGAIN`, consumes `SIGPIPE` when the requestor aborts, and

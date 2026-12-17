@@ -4,16 +4,20 @@ Upstream: https://github.com/linuxdeepin/deepin-fcitx5configtool-plugin
 Source used by this spec: direct linuxdeepin upstream (6.1.0)  
 Spec: `deepin-fcitx5configtool-plugin.spec`
 
-## Patches
+## 补丁说明 / Patches
 
-### `01-fedora-cxx20.patch`
-Fedora's fcitx5 5.1.23 headers require C++20 and
-`fcitx-utils/stringutils.h`. Upstream pins `CMAKE_CXX_STANDARD 17` in the
-plugin and helper subdirectories and does not add the Fcitx5 Utils include
-path. The patch raises the standard to 20 and adds the include/forced include
-at the `src/` level. The restructured 6.1.0 helper inherits both settings
-from `src/CMakeLists.txt`, so it needs no separate hunk. This is a Fedora
-build adaptation.
+### Patch0: [`01-fedora-cxx20.patch`](01-fedora-cxx20.patch)
+
+Fedora 的 Fcitx5 头文件需要 C++20。补丁把 `src/`、控制中心插件和 `fcitx5helper`
+三个 CMake 文件中的 C++17 都改为 C++20，在 `src/` 统一添加 Fcitx5 Utils 头文件目录，
+并强制包含 `fcitx-utils/stringutils.h`。将 `-g -Wall` 追加到已有编译参数，
+避免覆盖 Fedora 的优化和加固选项。
+
+Fedora's Fcitx5 headers require C++20. The patch replaces the C++17
+settings in `src/`, `dcc-fcitx5configtool` and `fcitx5helper`, adds the
+Fcitx5 Utils include path at the `src/` level and pre-includes
+`fcitx-utils/stringutils.h`. Appending `-g -Wall` instead of replacing
+`CMAKE_CXX_FLAGS` preserves Fedora's optimization and hardening flags.
 
 ## Build notes
 

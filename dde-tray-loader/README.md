@@ -4,15 +4,19 @@ Upstream: https://github.com/linuxdeepin/dde-tray-loader
 Source used by this spec: direct linuxdeepin upstream (6.3.0)  
 Spec: `dde-tray-loader.spec`
 
-## Patches
+## 补丁说明 / Patches
 
-### `01-applet-window-translucency.patch`
+### Patch0: [`01-applet-window-translucency.patch`](01-applet-window-translucency.patch)
+
+蓝牙等托盘插件可能返回仍有父控件的弹窗。补丁让两条显示路径共用
+`prepareAppletWindow()`，在 `setParent()` 或 `winId()` 创建原生窗口前设置
+`WA_TranslucentBackground`，使 Qt 选择带透明通道的格式，修复弹窗黑底或不透明的问题。
+
 Some tray plugins return an applet widget that is still a child of the
-plugin's item widget. The old loader reparented it and then set
-`WA_TranslucentBackground`/`winId()`, so Qt had already selected an opaque
-surface format. The patch adds `WidgetPlugin::prepareAppletWindow()`, which
-sets the attribute before reparenting and before creating the native window.
-This fixes black/opaque popup backgrounds on Qt 6.11.
+plugin's item widget. Both popup paths now use `prepareAppletWindow()`
+to set `WA_TranslucentBackground` before `setParent()` or `winId()` can
+create a native window. Qt can then select an ARGB surface instead of
+giving the applet a black, opaque background.
 
 ## Build notes
 

@@ -4,16 +4,27 @@ Upstream: https://github.com/linuxdeepin/ddm
 Source used by this spec: direct linuxdeepin upstream (0.5.0)  
 Spec: `ddm.spec`
 
-## Patches
+## 补丁说明 / Patches
 
-### `01-fedora-kmscon-conflict.patch`
+### Patch0: [`01-fedora-kmscon-conflict.patch`](01-fedora-kmscon-conflict.patch)
+
+把 DDM 初始虚拟终端上的 `kmsconvt@tty${DDM_INITIAL_VT}.service` 加入 `Conflicts=`
+和 `After=`，与 `getty` 同样处理，避免图形登录界面和 Fedora 的控制台同时占用一个 VT。
+
 Fedora can run `kmsconvt@ttyN` as the autovt on the display-manager VT. DDM
 only conflicted with `getty@ttyN`, so both could own the VT. The patch adds
 `kmsconvt@tty${DDM_INITIAL_VT}.service` to `Conflicts=` and `After=`, matching
 Fedora's console stack.
 
-### `02-ddm-session-lifecycle.patch`
-This is the independent upstream-lifecycle part of the fix:
+### Patch1: [`02-ddm-session-lifecycle.patch`](02-ddm-session-lifecycle.patch)
+
+修复启动、切换终端和解锁时的三处会话状态误判：
+
+- 先监听 DDM 套接字，再启动 Treeland，避免登录界面连接失败后退回独立锁屏。
+- 不把未知 VT 默认归给 `dde` 登录界面，避免切换会话时向旧合成器误发 `switchToGreeter()`。
+- 区分 PAM 认证失败和认证成功后会话已经结束，避免密码正确却提示“密码错误”。
+
+The patch fixes three session transitions:
 
 - `DisplayManager::findUserByVt()` no longer defaults every unknown VT to the
   `dde` greeter.  The old unconditional fallback made
@@ -26,7 +37,16 @@ This is the independent upstream-lifecycle part of the fix:
   cannot miss the greeter socket during startup and fall back to a standalone
   lock screen.
 
-### `03-restart-treeland-on-logout.patch`
+### Patch2: [`03-restart-treeland-on-logout.patch`](03-restart-treeland-on-logout.patch)
+
+注销只结束 logind 会话会留下 `user@UID.service` 中的桌面进程，导致旧锁屏重新出现、
+登录界面无法恢复。补丁按 UID 清理会话和用户服务，确认进程退出后再释放分组 VT。
+其他用户仍在线时保留共享的 Treeland，允许他们继续切换 VT。
+
+最后一个用户注销时，DDM 先停止旧合成器，清理会话，再查询并切回登录界面的实际 VT，
+重置服务启动限制并等待新 Treeland 连上套接字。重启合成器期间忽略过渡状态产生的切换和登录请求；
+系统关机或重启时跳过此流程。
+
 After the last Treeland user logs out, DDM must show the greeter on the
 greeter VT instead of leaving the old user session as the active compositor
 session.  `TerminateSession()` only kills the logind `session-N.scope`, while

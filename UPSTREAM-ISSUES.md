@@ -1,10 +1,13 @@
 # Upstream issues found while packaging DDE for Fedora 45
 
-These are build- or distro-portability issues in upstream DDE projects.  They
-are worked around in the specs in this directory and should be reported or
-sent as patches upstream.  None of them is a behavioural DDE change.
+这里记录上游问题、Fedora 适配和已移除补丁的背景。要查当前构建实际应用的补丁及其中英文用途，
+请看[补丁索引](README.md#patch-index)。
 
-## Source fork tracking (2026-12-09)
+This file tracks build and runtime issues, including fixes since adopted
+upstream. See the [patch index](README.md#patch-index) for the patches
+currently applied by each spec and their bilingual rationale.
+
+## Source fork tracking
 
 The packaging now follows these maintained forks:
 
@@ -14,7 +17,7 @@ The packaging now follows these maintained forks:
   branch `master`.
 - `xdg-desktop-portal-dde`:
   `https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced.git`,
-  branch `master`, pinned at `3e267cd`.
+  branch `master`, pinned at `9deff60`.
 - `dde-services`: `https://github.com/Fedora-Remix-DDE/dde-services.git`,
   branch `fedora-remix/portal-shortcut-stale-id`, based on the upstream
   `6.3.0` tag and pinned at `53b2105`.
@@ -55,8 +58,9 @@ release.
 - Suggested upstream fix: only expose shortcuts that are active in a live
   session; the persistent store is for remembering triggers, not for claiming
   that a session already bound them.
-- Local source: `xdg-desktop-portal-dde-enhanced` commit `3e267cd` filters
-  inactive records and adds `listBeforeBindOmitsInactiveHistory()`.
+- Local source: the [portal fork](xdg-desktop-portal-dde/README.md) at
+  `9deff60` filters inactive records and includes the regression test
+  `listBeforeBindOmitsInactiveHistory()`.
 
 ## dde-services / GlobalShortcuts duplicate triggers in one Bind request
 
@@ -98,9 +102,9 @@ release.
 - Suggested upstream fix: make the required C++ standard a cache option and
   add `Fcitx5::Utils` to the targets that include fcitx headers, instead of
   overriding `CMAKE_CXX_FLAGS` in subdirectories.
-- Local workaround: `01-fedora-cxx20.patch` raises the standard to C++20 and
-  adds the Fcitx5 Utils include directory plus the `stringutils.h` forced
-  include.
+- Local workaround: `01-fedora-cxx20.patch` selects C++20 for the plugin
+  and helper, preserves Fedora's `CMAKE_CXX_FLAGS` and adds the Fcitx5
+  Utils include directory plus the `stringutils.h` forced include.
 
 ## dde-api / DDEAPI CMake package
 
@@ -171,6 +175,16 @@ release.
 - Update 2026-12-16: upstream created the 6.7.57 tags for all DTK modules.
   The specs now use the normal version tag archives again and the commit
   pins are gone.
+
+## dde-appearance and dde-control-center / Treeland fonts
+
+- Old font names can be absent from Fedora's font list. At startup
+  [dde-appearance](dde-appearance/README.md) resolves aliases and saves
+  valid families to DConfig so a stale default cannot block later changes.
+- The [control center](dde-control-center/README.md) reads current fonts
+  through `DPlatformTheme` and avoids saving the first list item while
+  loading the page. The same patch preserves the exact display mode rate
+  so the refresh-rate selector can match the current mode.
 
 ## dde-daemon / stale dde-api pin in 6.3.0
 
@@ -249,8 +263,14 @@ release.
   compact rules from all four GTK3 CSS files, keeps the original
   `-7px`/`-3px` margins on regular headerbars, and adds a scoped
   `margin-right: 0px` for `headerbar.default-decoration box.right` and
-  `.titlebar.default-decoration box.right`.  Packaged as
-  `deepin-gtk-theme-25.3.7-3`.
+  `.titlebar.default-decoration box.right`.
+- Maximizing a GTK 3 window changes the symbolic icon but keeps the
+  `.titlebutton.maximize` class. The theme hides the symbolic icon.
+  `03-maximized-restore-button.patch` uses `.maximized` to select the
+  existing restore assets, including backdrop, hover and pressed states.
+- Both fixes ship in [deepin-gtk-theme 25.3.7-4](deepin-gtk-theme/README.md)
+  and were submitted as separate commits in
+  [linuxdeepin/deepin-gtk-theme#169](https://github.com/linuxdeepin/deepin-gtk-theme/pull/169).
 
 ## deepin-icon-theme / GTK 4 window buttons use Bloom glyphs
 
@@ -282,8 +302,9 @@ release.
   `Inherits=Adwaita,Papirus,hicolor`, with `adwaita-icon-theme` as a
   dependency.  The theme's own icons still win, so Bloom keeps its desktop
   icons while symbolic window/menu icons resolve to Adwaita.
-- Local plan (not implemented yet): add the `Inherits` change as a spec patch.
-  Tracked in `Fedora-DDE完美补全计划.md` section 7.
+- Local fix: [deepin-icon-theme](deepin-icon-theme/README.md) applies
+  `02-inherit-adwaita.patch` to `bloom/index.theme` and requires
+  `adwaita-icon-theme`. Papirus remains optional.
 
 ## deepin-gtk-theme / no GTK 4 stylesheet (intentional)
 
@@ -313,7 +334,7 @@ release.
 ## dde-wlroots / wlroots
 
 - Upstream split wlroots out of Treeland into `dde-wlroots`, which is now a
-  build-only static archive; Treeland 0.12.1 consumes it through
+  build-only static archive; Treeland consumes it through
   `pkgconfig(dde-wlroots)`.
 - dde-wlroots checks `pixman-1 >= 0.46.4`; Fedora 45 ships 0.46.2.
 - Suggested upstream fix: relax the check or make the pixman feature
@@ -326,18 +347,18 @@ release.
 
 ## dde-file-manager
 
-- `cmake/DFMLibraryConfig.cmake` requires `libappimage`, which Fedora does not
-  ship.
-- `src/plugins/filemanager/dfmplugin-disk-encrypt-entry/utils/encryptutils.cpp`
-  passes `QChar::unicode()` directly to `QString::arg`; Qt 6.11 requires an
-  explicit `uint`.
-- `CMAKE_INSTALL_SYSCONFDIR` data is installed below `/usr/etc` when the
-  prefix is `/usr`.
-- Suggested upstream fixes: make libappimage optional via the existing
-  `DFM_DISABLE_APPIMAGE` switch, cast the `arg` argument, and install
-  configuration to `${CMAKE_INSTALL_FULL_SYSCONFDIR}`.
-- Local workaround: `01-fedora-disable-appimage-qt611.patch` and a spec
-  `%install` move from `/usr/etc` to `/etc`.
+- Fedora lacks `libappimage`. The first two patches disable AppImage
+  thumbnails and drop the corresponding `dfm6-base.pc` dependency.
+  The old Qt 6.11 `QString::arg()` edit is no longer in the patch.
+- Dynamically loaded plugins need to share the host's event converter.
+  The framework defines the callback in `event.cpp` instead of the header.
+- Installing `dfm-trash.sh` and `dde-property-dialog` as data files
+  caused `203/EXEC`. CMake now installs them as programs.
+- On Wayland a grabbing completion popup could lose the key release and
+  repeat the last character in the address bar. DFM keeps focus in the
+  address bar with a non-activating popup. X11 retains the normal popup.
+- See the [five patches in spec order](dde-file-manager/README.md).
+  The move from `/usr/etc` to `/etc` is a separate `%install` step.
 
 ## dde-daemon / dde-api Makefiles
 
@@ -354,6 +375,9 @@ release.
 
 ## dde-tray-loader
 
+- [The applet patch](dde-tray-loader/README.md) sets translucency before
+  reparenting or creating a native window. Setting it later left some
+  tray popups with opaque black backgrounds.
 - `keybord_layout.json` is installed under `${CMAKE_INSTALL_PREFIX}/etc` when
   the prefix is `/usr`, producing `/usr/etc/dde-dock/...`.
 - Suggested upstream fix: use `CMAKE_INSTALL_FULL_SYSCONFDIR`.
@@ -361,6 +385,9 @@ release.
 
 ## deepin-compressor
 
+- [Three runtime patches](deepin-compressor/README.md) store small Deflate
+  blocks verbatim to avoid CRC errors, exclude the write-only `pzip` from
+  reads and appends, and search Qt's library directory for plugins on Fedora.
 - `cmake/translation-generate.cmake` hard-codes `QT_LRELEASE` to
   `/lib/qt6/bin/lrelease`.
 - Suggested upstream fix: use the `Qt6::lrelease` target or
@@ -383,12 +410,11 @@ release.
 
 ## dde-seatd
 
-- The fork installs `seatd`, `seatd-launch` and `libseat.so.1`, which collide
-  with Fedora's `seatd` package.
-- Suggested upstream fix: provide a configure option for a private prefix or
-  rename the fork's binaries/library.
-- Local packaging: `dde-seatd` conflicts with Fedora `seatd`; it is not
-  required by the Treeland session (Treeland uses Fedora `libseat`).
+- On Fedora, logind can start `kmsconvt` on a compositor VT if its tty is
+  closed. The resulting keyboard reset can turn Alt+F4 into a VT switch.
+  [dde-seatd](dde-seatd/README.md) holds the tty open for the grouped VT's
+  lifetime. [DDM](ddm/README.md) separately conflicts with `kmsconvt` on
+  the initial greeter VT and releases each user's grouped VT on logout.
 
 ## deepin-desktop-base / deepin-default-settings
 
@@ -473,8 +499,9 @@ release.
   file.  Fedora does not ship these Deepin gettext helpers.
 - Suggested upstream fix: install the translated files as shipped, or make
   the converters optional build-time tools.
-- Local workaround: `01-skip-ts-convert.patch` drops the two custom targets;
-  the already translated files are installed directly.
+- Local workaround: `01-skip-ts-convert.patch` drops the regeneration
+  targets in the application and system server and uses the shipped files.
+  Upstream 6.5.53's card-only plugin supersedes the old tray carrier patch.
 
 ## deepin-voice-note
 
@@ -490,16 +517,13 @@ release.
 
 ## deepin-font-manager
 
-- `deepin-font-preview-plugin/main.cpp` uses `Q_PLUGIN_METADATA` with IID
-  macros defined only in the dfm headers.  Qt 6.8+ moc does not follow
-  includes when expanding the IID, so the plugin fails with
-  `Parse error at "IID"`.
+- Earlier versions used `Q_PLUGIN_METADATA` with IID macros defined only
+  in DFM headers, causing `Parse error at "IID"` with Qt 6.8+ moc.
+  Upstream now defines the IIDs in `main.cpp`.
 - The preview plugin install destination hard-codes `lib/`, which bypasses
   `CMAKE_INSTALL_LIBDIR` and installs into `/usr/lib` on x86_64.
-- Suggested upstream fix: define/export the IIDs in the same translation
-  unit and use `CMAKE_INSTALL_LIBDIR` for the plugin destination.
-- Local workaround: `01-qt6-moc-iid.patch`; the package still ships all 77
-  translation `.qm` files.
+- The remaining hunk in `01-qt6-moc-iid.patch` only changes the plugin
+  destination to use `CMAKE_INSTALL_LIBDIR`.
 
 ## dde-seatd / DDM control socket
 
@@ -530,12 +554,12 @@ release.
 
 ## deepin-image-viewer / RAW plugin
 
-- The `xraw` image plugin's `capabilities()` dereferences `device` without
-  a null check.  `QImageReader::supportedImageFormats()` calls it with a
-  null device, crashing every Qt application that enumerates image formats
-  (including Treeland).
-- Local fix: `02-raw-plugin-null-device.patch` returns an empty capability
-  set when the device is null.
+- The `xraw` plugin used to dereference a null device when
+  `QImageReader::supportedImageFormats()` enumerated formats, crashing
+  applications including Treeland.
+- Fixed upstream in 6.1.8: `capabilities()` now checks for a null device.
+  [The packaging](deepin-image-viewer/README.md) dropped
+  `02-raw-plugin-null-device.patch` and retains only the OpenCV patch.
 
 ## dde-account-faces
 
@@ -558,7 +582,7 @@ graph cyclic.  They were fixed without bootstrap packages:
   reverse dependency, which pulled `dde-polkit-agent` into every buildroot
   that installed `dde-application-manager-devel`.
 - `dde-daemon` still uses PolicyKit, but now declares `dde-polkit-agent` as a
-  `Recommends`.  `dde-session` and the `dde-desktop` meta package require the
+  `Recommends`.  `dde-session` and the `dde-desktop` comps group require the
   agent explicitly.  COPR/mock buildroots use `install_weak_deps=0`, so the
   weak dependency does not recreate the cycle during builds.
 

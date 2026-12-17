@@ -19,19 +19,40 @@ file name follows the Fedora binary/source package name.
   (`dde-*`, `treeland`, `ddm`, `dtk6systemsettings`, ...).
 - DTK modules are never merged into one package.  `dtkcore`, `dtkdeclarative`,
   `dtkgui`, `dtkwidget` etc. each have their own directory and spec.
-- Fedora build compatibility fixes and the explicitly documented runtime
-  fixes are kept in the spec (`%build` flags) or in `*.patch` files next to
-  the spec.  Every package directory that carries a patch has a `README.md`
-  explaining why each patch exists.
-- Every `PatchN:` tag points at the raw GitHub URL of the patch in this
-  repository (`.../refs/heads/main/<repo>/<patch>`); the same `.patch` file is
-  kept next to the spec for local builds and `spectool -g`.
+- Keep each `*.patch` next to its spec. When adding, refreshing or dropping
+  a `PatchN:` entry, update the [package notes](#patch-index) in the same
+  change. Document spec-only adjustments and fork commits separately.
 - Sources that are not direct `linuxdeepin` upstream (Fedora Remix forks,
   personal fix branches, pinned snapshots) are called out explicitly in the
   package README.
-- Fedora 45 provides newer Qt (6.11.2) than the Fedora 44 DTK specs; the DTK
-  specs here are therefore newer upstream releases (6.7.55) and supersede the
-  older Fedora 44/rawhide `dtk6*` builds by EVR in COPR.
+
+## Patch index
+
+**补丁索引：** 下列 33 个包共应用 57 个补丁。每份 README 按 spec 中的 `PatchN`
+顺序链接到补丁文件，用中英文说明改动、所解决的问题及适用范围。文件名前缀是历史编号，
+例如录屏工具的 `Patch1` 对应 `03-use-system-libs.patch`。增删或刷新补丁时请同步更新说明。
+
+These 33 packages apply 57 patches. Each README links to the patch files
+in spec order and explains the change, problem and scope in Chinese and
+English. Follow `PatchN` rather than the historical filename prefix.
+
+| 组件 / Area | 包说明 / Package notes |
+|---|---|
+| 会话与合成器 / Sessions and compositor | [ddm](ddm/README.md), [dde-seatd](dde-seatd/README.md), [treeland](treeland/README.md), [dde-wlroots](dde-wlroots/README.md) |
+| 桌面与设置 / Desktop and settings | [dde-shell](dde-shell/README.md), [dde-tray-loader](dde-tray-loader/README.md), [dde-appearance](dde-appearance/README.md), [dde-control-center](dde-control-center/README.md), [dde-network-core](dde-network-core/README.md), [deepin-fcitx5configtool-plugin](deepin-fcitx5configtool-plugin/README.md) |
+| 系统服务与配置 / Services and configuration | [dde-api](dde-api/README.md), [dde-daemon](dde-daemon/README.md), [deepin-desktop-schemas](deepin-desktop-schemas/README.md), [deepin-pw-check](deepin-pw-check/README.md) |
+| 文件、搜索与压缩 / Files, search and archives | [dde-file-manager](dde-file-manager/README.md), [util-dfm](util-dfm/README.md), [dde-grand-search](dde-grand-search/README.md), [deepin-compressor](deepin-compressor/README.md), [deepin-font-manager](deepin-font-manager/README.md) |
+| 工具包与主题 / Toolkits and themes | [deepin-qt6integration](dde-qtintegration/README.md), [dtk6declarative](dtkdeclarative/README.md), [gsettings-qt6](gsettings-qt/README.md), [deepin-gtk-theme](deepin-gtk-theme/README.md), [deepin-icon-theme](deepin-icon-theme/README.md) |
+| 应用与多媒体 / Applications and media | [deepin-image-viewer](deepin-image-viewer/README.md), [deepin-music](deepin-music/README.md), [deepin-screen-recorder](deepin-screen-recorder/README.md), [deepin-system-monitor](deepin-system-monitor/README.md), [deepin-voice-note](deepin-voice-note/README.md) |
+| 文档与图像识别 / Documents and recognition | [deepin-pdfium](deepin-pdfium/README.md), [deepin-ocr-plugin-manager](deepin-ocr-plugin-manager/README.md), [deepin-face](deepin-face/README.md), [seetaface-quality-assessor](seetaface-quality-assessor/README.md) |
+
+另见 [上游问题跟踪](UPSTREAM-ISSUES.md)。[dde-clipboard](dde-clipboard/README.md)、
+[dde-services](dde-services/README.md) 和 [xdg-desktop-portal-dde](xdg-desktop-portal-dde/README.md)
+的修复已在所用源码分支中，不计入以上 RPM 补丁。
+
+See [upstream issue tracking](UPSTREAM-ISSUES.md) for background. The
+clipboard, session services and portal fixes above ship in pinned source
+commits and do not count as RPM patches.
 
 ## Non-upstream source policy
 
@@ -362,14 +383,14 @@ and `dde-tray-loader` can be updated independently.
 
 ## Source archives
 
-Every `SourceN` and `PatchN` entry is a fully qualified https URL.  Upstream
-tarballs come from the GitHub/GitLab tag archives.  DTK 6.7.57 now has tags
+`SourceN` and `PatchN` can use archive URLs, raw URLs (including pinned
+commits) or local filenames. For a local filename, stage the file from the
+package directory in `%{_sourcedir}` when building the SRPM. An online
+spec URL alone cannot supply those files.
+
+Upstream tarballs come from GitHub/GitLab archives. DTK 6.7.57 has tags
 for all modules, including `dtkcore`, `dtkgui` and `dtkwidget`, so those
-three specs no longer need the temporary 6.7.56 release-commit pins.  The
-small local helper files (systemd presets, sysusers config, compat shims)
-are fetched from this spec repository itself.  COPR can therefore build
-each package directly from its online spec URL, with
-`%_disable_source_fetch` set to 0, without a prebuilt SRPM.
+three specs no longer need the temporary 6.7.56 release-commit pins.
 
 `fcitx5-dde-integration` is intentionally not packaged as an RPM because it
 replaces files owned by the Fedora `fcitx5` / `fcitx5-configtool` packages.
@@ -392,11 +413,9 @@ Apply it from the ISO kickstart or as a local integration step.
   `org.freedesktop.secrets` for agent-owned WiFi/VPN credentials.
 - `dde-api` rewrites its installed `DDEAPIConfig.cmake` so it does not add
   `/usr/include` as an explicit `-isystem` path.
-- `dde-shell` carries two small CMake build patches: optional example plugins
-  and removal of the redundant `/usr/include` from Fedora's
-  `FindOpenGL`/`FindX11` imported targets.  It also builds with `-fPIE` and
-  without deprecation-as-error.  These are Fedora build adaptations, not
-  behavioural DDE changes.
+- `dde-shell` makes examples optional and removes the redundant `/usr/include`
+  from imported OpenGL/X11 targets. Its third patch closes tray popups
+  during surface teardown and prevents duplicate quick-panel navigation.
 - `dde-clipboard` tracks the `LFRon/dde-clipboard-fix` `fix/screenshot-copy`
   branch, rebased on upstream 6.2.0, until its fix for large screenshot
   payloads over non-blocking Xwayland selection pipes is merged upstream.
@@ -409,7 +428,7 @@ Apply it from the ISO kickstart or as a local integration step.
   current ncnn releases removed.
 - `deepin-reader` builds against the system `deepin-pdfium`; the spec
   backports `fileIdentifier()`/`imageObjectRects()` into `deepin-pdfium`
-  1.5.8-2.  OFD support is disabled because Fedora has no `rofd-ffi`.
+  1.5.8. OFD support is disabled because Fedora has no `rofd-ffi`.
   DOCX conversion uses Fedora's `pandoc-cli`.
 - `deepin-scanner` rewrites the hard-coded `/lib/qt6/bin` `lupdate`/`lrelease`
   fallback to `%{_qt6_bindir}`.
@@ -418,21 +437,19 @@ Apply it from the ISO kickstart or as a local integration step.
 - `deepin-voice-note` builds with Qt 6/DTK 6 and VLC; its translation script
   now finds Fedora's `lupdate-qt6`/`lrelease-qt6`, and a missing
   `<QJsonDocument>` include is fixed.
-- `deepin-font-manager` needs the plugin factory IIDs defined in the
-  translation unit for Qt 6.8+ moc and installs its preview plugin with
+- `deepin-font-manager` now defines the plugin factory IIDs upstream.
+  Its remaining patch installs the DFM preview plugin with
   `CMAKE_INSTALL_LIBDIR` so it lands in `/usr/lib64`.
 
 See `UPSTREAM-ISSUES.md` for the corresponding upstream fixes.
 
 ## Notes
 
-- `dde-daemon` is built unmodified.  Its `Makefile` already installs the real
-  binaries to `/usr/libexec/deepin` and the upstream wrapper to
-  `/usr/lib/deepin-daemon`; the spec only removes Fedora-incompatible GRUB and
-  LightDM data from the buildroot.
-- `treeland` vendors waylib and wlroots as git subtrees, so the normal GitHub
-  archive is self-contained.  The generated `waylib-wlroots` and
-  `waylibserver` libraries are declared as `bundled(...)`.
+- `dde-daemon` skips policy regeneration and updates the Go module pin for
+  the new Wayland bindings. The spec also installs the upstream tmpfiles
+  configuration for wallpaper and avatar caches.
+- `treeland` bundles waylib but builds against `dde-wlroots-devel`.
+  The pixman and PNP ID generator patches belong to `dde-wlroots`.
 - OpenSSL 4 removed the legacy SM3/SM4 helper symbols.  `openssl-compat`
   provides provider-backed `EVP_sm3`, `EVP_sm4_cbc` and `EVP_sm4_ecb` with
   `OPENSSL_3.0.0` symbol versions, plus a build-time SM3 header.  `util-dfm` uses a one-line OpenSSL 3/4 API patch; the proprietary

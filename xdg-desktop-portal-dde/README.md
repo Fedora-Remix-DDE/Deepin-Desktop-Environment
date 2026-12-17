@@ -37,7 +37,18 @@ settings and the window button layout used by sandboxed GTK applications.
 Selecting both backends in `dde-portals.conf` would forward conflicting
 appearance signals even though reads prefer DDE.
 
-## Source delta
+## 源码分支修复 / Source delta
+
+以下改动来自固定在 [`9deff60`](https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced/commit/9deff600dfed26bb6c9d2339ccb804dc10a93ce3)
+的源码分支，spec 没有另加补丁：
+
+- DDE Settings 只向 GTK 后端补查缺少的设置，避免明暗模式和强调色的信号互相冲突。
+  同时处理空的 `ReadAll` 过滤条件、异步回复以及外观服务或协议重新连接。
+- 录屏启动改为异步且可取消，避免首帧录入选择器；改进 PipeWire 协商和缓冲区回退。
+- 截图统一等待各显示器就绪，正确拼接不同整数或分数缩放比例的画面，并改进授权流程。
+- 补齐 `PickColor` 和 Wayland 通知接口，限制撤回授权对话框时的等待时间。
+- `ListShortcuts` 过滤已失效的历史绑定，避免 Chromium/Electron 应用重新登录后跳过注册。
+  同一请求内的按键冲突由 [dde-services](../dde-services/README.md) 处理。
 
 The fork carries more than the shortcut fix; its own commits cover:
 

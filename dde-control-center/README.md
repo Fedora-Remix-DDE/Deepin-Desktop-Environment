@@ -4,20 +4,39 @@ Upstream: https://github.com/linuxdeepin/dde-control-center
 Source used by this spec: direct linuxdeepin upstream (6.3.0)  
 Spec: `dde-control-center.spec`
 
-## Patches
+## 补丁说明 / Patches
 
-### `01-fedora-branding.patch`
-DTK only knows the Deepin/UOS product identity. On Fedora the system
-information page would otherwise show an empty or Deepin-specific product
-name. The patch recognises `DSysInfo::Fedora`, uses the distribution name and
-version from `/etc/os-release`, and displays the Fedora Remix DDE logo from
-`/usr/share/dde-control-center/logo/`. It is a product-identity change, not a
-behavioural change to the control center.
+### Patch0: [`01-fedora-branding.patch`](01-fedora-branding.patch)
 
-### `02-skip-ts-convert.patch`
-Fedora does not ship `deepin-desktop-ts-convert`. The translated desktop file
-is already present in the source tree, so the build installs it as-is instead
-of regenerating it. This is a build-only Fedora adaptation.
+系统信息页识别 `DSysInfo::Fedora` 后，显示 Fedora 产品名、系统版本和 Fedora Remix DDE
+标志。QML 在缺少标志路径时使用随包安装的 SVG，避免出现空白标志或误显示 UOS。
+
+The system information page now recognizes `DSysInfo::Fedora`, displays
+the Fedora version from `DSysInfo::productVersion()` and identifies the
+spin as Fedora Remix DDE. QML falls back to the packaged SVG instead of
+showing a blank logo or UOS branding.
+
+### Patch1: [`02-skip-ts-convert.patch`](02-skip-ts-convert.patch)
+
+移除 CMake 配置时对 `translate_ts2desktop.sh` 的调用，直接安装源码中已翻译的
+`.desktop` 文件，避免因 Fedora 缺少 `deepin-desktop-ts-convert` 而中止构建。
+
+CMake now installs the translated `.desktop` file from the source tree
+without running `translate_ts2desktop.sh`. This avoids a configuration
+failure on Fedora, which lacks `deepin-desktop-ts-convert`.
+
+### Patch2: [`03-treeland-font-state.patch`](03-treeland-font-state.patch)
+
+在 Treeland 下从 DTK 的 `DPlatformTheme` 读取并跟踪标准字体、等宽字体和字号。
+字体下拉框只响应用户选择，字号滑块跳过初始化和无效索引，避免打开页面就把配置改成首项。
+同一补丁还保留显示模式的原始刷新率，修复四舍五入后匹配不到当前选项、刷新率显示为空的问题。
+
+On Treeland, the page reads and tracks both font families and the point
+size through DTK's `DPlatformTheme`. The selectors write only on user
+activation, and the size slider ignores initialization and invalid indices.
+Opening the page no longer overwrites the setting with the first item.
+The display page also keeps the unrounded mode rate so the current refresh
+rate matches the list instead of appearing blank.
 
 ## Build notes
 

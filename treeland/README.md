@@ -16,6 +16,10 @@ The fork is rebased onto `linuxdeepin/treeland` master `f7a395844` (0.12.4).
 
 ## Fork delta
 
+下列合成器改动来自 `treeland-enhanced` 分支。例如 `c20ca71` 在退出“显示桌面”时
+只处理参与的窗口，并在焦点变化后重新验证激活目标，修复模态对话框已取消映射时的崩溃。
+RPM 另行应用的补丁仅修正锁屏标志的备用资源地址。
+
 The fork carries the Fedora/Treeland work that upstream does not have:
 
 - Vulkan/GLES2/Pixman renderer fallback chain and the Vulkan backend;
@@ -31,13 +35,18 @@ The fork carries the Fedora/Treeland work that upstream does not have:
 - partial `ext-background-effect-v1` blur regions (release 31);
 - CRTC mode resynchronisation after VT switches.
 
-## Patches
+## 补丁说明 / Patches
 
-### `03-fix-logo-resource-url.patch`
-The lock screen logo provider returned `:/dsg/logo.svg` as a Qt resource path.
-Qt's QML image loader needs the `qrc:` scheme, so the logo was empty and the
-greeter showed a blank mark. The patch uses `qrc:/dsg/icons/logo.svg`, which
-exists in the installed resource bundle.
+### Patch0: [`03-fix-logo-resource-url.patch`](03-fix-logo-resource-url.patch)
+
+把 `DSysInfo::distributionOrgLogo()` 的备用地址从 `:/dsg/logo.svg` 改为
+`qrc:/dsg/icons/logo.svg`。当发行版没有提供透明标志时，QML 能找到内置 SVG，
+避免锁屏或登录界面出现空白标志。
+
+The lock screen now passes `qrc:/dsg/icons/logo.svg` instead of
+`:/dsg/logo.svg` as the fallback to `DSysInfo::distributionOrgLogo()`.
+If no transparent distribution logo is available, QML can load the
+embedded SVG rather than leaving the greeter logo blank.
 
 ## Build notes
 

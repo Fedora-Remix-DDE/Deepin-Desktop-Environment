@@ -4,9 +4,14 @@ Upstream: https://github.com/linuxdeepin/dtkdeclarative
 Source used by this spec: direct linuxdeepin upstream (6.7.57)  
 Spec: `dtk6declarative.spec`
 
-## Patches
+## 补丁说明 / Patches
 
-### `01-qt611-palette.patch`
+### Patch0: [`01-qt611-palette.patch`](01-qt611-palette.patch)
+
+把 `DTK.makeIconPalette()` 的声明和实现都改为接收 `QQuickPalette *`，与 QML
+属性的实际类型一致。这样 Qt 6.11 的 QML 引擎不再尝试为 `const QQuickPalette *`
+生成元对象，避免调用图标调色板接口时崩溃。
+
 Qt 6.11's QML engine cannot build a meta object for `const QQuickPalette *`
 when QML calls `DTK.makeIconPalette()`; it aborts in
 `QtPrivate::MetaObjectForType<const QQuickPalette *>`. The QML property already

@@ -15,12 +15,16 @@ packaged as `dde-wlroots 0.20.2-9.20261213git9bb37ab`.
 
 ## Fork delta
 
+下列渲染、同步和 XWayland 修复来自源码分支。RPM 另行应用的两个补丁只处理构建兼容性。
+
 Besides the two build patches below, the fork carries the renderer work
 Treeland needs:
 
 - Vulkan render buffer acquire/ownership fixes (UNDEFINED first acquire,
   GENERAL first DMA-BUF readback, skip FOREIGN for own render buffers);
 - optional sampleable render buffers and the Qt Quick texture-sync bridge;
+- DRM wait fences for cursor and libliftoff layer planes, plus a query
+  for cursor `IN_FENCE_FD` support;
 - clearing the two-pass blend image on first use;
 - XWayland XEmbed focus handling and the association/map race fix;
 - restoring stock pointer-grab replacement during drags (the popup-grab
@@ -30,14 +34,22 @@ Treeland needs:
   `_NET_WM_STATE` clearing and the ext-image-copy-capture/screencopy
   pause/resume work.
 
-## Patches
+## 补丁说明 / Patches
 
-### `01-relax-pixman.patch`
-wlroots 0.20.2 requires `pixman-1 >= 0.46.4`, but Fedora 45 ships 0.46.2.
-The DRM backend only uses APIs that are already present in 0.46.2, so the
-patch relaxes the pkg-config check to 0.46.2.
+### Patch0: [`01-relax-pixman.patch`](01-relax-pixman.patch)
 
-### `02-pnpids-no-heredoc.patch`
+将 CMake 的 `pixman-1` 最低版本从 0.46.4 调整为 0.46.2。DRM 后端使用的接口在
+0.46.2 中已具备，避免在满足实际接口需求的 Fedora 45 构建环境中被版本检查拦截。
+
+The DRM backend uses APIs already available in pixman 0.46.2. Lowering
+the CMake pkg-config check from 0.46.4 to 0.46.2 lets Fedora 45 build
+wlroots with that version.
+
+### Patch1: [`02-pnpids-no-heredoc.patch`](02-pnpids-no-heredoc.patch)
+
+DRM 的 `gen_pnpids.sh` 用 `printf` 输出 C 代码框架，直接调用 `gen_pnps` 生成厂商编号表。
+避免 here-document 中的命令替换和生成器争用标准输入，导致 mock 构建时 `cat` 失败。
+
 `gen_pnpids.sh` generated C code through a here-document whose command
 substitution shared stdin with the here-document. Under the RPM build shell
 the generated text was consumed twice and `cat` failed. The patch emits the
