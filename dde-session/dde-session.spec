@@ -1,6 +1,6 @@
 Name:           dde-session
-Version:        6.3.0
-Release:        2%{?dist}
+Version:        6.3.1
+Release:        1%{?dist}
 Summary:        DDE session manager and session targets
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-session
@@ -86,6 +86,9 @@ helper binaries used during login and logout.
 %systemd_user_postun_with_restart dde-session-manager.service
 
 %changelog
+* Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-1
+- Update to 6.3.1.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-2
 - Rebuild against Qt 6.12.
 

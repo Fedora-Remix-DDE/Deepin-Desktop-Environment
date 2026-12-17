@@ -1,10 +1,10 @@
 %global debug_package %{nil}
-%global commit 0472220a175b25c1325854be6f2a8e57489a5c5b
-%global shortcommit 0472220a
+%global commit bc45065fbc44f42275f02ec1077b50af0dce99ac
+%global shortcommit bc45065f
 
 Name:           dde-shell
-Version:        6.3.0
-Release:        5%{?dist}
+Version:        6.3.1
+Release:        1%{?dist}
 Summary:        DDE shell, dock and desktop plugin framework
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-shell
@@ -116,6 +116,11 @@ This package contains the dde-shell headers and CMake configuration.
 %{_libdir}/cmake/DDEShellDock/
 
 %changelog
+* Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-1
+- Rebase the fix/crash branch onto upstream 6.3.1.
+- Keep the tray popup teardown and taskbar app-menu panel-window fixes.
+- Verify all three Fedora patches still apply to 6.3.1.
+
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-5
 - Rebase the fix/crash branch onto upstream master da8114f6, bringing in
   the dock card resize and Wayland display-mode OSD fixes on top of 6.3.0.

@@ -65,8 +65,8 @@ deliberately different and their package README states this explicitly:
 | `dde-wlroots` | `Fedora-DDE-Remix/dde-wlroots-enhanced` | Fedora wlroots fork used by Treeland |
 | `xdg-desktop-portal-dde` | `Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced` | Fedora/Treeland portal fork |
 | `dde-clipboard` | `LFRon/dde-clipboard-fix` | personal fix branch for large screenshot payloads |
-| `dde-services` | `Fedora-Remix-DDE/dde-services` branch `fedora-remix/portal-shortcut-stale-id` commit `53b2105` | fork of upstream `6.3.0` with the GlobalShortcuts duplicate-trigger fix |
-| `dde-shell` | `Fedora-Remix-DDE/dde-shell` branch `fix/crash` commit `0472220` | fork of upstream `master` (`da8114f6`) with the tray-popup teardown and taskbar app-menu fixes |
+| `dde-services` | `Fedora-Remix-DDE/dde-services` branch `fedora-remix/portal-shortcut-stale-id` commit `ff9326c` | fork of upstream `6.3.1` with the GlobalShortcuts duplicate-trigger fix |
+| `dde-shell` | `Fedora-Remix-DDE/dde-shell` branch `fix/crash` commit `bc45065f` | fork of upstream `6.3.1` (`8cc3f58a`) with the tray-popup teardown and taskbar app-menu fixes |
 | `dde-desktop-comps` | local packaging | comps metadata is not an upstream RPM |
 | `openssl-compat`, `deepin-authenticate-compat` | local packaging | Fedora-only OpenSSL 3/4 shims |
 | `*-selinux` | local packaging | Fedora SELinux policy modules |
@@ -82,7 +82,7 @@ upstream release-data tags.  The current 2026.10.28 release describes the
 last compatible Deepin 25.3 line; newer tags (for example 2026.12.10) only
 change the OS identity to Deepin 27.0.0 and would make `/etc/dde-version`,
 `/usr/share/deepin/desktop-version` and the About pages disagree with the
-DDE 6.3.0 / 25.3 package set shipped here.  Fedora remains the owner of
+DDE 6.3.1 / 25.3 package set shipped here.  Fedora remains the owner of
 `/etc/lsb-release`.
 
 The `dde-desktop` virtual package is not an RPM.  It is provided by the

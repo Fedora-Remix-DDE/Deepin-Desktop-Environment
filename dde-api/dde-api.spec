@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           dde-api
-Version:        6.3.0
+Version:        6.3.1
 Release:        1%{?dist}
 Summary:        Go language bindings and helper services for dde-daemon
 License:        GPL-3.0-or-later
@@ -112,6 +112,9 @@ fi
 %systemd_postun_with_restart deepin-login-sound.service deepin-shutdown-sound.service deepin-api-device.service deepin-sound-theme-player.service deepin-locale-helper.service
 
 %changelog
+* Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-1
+- Update to 6.3.1.
+
 * Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-1
 - Update to 6.3.0.
 - Add the new Go Wayland transport helpers compiled by build-dev; the

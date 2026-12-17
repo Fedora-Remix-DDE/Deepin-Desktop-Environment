@@ -1,9 +1,8 @@
 # dde-shell packaging notes
 
-Upstream: https://github.com/linuxdeepin/dde-shell  
-Source used by this spec: `Fedora-Remix-DDE/dde-shell` branch `fix/crash`,
-rebased on upstream `master` commit `da8114f6` (post-6.3.0)  
-Spec: `dde-shell.spec`
+- Upstream: https://github.com/linuxdeepin/dde-shell
+- Source used by this spec: `Fedora-Remix-DDE/dde-shell` branch `fix/crash`, rebased on upstream tag `6.3.1` (`8cc3f58a`) and pinned at `bc45065f`
+- Spec: `dde-shell.spec`
 
 ## 补丁说明 / Patches
 
@@ -47,12 +46,12 @@ Upstream 6.3.0 now sets `WA_TranslucentBackground` before
 `winId()` in `TreeLandDockWakeUpArea`, so the former
 `04-fix-hidden-dock-black-band.patch` is gone.
 
-**分支改动 / Fork delta:** `fix/crash`（`0472220`）另外处理托盘条目移除时的对象销毁顺序，
-并为任务栏应用菜单传入正确的面板窗口。这两项已经在源码分支中，和 Patch2 的 QML 关闭逻辑互补。
+**分支改动 / Fork delta:** `fix/crash`（`bc45065f`）在 6.3.1 上另外处理托盘条目移除时的
+对象销毁顺序，并为任务栏应用菜单传入正确的面板窗口。这两项尚未进入上游，和 Patch2 的
+QML 关闭逻辑互补。
 
-The `fix/crash` branch additionally carries two local runtime fixes on top
-of upstream master: safe tray popup/menu teardown and a proper panel window
-for the taskbar application menu.  The branch is rebased onto upstream
-`master` so the packaging also receives the post-6.3.0 dock card-resize and
-Wayland display-mode fixes.  The package installs the shell, panels, dock
-and QML modules.
+The `fix/crash` branch keeps two local runtime fixes on top of upstream
+6.3.1: safe tray popup/menu teardown and a proper panel window for the
+taskbar application menu.  Neither change is in upstream 6.3.1; they
+complement the QML close handling in Patch2.  The package installs the
+shell, panels, dock and QML modules.

@@ -1,5 +1,5 @@
 Name:           deepin-image-viewer
-Version:        6.1.8
+Version:        6.1.9
 Release:        1%{?dist}
 Summary:        Image viewer for the Deepin desktop environment
 
@@ -23,6 +23,7 @@ BuildRequires:  cmake(Qt6Quick)
 BuildRequires:  cmake(Qt6Qml)
 BuildRequires:  cmake(Qt6LinguistTools)
 BuildRequires:  cmake(Dtk6Core)
+BuildRequires:  cmake(Dtk6Gui)
 BuildRequires:  cmake(Dtk6Widget)
 BuildRequires:  cmake(Dtk6Declarative)
 BuildRequires:  pkgconfig(deepin-ocr-plugin-manager)
@@ -72,6 +73,10 @@ editing and OCR-based live text.
 %{_datadir}/icons/hicolor/scalable/apps/deepin-image-viewer.svg
 
 %changelog
+* Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 6.1.9-1
+- Update to 6.1.9.
+- Add cmake(Dtk6Gui) for the new DTK SVG renderer.
+
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.1.8-1
 - Update to 6.1.8.
 - Drop 02-raw-plugin-null-device.patch; upstream now checks for a null

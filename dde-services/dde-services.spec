@@ -1,9 +1,9 @@
-%global commit 53b2105e1411f573a5ff548e22515abcc08899ef
-%global shortcommit 53b2105
+%global commit ff9326cbba1507096bc6cd139ce1603b89bbdcbc
+%global shortcommit ff9326c
 
 Name:           dde-services
-Version:        6.3.0
-Release:        0.1.20261216git%{shortcommit}%{?dist}
+Version:        6.3.1
+Release:        0.1.20261217git%{shortcommit}%{?dist}
 Summary:        DDE system and session service plugins
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT
 URL:            https://github.com/Fedora-Remix-DDE/dde-services
@@ -105,6 +105,10 @@ This package contains the DdeShortcutI18n CMake module.
 %{_prefix}/lib/cmake/DdeShortcutI18n/
 
 %changelog
+* Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-0.1.20261217gitff9326c
+- Rebase the Fedora Remix branch onto the released upstream 6.3.1 tag and
+  update to the 6.3.1 snapshot with the GlobalShortcuts duplicate-trigger fix.
+
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-0.1.20261216git53b2105
 - Move the Fedora Remix branch onto the released upstream 6.3.0 tag; the
   branch now contains only the GlobalShortcuts duplicate-trigger fix.

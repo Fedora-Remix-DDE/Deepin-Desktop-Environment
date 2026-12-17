@@ -1,8 +1,8 @@
 # dde-control-center packaging notes
 
-Upstream: https://github.com/linuxdeepin/dde-control-center  
-Source used by this spec: direct linuxdeepin upstream (6.3.0)  
-Spec: `dde-control-center.spec`
+- Upstream: https://github.com/linuxdeepin/dde-control-center
+- Source used by this spec: direct linuxdeepin upstream (6.3.1)
+- Spec: `dde-control-center.spec`
 
 ## 补丁说明 / Patches
 
@@ -50,3 +50,7 @@ plugins are part of the normal Fedora build.
 service and `org.deepin.dde.control-center-settings.service`.  The new
 service uses `Qt6::Qml`; the existing `cmake(Qt6Qml)` and
 `cmake(Qt6QmlModelsPrivate)` build requirements already provide it.
+
+6.3.1 adds the security-question password reset helper.  The spec packages
+`/usr/bin/dde-security-question-helper` and builds it with Fedora's
+`pkgconfig(libcrypt)` in addition to `deepin-pw-check-devel`.

@@ -1,8 +1,8 @@
 # dde-api packaging notes
 
-Upstream: https://github.com/linuxdeepin/dde-api  
-Source used by this spec: direct linuxdeepin upstream (6.3.0)  
-Spec: `dde-api.spec`
+- Upstream: https://github.com/linuxdeepin/dde-api
+- Source used by this spec: direct linuxdeepin upstream (6.3.1)
+- Spec: `dde-api.spec`
 
 ## 补丁说明 / Patches
 

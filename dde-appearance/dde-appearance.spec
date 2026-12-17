@@ -1,6 +1,6 @@
 Name:           dde-appearance
-Version:        6.3.0
-Release:        3%{?dist}
+Version:        6.3.1
+Release:        1%{?dist}
 Summary:        Appearance service for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-appearance
@@ -69,6 +69,9 @@ fonts, wallpapers and the fake window manager used by Treeland sessions.
 %{_userunitdir}/dde-fakewm.service
 
 %changelog
+* Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-1
+- Update to 6.3.1.
+
 * Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-3
 - Resolve configured font families through fontconfig when they are not
   installed under the exact old Deepin name, and persist the canonical

@@ -1,8 +1,8 @@
 %global debug_package %{nil}
 
 Name:           dde-daemon
-Version:        6.3.0
-Release:        2%{?dist}
+Version:        6.3.1
+Release:        1%{?dist}
 Summary:        Daemon handling the DDE session settings
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-daemon
@@ -138,6 +138,9 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 
 %changelog
+* Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-1
+- Update to 6.3.1.
+
 * Tue Dec 15 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-2
 - Install the upstream tmpfiles configuration and create the daemon cache
   directories before dde-system-daemon starts.

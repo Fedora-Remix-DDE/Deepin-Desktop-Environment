@@ -1,6 +1,6 @@
 Name:           dde-control-center
-Version:        6.3.0
-Release:        3%{?dist}
+Version:        6.3.1
+Release:        1%{?dist}
 Summary:        Control center for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-control-center
@@ -43,6 +43,7 @@ BuildRequires:  cmake(PolkitQt6-1)
 BuildRequires:  pkgconfig(dareader)
 BuildRequires:  pkgconfig(dde-dock)
 BuildRequires:  pkgconfig(libdeepin_pw_check)
+BuildRequires:  pkgconfig(libcrypt)
 BuildRequires:  pkgconfig(libffmpegthumbnailer)
 BuildRequires:  pkgconfig(xcursor)
 BuildRequires:  pkgconfig(icu-i18n)
@@ -94,6 +95,7 @@ install -Dm644 %{SOURCE1} %{buildroot}%{_datadir}/dde-control-center/logo/fedora
 %license LICENSE
 %doc README.md
 %{_bindir}/dde-control-center
+%{_bindir}/dde-security-question-helper
 %{_libexecdir}/deepin/dde-control-center
 %{_libdir}/libdde-control-center.so.6*
 %{_libdir}/libdcc-shared-utils.so.6*
@@ -130,6 +132,11 @@ install -Dm644 %{SOURCE1} %{buildroot}%{_datadir}/dde-control-center/logo/fedora
 %{_libdir}/cmake/DdeControlCenter/
 
 %changelog
+* Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-1
+- Update to 6.3.1.
+- Add pkgconfig(libcrypt) for the new security question helper and package
+  /usr/bin/dde-security-question-helper.
+
 * Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-3
 - Read the authoritative Treeland font state from DPlatformTheme instead
   of the stale compatibility values in dde-appearance.

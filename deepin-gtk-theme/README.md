@@ -37,9 +37,16 @@ hides GTK's symbolic icon, so the patch uses the window's `.maximized` class
 to select the existing 1× and 2× restore images for normal, backdrop, hover
 and pressed states in all four GTK 3 stylesheets.
 
-**上游提交 / Upstream submission:** Patch1 和 Patch2 已按两个独立提交送交上游。
-Both GTK 3 fixes were submitted as separate commits in
+**上游已合并 / Merged upstream:** Patch1 和 Patch2 已作为两个独立提交合并到上游
+master（`f393972`、`4efc31e`，见
+[linuxdeepin/deepin-gtk-theme#169](https://github.com/linuxdeepin/deepin-gtk-theme/pull/169)）。
+上游尚未发布新 tag，因此当前 25.3.7 源码包仍需要这两个补丁；下次更新 tag 后可移除。
+
+Both GTK 3 fixes were merged as separate commits on upstream master
+(`f393972`, `4efc31e`) in
 [linuxdeepin/deepin-gtk-theme#169](https://github.com/linuxdeepin/deepin-gtk-theme/pull/169).
+No newer release tag exists yet, so the package still applies both patches
+to 25.3.7; drop them after the next upstream tag.
 
 ## Build notes
 

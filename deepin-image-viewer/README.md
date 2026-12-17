@@ -1,8 +1,8 @@
 # deepin-image-viewer packaging notes
 
-Upstream: https://github.com/linuxdeepin/deepin-image-viewer  
-Source used by this spec: direct linuxdeepin upstream (6.1.8)  
-Spec: `deepin-image-viewer.spec`
+- Upstream: https://github.com/linuxdeepin/deepin-image-viewer
+- Source used by this spec: direct linuxdeepin upstream (6.1.9)
+- Spec: `deepin-image-viewer.spec`
 
 ## 补丁说明 / Patches
 
@@ -22,6 +22,10 @@ switches the pkg-config dependency to `opencv4` alongside `ncnn`.
 
 The former `02-raw-plugin-null-device.patch` is no longer needed: upstream
 6.1.8 checks for a null device in the xraw `capabilities()` path itself.
+
+6.1.9 renders SVG files through DTK's `DSvgRenderer` and links
+`Dtk6::Gui`, so the spec declares `cmake(Dtk6Gui)` explicitly. It also resumes
+animated images when the asynchronously loaded source becomes ready.
 
 The OCR path uses the separately packaged `deepin-ocr-plugin-manager` and
 Fedora's ncnn/OpenCV.

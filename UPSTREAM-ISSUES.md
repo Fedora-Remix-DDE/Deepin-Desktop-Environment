@@ -20,10 +20,10 @@ The packaging now follows these maintained forks:
   branch `master`, pinned at `9deff60`.
 - `dde-services`: `https://github.com/Fedora-Remix-DDE/dde-services.git`,
   branch `fedora-remix/portal-shortcut-stale-id`, based on the upstream
-  `6.3.0` tag and pinned at `53b2105`.
+  `6.3.1` tag and pinned at `ff9326c`.
 - `dde-shell`: `https://github.com/Fedora-Remix-DDE/dde-shell.git`,
-  branch `fix/crash`, based on upstream `master` commit `da8114f6` and
-  pinned at `0472220` for the tray-popup teardown and taskbar app-menu
+  branch `fix/crash`, based on upstream tag `6.3.1` (`8cc3f58a`) and
+  pinned at `bc45065f` for the tray-popup teardown and taskbar app-menu
   fixes.
 - `dde-clipboard`: `https://github.com/LFRon/dde-clipboard-fix.git`, branch
   `fix/screenshot-copy`, rebased on upstream `6.2.0` and pinned at commit
@@ -36,15 +36,15 @@ The packaging now follows these maintained forks:
 
 `dde-services` is pinned to the Fedora Remix branch
 `fedora-remix/portal-shortcut-stale-id`, now rebased onto the upstream
-`6.3.0` tag.  Upstream 6.3.0 includes the `treeland_compositor_action_v1`
-shortcut migration and the GlobalShortcuts portal provider chain required by
-`xdg-desktop-portal-dde`; the single fork commit `53b2105` fixes the
-duplicate-trigger Bind failure on top of that release.  The package uses the
-pre-release version `6.3.0-0.1.20261216git53b2105` so the next released
-`6.3.1` (or a `6.3.0` rebuild that includes the fix) naturally supersedes it.
-At that point, restore the normal release tarball URL, keep the
-duplicate-trigger fix checked against upstream, and drop the snapshot
-release.
+`6.3.1` tag.  Upstream 6.3.1 includes the `treeland_compositor_action_v1`
+shortcut migration, the GlobalShortcuts portal provider chain required by
+`xdg-desktop-portal-dde`, and the released power/shortcut updates; it does
+not include the duplicate-trigger Bind fix.  The single fork commit
+`ff9326c` keeps that fix on top of the release.  The package uses the
+pre-release version `6.3.1-0.1.20261217gitff9326c` so the next released
+version that includes the fix naturally supersedes it.  At that point,
+restore the normal release tarball URL, keep the duplicate-trigger fix
+checked against upstream, and drop the snapshot release.
 
 ## xdg-desktop-portal-dde / GlobalShortcuts ListShortcuts
 
@@ -73,8 +73,8 @@ release.
   request: prefer the ID declared by the current Bind when the historical ID
   has no live session, persist the stale record as disabled, and leave a
   trigger owned by another live session untouched.
-- Local source: `Fedora-Remix-DDE/dde-services` commit `53b2105`, based on
-  upstream `6.3.0`.
+- Local source: `Fedora-Remix-DDE/dde-services` commit `ff9326c`, based on
+  upstream `6.3.1`.
 
 ## dde-clipboard / Xwayland screenshot copy
 
@@ -186,15 +186,16 @@ release.
   loading the page. The same patch preserves the exact display mode rate
   so the refresh-rate selector can match the current mode.
 
-## dde-daemon / stale dde-api pin in 6.3.0
+## dde-daemon / stale dde-api pin in 6.3.0 and 6.3.1
 
 - 6.3.0 adds the Treeland keyboard-layout helper, which imports
   `github.com/linuxdeepin/dde-api/wayland` and `.../wayland/core`.  Those
   packages first appear in dde-api 6.3.0, but the released `go.mod` still
-  pins `v0.0.0-20260511093853-07ca3f2f1232`.  Deepin's Debian build uses
-  `GO111MODULE=off` with a system `dde-api-dev`, so it does not notice.
+  pins `v0.0.0-20260511093853-07ca3f2f1232` in 6.3.1 as well.  Deepin's
+  Debian build uses `GO111MODULE=off` with a system `dde-api-dev`, so it
+  does not notice.
 - Suggested upstream fix: bump the dde-api requirement in `go.mod`/`go.sum`
-  to the 6.3.0 tag commit.
+  to the 6.3.0 tag commit or later.
 - Local workaround: `02-dde-api-6.3-wayland.patch` updates `go.mod` and the
   two `go.sum` lines to `v0.0.0-20261210093459-f37d43e22828`.
 
@@ -269,8 +270,11 @@ release.
   `03-maximized-restore-button.patch` uses `.maximized` to select the
   existing restore assets, including backdrop, hover and pressed states.
 - Both fixes ship in [deepin-gtk-theme 25.3.7-4](deepin-gtk-theme/README.md)
-  and were submitted as separate commits in
-  [linuxdeepin/deepin-gtk-theme#169](https://github.com/linuxdeepin/deepin-gtk-theme/pull/169).
+  and were merged as separate commits in
+  [linuxdeepin/deepin-gtk-theme#169](https://github.com/linuxdeepin/deepin-gtk-theme/pull/169)
+  (`f393972` and `4efc31e`).  Upstream has not tagged a new release yet, so
+  the package still applies the two patches on top of 25.3.7; drop them
+  after the next upstream tag.
 
 ## deepin-icon-theme / GTK 4 window buttons use Bloom glyphs
 

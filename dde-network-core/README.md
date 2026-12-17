@@ -1,8 +1,8 @@
 # dde-network-core packaging notes
 
-Upstream: https://github.com/linuxdeepin/dde-network-core  
-Source used by this spec: direct linuxdeepin upstream (6.3.0)  
-Spec: `dde-network-core.spec`
+- Upstream: https://github.com/linuxdeepin/dde-network-core
+- Source used by this spec: direct linuxdeepin upstream (6.3.1)
+- Spec: `dde-network-core.spec`
 
 ## 补丁说明 / Patches
 
