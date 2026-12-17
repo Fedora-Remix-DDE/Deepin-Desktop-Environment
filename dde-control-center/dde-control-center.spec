@@ -8,7 +8,7 @@ Source0:        %{url}/archive/%{version}/dde-control-center-%{version}.tar.gz
 Source1:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-control-center/fedora-dde-remix-logo.svg
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-control-center/01-fedora-branding.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-control-center/02-skip-ts-convert.patch
-Patch2:         03-treeland-font-state.patch
+Patch2:         https://raw.githubusercontent.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/refs/heads/main/dde-control-center/03-treeland-font-state.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++

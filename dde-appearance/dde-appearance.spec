@@ -6,7 +6,7 @@ License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-appearance
 Source0:        %{url}/archive/%{version}/dde-appearance-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/refs/heads/main/dde-appearance/01-gtk-wayland-settings.patch
-Patch1:         02-normalize-fonts.patch
+Patch1:         https://raw.githubusercontent.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/refs/heads/main/dde-appearance/02-normalize-fonts.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
