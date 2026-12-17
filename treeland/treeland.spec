@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit c20ca71e1a2ba94677bbd29137e720f7188dcc94
-%global shortcommit c20ca71
+%global commit b8595c979ae9a69d3ac3a3386575bd6914e5711b
+%global shortcommit b8595c9
 
 Name:           treeland
 Version:        0.12.4
-Release:        44.20261216git%{shortcommit}%{?dist}
+Release:        46.20261218git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -45,7 +45,7 @@ BuildRequires:  cmake(Dtk6Declarative)
 BuildRequires:  cmake(Dtk6SystemSettings)
 BuildRequires:  cmake(DDM) >= 0.5.0
 BuildRequires:  pkgconfig(dde-wlroots) >= 0.20.2
-BuildRequires:  dde-wlroots-devel >= 0.20.2-9
+BuildRequires:  dde-wlroots-devel >= 0.20.2-10
 BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
 BuildRequires:  pkgconfig(libseat) >= 0.2.0
 BuildRequires:  pkgconfig(libudev)
@@ -193,6 +193,22 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Fri Dec 18 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-46.20261218gitb8595c9
+- Track treeland-enhanced b8595c9.
+- Use private GLES2 backdrop textures to prevent freezes when resizing
+  fractionally scaled outputs with wide blur regions.
+- Reject failed configurations once and roll back partially applied
+  layouts on both GLES2 and Vulkan.
+- Require dde-wlroots-devel >= 0.20.2-10 for per-client output modes
+  when re-enabling a display.
+
+* Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-45.20261217gitaadade4
+- Track treeland-enhanced aadade4.
+- Enable damage-based Qt Quick redraws by default on Vulkan and GLES2.
+  Set WAYLIB_DAMAGE=off to force full redraws.
+- Track output commits and buffer repairs separately. Recover failed
+  imports and plane assignments without publishing stale mirror frames.
+
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-44.20261216gitc20ca71
 - Track treeland-enhanced c20ca71.
 - Fix a compositor abort when leaving Show Desktop with an unmapped modal

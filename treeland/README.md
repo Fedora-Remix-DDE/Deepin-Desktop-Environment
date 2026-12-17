@@ -9,20 +9,24 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `c20ca71e1a2ba94677bbd29137e720f7188dcc94` (`c20ca71`),
-packaged as `treeland 0.12.4-44.20261216gitc20ca71`.
+Pinned commit: `b8595c979ae9a69d3ac3a3386575bd6914e5711b` (`b8595c9`),
+packaged as `treeland 0.12.4-46.20261218gitb8595c9`.
 
 The fork is rebased onto `linuxdeepin/treeland` master `f7a395844` (0.12.4).
 
 ## Fork delta
 
-下列合成器改动来自 `treeland-enhanced` 分支。例如 `c20ca71` 在退出“显示桌面”时
-只处理参与的窗口，并在焦点变化后重新验证激活目标，修复模态对话框已取消映射时的崩溃。
+Vulkan 和 GLES2 默认启用 Qt Quick 画布局部重绘，设置 `WAYLIB_DAMAGE=off` 可回退到完整绘制。
+Release 46 修复分数缩放下宽模糊区域导致的 GLES2 切换分辨率卡死。两端在多屏配置部分
+失败时撤销已生效的改动。静态链接的 dde-wlroots 还修复了副屏重新启用时的断言崩溃。
 RPM 另行应用的补丁仅修正锁屏标志的备用资源地址。
 
 The fork carries the Fedora/Treeland work that upstream does not have:
 
 - Vulkan/GLES2/Pixman renderer fallback chain and the Vulkan backend;
+- per-output damage history, partial Qt Quick redraws on Vulkan and GLES2,
+  and recovery for texture imports, mirror dependencies and rejected planes;
+- private GLES2 backdrop textures and rollback of rejected output layouts;
 - X11 scene/native stack mirroring, popup bounds and X11 window-type
   classification;
 - fractional DPI handling for Electron/Chromium via XSETTINGS
@@ -50,6 +54,6 @@ embedded SVG rather than leaving the greeter logo blank.
 
 ## Build notes
 
-Treeland depends on `dde-wlroots-devel` and the DTK declarative/system
+Treeland builds against `dde-wlroots-devel >= 0.20.2-10` and the DTK declarative/system
 settings modules. It is the Wayland compositor for the DDE session; DDM starts
 it for the greeter and the user session.

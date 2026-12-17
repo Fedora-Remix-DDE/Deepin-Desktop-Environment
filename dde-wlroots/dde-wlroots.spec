@@ -1,13 +1,13 @@
-%global commit 9bb37ab7db73dc81b85912ae02b90359ce766a68
-%global shortcommit 9bb37ab
+%global commit c910c221a964fb1c5448dc11bfbf41337e58f156
+%global shortcommit c910c22
 %global debug_package %{nil}
 
 Name:           dde-wlroots
 Version:        0.20.2
-Release:        9.20261213git%{shortcommit}%{?dist}
+Release:        10.20261218git%{shortcommit}%{?dist}
 Summary:        Static wlroots build for Treeland and Waylib
 License:        MIT AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
-URL:            https://github.com/Fedora-DDE-Remix/dde-wlroots-enhanced
+URL:            https://github.com/Fedora-Remix-DDE/dde-wlroots-enhanced
 Source0:        %{url}/archive/%{commit}/dde-wlroots-enhanced-%{commit}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-wlroots/01-relax-pixman.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-wlroots/02-pnpids-no-heredoc.patch
@@ -87,6 +87,11 @@ build Treeland and Waylib.  There is no dde-wlroots shared library.
 %{_libdir}/pkgconfig/dde-wlroots.pc
 
 %changelog
+* Fri Dec 18 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-10.20261218gitc910c22
+- Track dde-wlroots-enhanced c910c22.
+- Backport wlroots 40640950: publish missing modes per client when a
+  disabled head is enabled again or gains a new mode.
+
 * Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-9.20261213git9bb37ab
 - Track dde-wlroots-enhanced 9bb37ab.
 - Apply the output state wait timeline to the cursor plane and accepted

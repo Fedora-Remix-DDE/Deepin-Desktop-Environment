@@ -1,25 +1,27 @@
 # dde-wlroots packaging notes
 
-Upstream: https://github.com/Fedora-DDE-Remix/dde-wlroots-enhanced  
+Upstream: https://github.com/Fedora-Remix-DDE/dde-wlroots-enhanced
 Source used by this spec: **Fedora Remix maintenance fork, not direct linuxdeepin upstream**  
 Spec: `dde-wlroots.spec`
 
 > **Not direct upstream / 非直接上游.** This package consumes
-> `Fedora-DDE-Remix/dde-wlroots-enhanced`, a Fedora-oriented fork of the
+> `Fedora-Remix-DDE/dde-wlroots-enhanced`, a Fedora-oriented fork of the
 > wlroots tree used by Treeland. It is not the `linuxdeepin/dde-wlroots`
 > repository. The fork carries the Fedora compatibility changes below and is
 > pinned by commit in the spec.
 
-Pinned commit: `9bb37ab7db73dc81b85912ae02b90359ce766a68` (`9bb37ab`),
-packaged as `dde-wlroots 0.20.2-9.20261213git9bb37ab`.
+Pinned commit: `c910c221a964fb1c5448dc11bfbf41337e58f156` (`c910c22`),
+packaged as `dde-wlroots 0.20.2-10.20261218gitc910c22`.
 
 ## Fork delta
 
-下列渲染、同步和 XWayland 修复来自源码分支。RPM 另行应用的两个补丁只处理构建兼容性。
+Release 10 回移 wlroots `40640950`，按客户端分别发布输出模式，修复副屏关闭期间有
+新客户端连接、重新启用时触发断言的问题。RPM 另行应用的两个补丁只处理构建兼容性。
 
 Besides the two build patches below, the fork carries the renderer work
 Treeland needs:
 
+- per-client output mode publication when re-enabling a head or adding a mode;
 - Vulkan render buffer acquire/ownership fixes (UNDEFINED first acquire,
   GENERAL first DMA-BUF readback, skip FOREIGN for own render buffers);
 - optional sampleable render buffers and the Qt Quick texture-sync bridge;
