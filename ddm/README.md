@@ -89,3 +89,11 @@ session is gone.
 
 DDM is the recommended display manager for the DDE Wayland session. The
 patches are Fedora VT integration and session-lifecycle fixes.
+
+## Build notes
+
+The package declares `Provides: service(graphical-login)`. Anaconda's
+`ConfigureSystemdDefaultTargetTask` queries the target RPM database for this
+capability; without it Fedora 45 falls back to `multi-user.target` even when
+the Live image enabled DDM. Keeping the provide in the DDM package lets
+Anaconda select `graphical.target` through its normal discovery contract.

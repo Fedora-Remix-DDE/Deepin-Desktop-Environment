@@ -1,6 +1,6 @@
 Name:           ddm
 Version:        0.5.0
-Release:        19%{?dist}
+Release:        20%{?dist}
 Summary:        Deepin Display Manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/linuxdeepin/ddm
@@ -9,8 +9,8 @@ Source1:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Source2:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/ddm.pam
 Source3:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/ddm-autologin.pam
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/02e1bdb0b632479ff9d20479982c5abbba7abf84/ddm/01-fedora-kmscon-conflict.patch
-Patch1:         02-ddm-session-lifecycle.patch
-Patch2:         03-restart-treeland-on-logout.patch
+Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/02-ddm-session-lifecycle.patch
+Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/03-restart-treeland-on-logout.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -38,6 +38,7 @@ Requires:       systemd
 Requires:       systemd-pam
 Requires:       pam
 Requires:       ddm-selinux
+Provides:       service(graphical-login)
 
 %description
 DDM is the Deepin Display Manager, a Wayland greeter and session manager used
@@ -97,6 +98,12 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
 %{_libdir}/cmake/DDM/
 
 %changelog
+* Fri Dec 18 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-20
+- Provide service(graphical-login) so Anaconda discovers DDM as the
+  graphical login manager and sets graphical.target.
+- Use raw URLs for the remaining local patches so COPR can build the
+  online spec directly.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-19
 - Rebuild against Qt 6.12.
 
