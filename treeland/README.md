@@ -9,8 +9,8 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `5a4bc9461056e1566006458f536643c964c4466c` (`5a4bc94`),
-packaged as `treeland 0.12.5-48.20261218git5a4bc94`.
+Pinned commit: `f49cb8e7232a2f35f7ebdada9805dbec56014ffa` (`f49cb8e`),
+packaged as `treeland 0.12.5-49.20261218gitf49cb8e`.
 
 The fork is rebased onto `linuxdeepin/treeland` master `596e8d214` (0.12.5).
 
@@ -20,11 +20,15 @@ Vulkan 和 GLES2 默认启用 Qt Quick 画布局部重绘，设置 `WAYLIB_DAMAG
 Release 48 跟进上游 0.12.5。按实际后端选择颜色保留、背景采样和同步路径，按输出维护
 重绘历史。切换复制源时保留窗口归属，多屏配置部分失败时撤销已提交的改动。打包上游
 新增的背光辅助程序和 udev 规则，继续静态链接 dde-wlroots 0.20.2-11 或更新版本。
+Release 49 同步整理后的提交历史，源码树与 48 相同。Vulkan 后端增强 `b5861e5c9` 支持
+显式启用；默认优先 Vulkan 并按设备能力回退的策略由 `09077e5d6` 单独提供。
 RPM 另行应用的补丁仅修正锁屏标志的备用资源地址。
 
 The fork carries the Fedora/Treeland work that upstream does not have:
 
-- Vulkan/GLES2/Pixman renderer fallback chain and the Vulkan backend;
+- Vulkan rendering for Qt Quick, selectable with `WLR_RENDERER=vulkan`;
+- automatic renderer selection that prefers Vulkan, then hardware GLES2
+  and finally Pixman, while honoring explicit overrides;
 - per-output damage history, partial Qt Quick redraws on Vulkan and GLES2,
   and recovery for texture imports, mirror dependencies and rejected planes;
 - backend-specific backdrop textures and synchronization, mirror source

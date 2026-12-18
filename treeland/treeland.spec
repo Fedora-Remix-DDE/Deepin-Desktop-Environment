@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 5a4bc9461056e1566006458f536643c964c4466c
-%global shortcommit 5a4bc94
+%global commit f49cb8e7232a2f35f7ebdada9805dbec56014ffa
+%global shortcommit f49cb8e
 
 Name:           treeland
 Version:        0.12.5
-Release:        48.20261218git%{shortcommit}%{?dist}
+Release:        49.20261218git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -196,6 +196,10 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sat Dec 19 2026 mozixun <mozixun@fedoraproject.org> - 0.12.5-49.20261218gitf49cb8e
+- Track f49cb8e after separating the Vulkan backend from the default
+  renderer policy. The source tree is identical to release 48.
+
 * Fri Dec 18 2026 mozixun <mozixun@fedoraproject.org> - 0.12.5-48.20261218git5a4bc94
 - Rebase the enhanced compositor on Treeland 0.12.5 (596e8d214).
 - Select Vulkan or GLES2 rendering and partial redraws at runtime.
