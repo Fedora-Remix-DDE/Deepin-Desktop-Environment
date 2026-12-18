@@ -10,7 +10,7 @@ Spec: `treeland.spec`
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
 Pinned commit: `b8595c979ae9a69d3ac3a3386575bd6914e5711b` (`b8595c9`),
-packaged as `treeland 0.12.4-46.20261218gitb8595c9`.
+packaged as `treeland 0.12.4-47.20261218gitb8595c9`.
 
 The fork is rebased onto `linuxdeepin/treeland` master `f7a395844` (0.12.4).
 
@@ -19,6 +19,7 @@ The fork is rebased onto `linuxdeepin/treeland` master `f7a395844` (0.12.4).
 Vulkan 和 GLES2 默认启用 Qt Quick 画布局部重绘，设置 `WAYLIB_DAMAGE=off` 可回退到完整绘制。
 Release 46 修复分数缩放下宽模糊区域导致的 GLES2 切换分辨率卡死。两端在多屏配置部分
 失败时撤销已生效的改动。静态链接的 dde-wlroots 还修复了副屏重新启用时的断言崩溃。
+Release 47 沿用同一份 Treeland 源码，使用跟进上游后的 dde-wlroots `ca4ef69` 重新构建。
 RPM 另行应用的补丁仅修正锁屏标志的备用资源地址。
 
 The fork carries the Fedora/Treeland work that upstream does not have:
@@ -54,6 +55,6 @@ embedded SVG rather than leaving the greeter logo blank.
 
 ## Build notes
 
-Treeland builds against `dde-wlroots-devel >= 0.20.2-10` and the DTK declarative/system
+Treeland builds against `dde-wlroots-devel >= 0.20.2-11` and the DTK declarative/system
 settings modules. It is the Wayland compositor for the DDE session; DDM starts
 it for the greeter and the user session.

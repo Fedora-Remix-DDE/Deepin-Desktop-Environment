@@ -10,12 +10,13 @@ Spec: `dde-wlroots.spec`
 > repository. The fork carries the Fedora compatibility changes below and is
 > pinned by commit in the spec.
 
-Pinned commit: `c910c221a964fb1c5448dc11bfbf41337e58f156` (`c910c22`),
-packaged as `dde-wlroots 0.20.2-10.20261218gitc910c22`.
+Pinned commit: `ca4ef693b7dbb506d59e0adc88e2a3c378d1a54c` (`ca4ef69`),
+packaged as `dde-wlroots 0.20.2-11.20261218gitca4ef69`.
 
 ## Fork delta
 
-Release 10 回移 wlroots `40640950`，按客户端分别发布输出模式，修复副屏关闭期间有
+Release 11 跟进上游 Debian 版本 `0.20.2.3`，CMake 和 pkg-config 仍使用 `0.20.2`。
+保留 Release 10 回移的 wlroots `40640950`，按客户端分别发布输出模式，修复副屏关闭期间有
 新客户端连接、重新启用时触发断言的问题。RPM 另行应用的两个补丁只处理构建兼容性。
 
 Besides the two build patches below, the fork carries the renderer work
@@ -32,7 +33,7 @@ Treeland needs:
 - restoring stock pointer-grab replacement during drags (the popup-grab
   priority experiment was dropped in release 5 because it broke popup-based
   drop targets);
-- rebased onto `linuxdeepin/dde-wlroots` master 79eac1c, including
+- rebased onto `linuxdeepin/dde-wlroots` master `eefd0ce` (Debian 0.20.2.3), including
   `_NET_WM_STATE` clearing and the ext-image-copy-capture/screencopy
   pause/resume work.
 

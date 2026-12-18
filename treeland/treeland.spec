@@ -5,7 +5,7 @@
 
 Name:           treeland
 Version:        0.12.4
-Release:        46.20261218git%{shortcommit}%{?dist}
+Release:        47.20261218git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -45,7 +45,7 @@ BuildRequires:  cmake(Dtk6Declarative)
 BuildRequires:  cmake(Dtk6SystemSettings)
 BuildRequires:  cmake(DDM) >= 0.5.0
 BuildRequires:  pkgconfig(dde-wlroots) >= 0.20.2
-BuildRequires:  dde-wlroots-devel >= 0.20.2-10
+BuildRequires:  dde-wlroots-devel >= 0.20.2-11
 BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
 BuildRequires:  pkgconfig(libseat) >= 0.2.0
 BuildRequires:  pkgconfig(libudev)
@@ -193,6 +193,9 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Fri Dec 18 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-47.20261218gitb8595c9
+- Rebuild b8595c9 against dde-wlroots-devel >= 0.20.2-11 (ca4ef69).
+
 * Fri Dec 18 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-46.20261218gitb8595c9
 - Track treeland-enhanced b8595c9.
 - Use private GLES2 backdrop textures to prevent freezes when resizing
