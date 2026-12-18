@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit b8595c979ae9a69d3ac3a3386575bd6914e5711b
-%global shortcommit b8595c9
+%global commit 5a4bc9461056e1566006458f536643c964c4466c
+%global shortcommit 5a4bc94
 
 Name:           treeland
-Version:        0.12.4
-Release:        47.20261218git%{shortcommit}%{?dist}
+Version:        0.12.5
+Release:        48.20261218git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -49,6 +49,7 @@ BuildRequires:  dde-wlroots-devel >= 0.20.2-11
 BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
 BuildRequires:  pkgconfig(libseat) >= 0.2.0
 BuildRequires:  pkgconfig(libudev)
+BuildRequires:  pkgconfig(udev)
 BuildRequires:  pkgconfig(libdrm)
 BuildRequires:  pkgconfig(libinput)
 BuildRequires:  pkgconfig(xkbcommon)
@@ -143,6 +144,8 @@ environment.  It integrates with DDM for the greeter and lock screen.
 %{_libexecdir}/treeland-sd
 %{_libexecdir}/treeland-session-helper
 %{_libexecdir}/treeland-xwayland
+%{_prefix}/lib/udev/treeland-backlight-helper
+%{_udevrulesdir}/90-treeland-backlight.rules
 %{_libdir}/libtreeland.so.0*
 %{_libdir}/libtreeland-protocol-capture-v1.so.0*
 %{_libdir}/libwaylibserver.so.0*
@@ -193,6 +196,12 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Fri Dec 18 2026 mozixun <mozixun@fedoraproject.org> - 0.12.5-48.20261218git5a4bc94
+- Rebase the enhanced compositor on Treeland 0.12.5 (596e8d214).
+- Select Vulkan or GLES2 rendering and partial redraws at runtime.
+- Keep mirror source changes and output updates consistent across displays.
+- Include the upstream backlight rule and udev helper.
+
 * Fri Dec 18 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-47.20261218gitb8595c9
 - Rebuild b8595c9 against dde-wlroots-devel >= 0.20.2-11 (ca4ef69).
 
