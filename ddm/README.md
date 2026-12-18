@@ -85,15 +85,18 @@ neither killed nor blocked, and their VT switches are still processed.
 Treeland itself is stopped/restarted only when the last opened Treeland
 session is gone.
 
-## Build notes
+## Build notes / 构建说明
 
 DDM is the recommended display manager for the DDE Wayland session. The
 patches are Fedora VT integration and session-lifecycle fixes.
 
-## Build notes
+`ddm.spec` 声明 `Provides: service(graphical-login)`。Anaconda 的
+`ConfigureSystemdDefaultTargetTask` 会在目标 RPM 数据库查询该能力；缺少它时
+Fedora 45 即使在 Live 镜像里启用了 DDM，也会在安装收尾强制写入
+`multi-user.target`。保留该 Provides 后，Anaconda 通过标准发现契约选择
+`graphical.target`，安装后冷启动会进入 DDM。
 
-The package declares `Provides: service(graphical-login)`. Anaconda's
-`ConfigureSystemdDefaultTargetTask` queries the target RPM database for this
-capability; without it Fedora 45 falls back to `multi-user.target` even when
-the Live image enabled DDM. Keeping the provide in the DDM package lets
-Anaconda select `graphical.target` through its normal discovery contract.
+The package declares `Provides: service(graphical-login)` so Anaconda's
+`ConfigureSystemdDefaultTargetTask` discovers DDM as the graphical login
+manager and selects `graphical.target` for the installed system. The package
+was rebuilt for Fedora 45 x86_64 and aarch64 as `ddm-0.5.0-20.fc45`.
