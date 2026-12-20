@@ -9,8 +9,8 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `5650cafd5a724925645b5bfe4f1521eee2543e3f` (`5650caf`),
-packaged as `treeland 0.12.5-50.20261220git5650caf`.
+Pinned commit: `90667b048deb235322ac4601bcc70aae165b6e10` (`90667b0`),
+packaged as `treeland 0.12.5-51.20261220git90667b0`.
 
 The fork is rebased onto `linuxdeepin/treeland` master `596e8d214` (0.12.5).
 
@@ -24,6 +24,12 @@ Release 49 同步整理后的提交历史。Vulkan 后端增强 `b5861e5c9` 支�
 默认优先 Vulkan 并按设备能力回退的策略由 `9513f2139` 单独提供。Release 50 在该
 默认策略中跳过 Vulkan API 低于 1.3 的 NVIDIA 设备（闭源驱动及 Nouveau/NVK），
 继续回退 GLES2 或 Pixman；显式 `WLR_RENDERER=vulkan` 不受限制。
+Release 51 在 Qt 6.12 上扩大有界几何识别（包括修饰/扩展描边、斜接、各向异性
+缩放和曲线字形轮廓的曲线填充/描边，派生标准材质、无自定义顶点位移的
+ShaderEffect、不透明 QML 矩形与无 alpha 标准纹理遮挡）、改用原生 scissor
+清理、按损伤裁剪 batch/element 准备与提交、在 GLES2 与 Vulkan 上按需关闭
+2D 深度目标并避免 GLES2 每次 pass 的阻塞 `glFinish()`；仍保留未知自定义几何、
+有界背景效果和软件路径的回退。
 RPM 另行应用的补丁仅修正锁屏标志的备用资源地址。
 
 The fork carries the Fedora/Treeland work that upstream does not have:
@@ -33,7 +39,9 @@ The fork carries the Fedora/Treeland work that upstream does not have:
   and finally Pixman, while honoring explicit overrides and skipping
   pre-1.3 NVIDIA devices on the automatic Vulkan path;
 - per-output damage history, partial Qt Quick redraws on Vulkan and GLES2,
-  and recovery for texture imports, mirror dependencies and rejected planes;
+  Qt 6.12 bounded geometry/dynamic-texture tracking, damage-aware preparation
+  and native scissored clears, plus recovery for texture imports, mirror
+  dependencies and rejected planes;
 - backend-specific backdrop textures and synchronization, mirror source
   changes that preserve window ownership, and rollback of rejected layouts;
 - X11 layer and transient ordering using upstream's stacking helpers,

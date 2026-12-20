@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 5650cafd5a724925645b5bfe4f1521eee2543e3f
-%global shortcommit 5650caf
+%global commit 90667b048deb235322ac4601bcc70aae165b6e10
+%global shortcommit 90667b0
 
 Name:           treeland
 Version:        0.12.5
-Release:        50.20261220git%{shortcommit}%{?dist}
+Release:        51.20261220git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -196,6 +196,14 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sun Dec 20 2026 mozixun <mozixun@fedoraproject.org> - 0.12.5-51.20261220git90667b0
+- Broaden Qt 6.12 partial-update coverage for curve fills/strokes (including
+  cosmetic/expanding strokes, miter joins, anisotropic scaling and curve-glyph
+  outlines), derived standard materials, self-notifying dynamic textures,
+  opaque QML rectangles and opaque standard textures; omit depth-stencil from
+  unclipped GLES2 and Vulkan targets, add native scissored clears and
+  damage-aware batch/culling with non-blocking GLES2 command submission.
+
 * Sun Dec 20 2026 mozixun <mozixun@fedoraproject.org> - 0.12.5-50.20261220git5650caf
 - Skip automatic Vulkan selection on NVIDIA devices reporting a Vulkan API
   version below 1.3, covering proprietary and Nouveau/NVK drivers. Keep
