@@ -5,7 +5,7 @@
 
 Name:           treeland
 Version:        0.12.5
-Release:        51.20261220git%{shortcommit}%{?dist}
+Release:        52.20261220git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -196,6 +196,12 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sun Dec 20 2026 mozixun <mozixun@fedoraproject.org> - 0.12.5-52.20261220git90667b0
+- Final audit release: source tree is unchanged from release 51 (90667b0).
+  Reconfirmed Qt 6.12.1 QML damage optimizations, multi-output/mirror/recovery
+  paths, and 100/125/150/175/200/300% scaling in the automated and COPR
+  verification pipeline.
+
 * Sun Dec 20 2026 mozixun <mozixun@fedoraproject.org> - 0.12.5-51.20261220git90667b0
 - Broaden Qt 6.12 partial-update coverage for curve fills/strokes (including
   cosmetic/expanding strokes, miter joins, anisotropic scaling and curve-glyph

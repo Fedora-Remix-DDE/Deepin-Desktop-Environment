@@ -10,7 +10,7 @@ Spec: `treeland.spec`
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
 Pinned commit: `90667b048deb235322ac4601bcc70aae165b6e10` (`90667b0`),
-packaged as `treeland 0.12.5-51.20261220git90667b0`.
+packaged as `treeland 0.12.5-52.20261220git90667b0`.
 
 The fork is rebased onto `linuxdeepin/treeland` master `596e8d214` (0.12.5).
 
@@ -29,7 +29,9 @@ Release 51 在 Qt 6.12 上扩大有界几何识别（包括修饰/扩展描边�
 ShaderEffect、不透明 QML 矩形与无 alpha 标准纹理遮挡）、改用原生 scissor
 清理、按损伤裁剪 batch/element 准备与提交、在 GLES2 与 Vulkan 上按需关闭
 2D 深度目标并避免 GLES2 每次 pass 的阻塞 `glFinish()`；仍保留未知自定义几何、
-有界背景效果和软件路径的回退。
+有界背景效果和软件路径的回退。Release 52 为最终复核发布版本：源码树与 Release 51
+相同（`90667b0`），重新确认 Qt 6.12.1 多屏/镜像/失败回滚、分数与整数缩放及安全前提下的
+激进局部重绘状态，并重新触发 Fedora 45 双架构 COPR 构建。
 RPM 另行应用的补丁仅修正锁屏标志的备用资源地址。
 
 The fork carries the Fedora/Treeland work that upstream does not have:
