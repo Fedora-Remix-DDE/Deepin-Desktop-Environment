@@ -1,0 +1,27 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 022baf1..4f65f1e 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -171,7 +171,6 @@ if(SUPPORT_QT6)
+ else()
+     pkg_check_modules(ocr_lib REQUIRED dtkocr)
+ endif()
+-pkg_check_modules(InferenceEngine REQUIRED ncnn opencv_mobile)
+ target_include_directories(${PROJECT_NAME} PUBLIC ${ocr_lib_INCLUDE_DIRS})
+ find_package(Dtk${DTK_VERSION_MAJOR} REQUIRED COMPONENTS Core Widget)
+ 
+@@ -181,14 +180,12 @@ target_link_libraries(${PROJECT_NAME}
+     Qt${QT_VERSION_MAJOR}::Widgets
+     Dtk${DTK_VERSION_MAJOR}::Core
+     Dtk${DTK_VERSION_MAJOR}::Widget
+-    ${InferenceEngine_LIBRARIES}
+     ${ocr_lib_LIBRARIES}
+     pthread
+ )
+ 
+ if(DOTEST)
+     target_include_directories(${PROJECT_NAME_TEST} PUBLIC ${ocr_lib_INCLUDE_DIRS})
+-    target_include_directories(${PROJECT_NAME_TEST} PUBLIC ${InferenceEngine_INCLUDE_DIRS})
+     target_link_libraries(${PROJECT_NAME_TEST}
+         Qt${QT_VERSION_MAJOR}::Core
+         Qt${QT_VERSION_MAJOR}::Gui
