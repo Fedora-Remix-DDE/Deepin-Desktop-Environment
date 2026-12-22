@@ -1,0 +1,56 @@
+diff --git a/src/multimedia/common/interface/dcompositemanager.cpp b/src/multimedia/common/interface/dcompositemanager.cpp
+index aef8971..ff17f64 100644
+--- a/src/multimedia/common/interface/dcompositemanager.cpp
++++ b/src/multimedia/common/interface/dcompositemanager.cpp
+@@ -203,11 +203,8 @@ bool DCompositeManager::isMpvExists()
+     QString path = QLibraryInfo::location(QLibraryInfo::LibrariesPath);
+     dir.setPath(path);
+     QStringList list =
+-            dir.entryList(QStringList() << (QString("libmpv.so.1") + "*"), QDir::NoDotAndDotDot | QDir::Files);
+-    if (list.contains("libmpv.so.1")) {
+-        return true;
+-    }
+-    return false;
++            dir.entryList(QStringList() << (QString("libmpv.so") + "*"), QDir::NoDotAndDotDot | QDir::Files);
++    return !list.isEmpty();
+ }
+ 
+ bool DCompositeManager::isZXIntgraphics() const
+diff --git a/src/multimedia/ffmpeg/dmpvproxy.cpp b/src/multimedia/ffmpeg/dmpvproxy.cpp
+index 6eec3e1..227f88d 100644
+--- a/src/multimedia/ffmpeg/dmpvproxy.cpp
++++ b/src/multimedia/ffmpeg/dmpvproxy.cpp
+@@ -132,8 +132,9 @@ MpvHandle::container::container(mpv_handle *pHandle)
+ MpvHandle::container::~container()
+ {
+     mpv_terminateDestroy func =
+-            (mpv_terminateDestroy)QLibrary::resolve(libPath("libmpv.so.1"), "mpv_terminate_destroy");
+-    func(m_pHandle);
++            (mpv_terminateDestroy)QLibrary::resolve(libPath("libmpv.so"), "mpv_terminate_destroy");
++    if (func)
++        func(m_pHandle);
+ }
+ 
+ MpvHandle MpvHandle::fromRawHandle(mpv_handle *pHandle)
+@@ -189,7 +190,7 @@ void DMpvProxy::setDecodeModel(const QVariant &value)
+ void DMpvProxy::initMpvFuns()
+ {
+     Q_D(DMpvProxy);
+-    QLibrary mpvLibrary(libPath("libmpv.so.1"));
++    QLibrary mpvLibrary(libPath("libmpv.so"));
+ 
+     d->waitEvent = reinterpret_cast<mpv_waitEvent>(mpvLibrary.resolve("mpv_wait_event"));
+     d->setOptionString = reinterpret_cast<mpv_set_optionString>(mpvLibrary.resolve("mpv_set_option_string"));
+diff --git a/src/multimediawidgets/engine/plugin/ffmpeg/dmpvglwidget.cpp b/src/multimediawidgets/engine/plugin/ffmpeg/dmpvglwidget.cpp
+index 8c16534..e27e8ce 100644
+--- a/src/multimediawidgets/engine/plugin/ffmpeg/dmpvglwidget.cpp
++++ b/src/multimediawidgets/engine/plugin/ffmpeg/dmpvglwidget.cpp
+@@ -1005,7 +1005,7 @@ DMULTIMEDIA_BEGIN_NAMESPACE
+     void DMpvGLWidget::initMpvFuns()
+     {
+         qInfo() << "MpvGLWidget开始initMpvFuns";
+-        QLibrary mpvLibrary(libPath("libmpv.so.1"));
++        QLibrary mpvLibrary(libPath("libmpv.so"));
+         m_callback = reinterpret_cast<mpv_render_contextSet_update_callback>(mpvLibrary.resolve("mpv_render_context_set_update_callback"));
+         m_context_report = reinterpret_cast<mpv_render_contextReport_swap>(mpvLibrary.resolve("mpv_render_context_report_swap"));
+         m_renderContex = reinterpret_cast<mpv_renderContext_free>(mpvLibrary.resolve("mpv_render_context_free"));

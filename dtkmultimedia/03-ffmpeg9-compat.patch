@@ -1,0 +1,182 @@
+diff --git a/src/multimedia/camera/libcam/libcam_encoder/encoder.c b/src/multimedia/camera/libcam/libcam_encoder/encoder.c
+index ab70b5e..89ea97d 100644
+--- a/src/multimedia/camera/libcam/libcam_encoder/encoder.c
++++ b/src/multimedia/camera/libcam/libcam_encoder/encoder.c
+@@ -51,6 +51,7 @@
+ #include "gview.h"
+ #include "camview.h"
+ #include "load_libs.h"
++#include "ffmpegcompat.h"
+ 
+ #if LIBAVUTIL_VER_AT_LEAST(52,2)
+ #include <libavutil/channel_layout.h>
+@@ -260,15 +261,7 @@ void /*__attribute__ ((destructor))*/ gviewencoder_fini()
+  */
+ static int encoder_check_audio_sample_fmt(AVCodec *codec, enum AVSampleFormat sample_fmt)
+ {
+-	const enum AVSampleFormat *p = codec->sample_fmts;
+-
+-	while (*p != AV_SAMPLE_FMT_NONE)
+-	{
+-		if (*p == sample_fmt)
+-			return 1;
+-		p++;
+-	}
+-	return 0;
++	return dtk_ffmpeg_supported_sample_format(codec, sample_fmt);
+ }
+ /*
+  * check that a given sample rate is supported by the encoder
+@@ -283,22 +276,7 @@ static int encoder_check_audio_sample_fmt(AVCodec *codec, enum AVSampleFormat sa
+  */
+ static int select_sample_rate(const AVCodec *codec, int sample_rate)
+ {
+-	const int *p;
+- 	int best_samplerate = 0;
+-
+-	if (!codec->supported_samplerates)
+-		return sample_rate;
+-
+-	p = codec->supported_samplerates;
+-	while (*p) 
+-	{
+-		if (*p == sample_rate)
+-			return sample_rate;
+-
+-		best_samplerate = FFMAX(*p, best_samplerate);
+-		p++;
+-    }
+-	return best_samplerate;
++	return dtk_ffmpeg_select_sample_rate(codec, sample_rate);
+ }
+ /*
+  * video encoder initialization for raw input
+diff --git a/src/multimedia/common/utils/ffmpegcompat.h b/src/multimedia/common/utils/ffmpegcompat.h
+new file mode 100644
+index 0000000..35dd5ee
+--- /dev/null
++++ b/src/multimedia/common/utils/ffmpegcompat.h
+@@ -0,0 +1,102 @@
++// SPDX-FileCopyrightText: 2026 UnionTech Software Technology Co., Ltd.
++//
++// SPDX-License-Identifier: LGPL-3.0-or-later
++
++#ifndef DTK_FFMPEGCOMPAT_H
++#define DTK_FFMPEGCOMPAT_H
++
++#include <libavcodec/avcodec.h>
++#include <libavutil/avutil.h>
++
++/*
++ * FFmpeg 7.1 introduced avcodec_get_supported_config() and FFmpeg 9 removed
++ * the AVCodec configuration fields it replaces.  Keep the version handling
++ * in one small compatibility layer instead of spreading new #if branches
++ * across the camera and audio recorder code.
++ */
++#if LIBAVCODEC_VERSION_INT >= AV_VERSION_INT(61, 19, 100)
++
++static inline int dtk_ffmpeg_supported_sample_format(const AVCodec *codec,
++                                                     enum AVSampleFormat format)
++{
++    const void *configs = NULL;
++    int count = 0;
++    if (avcodec_get_supported_config(NULL, codec, AV_CODEC_CONFIG_SAMPLE_FORMAT,
++                                     0, &configs, &count) < 0)
++        return 0;
++    if (!configs)
++        return 1;
++    const enum AVSampleFormat *formats = (const enum AVSampleFormat *)configs;
++    for (int i = 0; i < count; ++i) {
++        if (formats[i] == format)
++            return 1;
++    }
++    return 0;
++}
++
++static inline enum AVSampleFormat dtk_ffmpeg_first_sample_format(const AVCodec *codec,
++                                                                 enum AVSampleFormat fallback)
++{
++    const void *configs = NULL;
++    int count = 0;
++    if (avcodec_get_supported_config(NULL, codec, AV_CODEC_CONFIG_SAMPLE_FORMAT,
++                                     0, &configs, &count) >= 0 && configs && count > 0)
++        return ((const enum AVSampleFormat *)configs)[0];
++    return fallback;
++}
++
++static inline int dtk_ffmpeg_select_sample_rate(const AVCodec *codec, int sample_rate)
++{
++    const void *configs = NULL;
++    int count = 0;
++    if (avcodec_get_supported_config(NULL, codec, AV_CODEC_CONFIG_SAMPLE_RATE,
++                                     0, &configs, &count) < 0 || !configs)
++        return sample_rate;
++    const int *rates = (const int *)configs;
++    int best = 0;
++    for (int i = 0; i < count; ++i) {
++        if (rates[i] == sample_rate)
++            return sample_rate;
++        best = FFMAX(rates[i], best);
++    }
++    return best > 0 ? best : sample_rate;
++}
++
++#else
++
++static inline int dtk_ffmpeg_supported_sample_format(const AVCodec *codec,
++                                                     enum AVSampleFormat format)
++{
++    if (!codec->sample_fmts)
++        return 0;
++    for (const enum AVSampleFormat *p = codec->sample_fmts; *p != AV_SAMPLE_FMT_NONE; ++p) {
++        if (*p == format)
++            return 1;
++    }
++    return 0;
++}
++
++static inline enum AVSampleFormat dtk_ffmpeg_first_sample_format(const AVCodec *codec,
++                                                                 enum AVSampleFormat fallback)
++{
++    if (codec->sample_fmts && codec->sample_fmts[0] != AV_SAMPLE_FMT_NONE)
++        return codec->sample_fmts[0];
++    return fallback;
++}
++
++static inline int dtk_ffmpeg_select_sample_rate(const AVCodec *codec, int sample_rate)
++{
++    if (!codec->supported_samplerates)
++        return sample_rate;
++    int best = 0;
++    for (const int *p = codec->supported_samplerates; *p; ++p) {
++        if (*p == sample_rate)
++            return sample_rate;
++        best = FFMAX(*p, best);
++    }
++    return best > 0 ? best : sample_rate;
++}
++
++#endif
++
++#endif // DTK_FFMPEGCOMPAT_H
+diff --git a/src/multimedia/ffmpeg/daudioencoderinterface.cpp b/src/multimedia/ffmpeg/daudioencoderinterface.cpp
+index 9d1511a..a203fb9 100644
+--- a/src/multimedia/ffmpeg/daudioencoderinterface.cpp
++++ b/src/multimedia/ffmpeg/daudioencoderinterface.cpp
+@@ -3,6 +3,7 @@
+ // SPDX-License-Identifier: LGPL-3.0-or-later
+ 
+ #include "daudioencoderinterface_p.h"
++#include "ffmpegcompat.h"
+ 
+ #include <QDir>
+ #include <QDebug>
+@@ -301,7 +302,7 @@ bool DAudioEncoderInterface::openOutputAudioCtx()
+     d->audioOutCodecCtx->channel_layout = d->d_av_get_default_channel_layout(d->channels);
+ #endif
+     d->audioOutCodecCtx->sample_rate = d->sampleRate;
+-    d->audioOutCodecCtx->sample_fmt = audioOutCodec->sample_fmts[0];   //for aac , there is AV_SAMPLE_FMT_FLTP =8
++    d->audioOutCodecCtx->sample_fmt = dtk_ffmpeg_first_sample_format(audioOutCodec, AV_SAMPLE_FMT_FLTP);   //for aac , there is AV_SAMPLE_FMT_FLTP =8
+     d->audioOutCodecCtx->bit_rate = d->bitRateAdaptation();
+     d->audioOutCodecCtx->time_base.num = 1;
+     d->audioOutCodecCtx->time_base.den = d->audioOutCodecCtx->sample_rate;

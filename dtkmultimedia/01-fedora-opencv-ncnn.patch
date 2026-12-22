@@ -27,3 +27,18 @@ index 0b6a784..62fbd3b 100644
  
          extractor.input(0, input);
          ncnn::Mat out;
+diff --git a/src/tablerecognizer/CMakeLists.txt b/src/tablerecognizer/CMakeLists.txt
+index de2e882..95c183b 100644
+--- a/src/tablerecognizer/CMakeLists.txt
++++ b/src/tablerecognizer/CMakeLists.txt
+@@ -13,8 +13,8 @@ include_directories(../../include/dtktablerecognizer)
+ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core Gui Concurrent)
+ find_package(PkgConfig REQUIRED)
+ 
+-# OpenCV：与主项目一致使用 pkg_check_modules(opencv_mobile)。
+-pkg_check_modules(OPENCV REQUIRED IMPORTED_TARGET opencv_mobile)
++# OpenCV：与主项目一致使用 pkg_check_modules(opencv4)。
++pkg_check_modules(OPENCV REQUIRED IMPORTED_TARGET opencv4)
+ 
+ # dtkocr：OCR 插件库，提供 DOcr。它与本模块同源构建，直接链接项目内的
+ # dtk6ocr target，避免依赖同源产物 libdtk6ocr-dev 造成构建自依赖。

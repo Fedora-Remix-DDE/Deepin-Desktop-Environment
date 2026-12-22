@@ -28,11 +28,11 @@ file name follows the Fedora binary/source package name.
 
 ## Patch index
 
-**补丁索引：** 下列 35 个包共应用 63 个补丁。每份 README 按 spec 中的 `PatchN`
+**补丁索引：** 下列 35 个包共应用 64 个补丁。每份 README 按 spec 中的 `PatchN`
 顺序链接到补丁文件，用中英文说明改动、所解决的问题及适用范围。文件名前缀是历史编号，
 例如录屏工具的 `Patch1` 对应 `03-use-system-libs.patch`。增删或刷新补丁时请同步更新说明。
 
-These 35 packages apply 63 patches. Each README links to the patch files
+These 35 packages apply 64 patches. Each README links to the patch files
 in spec order and explains the change, problem and scope in Chinese and
 English. Follow `PatchN` rather than the historical filename prefix.
 
@@ -42,7 +42,7 @@ English. Follow `PatchN` rather than the historical filename prefix.
 | 桌面与设置 / Desktop and settings | [dde-shell](dde-shell/README.md), [dde-tray-loader](dde-tray-loader/README.md), [dde-appearance](dde-appearance/README.md), [dde-control-center](dde-control-center/README.md), [dde-network-core](dde-network-core/README.md), [deepin-fcitx5configtool-plugin](deepin-fcitx5configtool-plugin/README.md) |
 | 系统服务与配置 / Services and configuration | [dde-api](dde-api/README.md), [dde-daemon](dde-daemon/README.md), [deepin-desktop-schemas](deepin-desktop-schemas/README.md), [deepin-pw-check](deepin-pw-check/README.md) |
 | 文件、搜索与压缩 / Files, search and archives | [dde-file-manager](dde-file-manager/README.md), [util-dfm](util-dfm/README.md), [dde-grand-search](dde-grand-search/README.md), [deepin-compressor](deepin-compressor/README.md), [deepin-font-manager](deepin-font-manager/README.md) |
-| 工具包与主题 / Toolkits and themes | [deepin-qt6integration](dde-qtintegration/README.md), [dtk6declarative](dtkdeclarative/README.md), [dtk6ocr](dtkmultimedia/README.md), [gsettings-qt6](gsettings-qt/README.md), [deepin-gtk-theme](deepin-gtk-theme/README.md), [deepin-icon-theme](deepin-icon-theme/README.md) |
+| 工具包与主题 / Toolkits and themes | [deepin-qt6integration](dde-qtintegration/README.md), [dtk6declarative](dtkdeclarative/README.md), [dtk6multimedia](dtkmultimedia/README.md), [gsettings-qt6](gsettings-qt/README.md), [deepin-gtk-theme](deepin-gtk-theme/README.md), [deepin-icon-theme](deepin-icon-theme/README.md) |
 | 应用与多媒体 / Applications and media | [deepin-image-viewer](deepin-image-viewer/README.md), [deepin-music](deepin-music/README.md), [deepin-screen-recorder](deepin-screen-recorder/README.md), [deepin-system-monitor](deepin-system-monitor/README.md), [deepin-voice-note](deepin-voice-note/README.md) |
 | 文档与图像识别 / Documents and recognition | [deepin-pdfium](deepin-pdfium/README.md), [deepin-ocr-plugin-manager](deepin-ocr-plugin-manager/README.md), [deepin-ocr](deepin-ocr/README.md), [deepin-face](deepin-face/README.md), [seetaface-quality-assessor](seetaface-quality-assessor/README.md) |
 
@@ -249,7 +249,7 @@ dtk6gui
 dtk6widget
 dtk6declarative
 dtk6systemsettings
-dtk6ocr
+dtk6multimedia
 gsettings-qt6
 gio-qt
 openssl-compat
@@ -428,10 +428,12 @@ Apply it from the ISO kickstart or as a local integration step.
   Fedora `opencv4.pc`/`ncnn` instead of the Debian `opencv_mobile` bundle.
   The OCR manager also drops the ncnn per-extractor Vulkan switch that
   current ncnn releases removed.
-- `dtk6ocr` builds only the OCR module from the `dtkmultimedia` source tree
-  against Fedora `opencv4`/`ncnn`, and `deepin-ocr` drops its unused
-  `opencv_mobile`/`ncnn` pkg-config dependency. Together they provide the
-  local `com.deepin.Ocr` service used by screen-recorder and image-viewer.
+- `dtk6multimedia` builds all modules from the `dtkmultimedia` source tree
+  (multimedia, OCR and table recognition) against Fedora `opencv4`/`ncnn`,
+  FFmpeg 9 and `libmpv.so.2`, splitting out `dtk6ocr`/`dtk6tablerecognizer`
+  subpackages. `deepin-ocr` drops its unused `opencv_mobile`/`ncnn`
+  pkg-config dependency. Together they provide the local `com.deepin.Ocr`
+  service used by screen-recorder and image-viewer.
 - `deepin-reader` builds against the system `deepin-pdfium`; the spec
   backports `fileIdentifier()`/`imageObjectRects()` into `deepin-pdfium`
   1.5.8. OFD support is disabled because Fedora has no `rofd-ffi`.
