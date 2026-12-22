@@ -42,6 +42,7 @@
       <packagereq type="mandatory">deepin-fcitx5configtool-plugin</packagereq>
       <packagereq type="mandatory">deepin-font-manager</packagereq>
       <packagereq type="mandatory">deepin-image-viewer</packagereq>
+      <packagereq type="mandatory">deepin-manual</packagereq>
       <packagereq type="mandatory">deepin-music</packagereq>
       <packagereq type="mandatory">deepin-qt6integration</packagereq>
       <packagereq type="mandatory">deepin-reader</packagereq>
