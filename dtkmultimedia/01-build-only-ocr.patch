@@ -1,0 +1,31 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index f0c469d..01ef316 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1,10 +1,18 @@
+-add_subdirectory(multimedia)
+-add_subdirectory(multimediawidgets)
+-add_subdirectory(ocr)
++# Fedora builds only the OCR library from dtkmultimedia.  The multimedia
++# widget/recording modules and the onnxruntime-based tablerecognizer have
++# separate dependencies and are not needed by deepin-ocr.
++option(DTK_OCR_ONLY "Build only the DTK OCR module" OFF)
++if(DTK_OCR_ONLY)
++    add_subdirectory(ocr)
++else()
++    add_subdirectory(multimedia)
++    add_subdirectory(multimediawidgets)
++    add_subdirectory(ocr)
+ 
+-# tablerecognizer 需要 onnxruntime；默认启用，可通过 -DDTK_ENABLE_TABLERECOGNIZER=OFF 跳过
+-# （如 CI 基础设施暂不可用 libonnxruntime-dev 时）。
+-option(DTK_ENABLE_TABLERECOGNIZER "Build tablerecognizer (requires onnxruntime)" ON)
+-if(DTK_ENABLE_TABLERECOGNIZER)
+-    add_subdirectory(tablerecognizer)
++    # tablerecognizer 需要 onnxruntime；默认启用，可通过 -DDTK_ENABLE_TABLERECOGNIZER=OFF 跳过
++    # （如 CI 基础设施暂不可用 libonnxruntime-dev 时）。
++    option(DTK_ENABLE_TABLERECOGNIZER "Build tablerecognizer (requires onnxruntime)" ON)
++    if(DTK_ENABLE_TABLERECOGNIZER)
++        add_subdirectory(tablerecognizer)
++    endif()
+ endif()
