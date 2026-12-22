@@ -1,6 +1,6 @@
 Name:           dde-desktop-comps
 Version:        6.2.1
-Release:        17%{?dist}
+Release:        18%{?dist}
 Summary:        Group metadata for the Deepin Desktop Environment
 License:        MIT
 URL:            https://github.com/Fedora-DDE-Remix/Deepin-Desktop-Environment
@@ -33,6 +33,9 @@ install -Dm644 %{SOURCE1} %{buildroot}%{_sysconfdir}/yum.repos.d/dde-desktop-com
 %config(noreplace) %{_sysconfdir}/yum.repos.d/dde-desktop-comps.repo
 
 %changelog
+* Tue Dec 22 2026 mozixun <mozixun@fedoraproject.org> - 6.2.1-18
+- Add dtk6multimedia and dtk6ocr to the dde-desktop group.
+
 * Tue Dec 22 2026 mozixun <mozixun@fedoraproject.org> - 6.2.1-17
 - Add deepin-ocr to the dde-desktop group.
 

@@ -36,6 +36,8 @@
       <packagereq type="mandatory">dde-tray-loader</packagereq>
       <packagereq type="mandatory">ddm</packagereq>
       <packagereq type="mandatory">dock-network-plugin</packagereq>
+      <packagereq type="mandatory">dtk6multimedia</packagereq>
+      <packagereq type="mandatory">dtk6ocr</packagereq>
       <packagereq type="mandatory">deepin-compressor</packagereq>
       <packagereq type="mandatory">deepin-draw</packagereq>
       <packagereq type="mandatory">deepin-editor</packagereq>
