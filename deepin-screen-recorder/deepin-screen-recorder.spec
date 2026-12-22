@@ -1,6 +1,6 @@
 Name:           deepin-screen-recorder
 Version:        6.7.4
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Screen capture and recording tool for the Deepin desktop
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT AND CC-BY-4.0 AND CC0-1.0
 URL:            https://github.com/linuxdeepin/deepin-screen-recorder
@@ -63,7 +63,7 @@ Requires:       gstreamer1-plugins-bad-free
 Requires:       portaudio
 Requires:       dbus-tools
 Recommends:     gstreamer1-plugin-libav
-Recommends:     deepin-ocr-plugin-manager
+Requires:       deepin-ocr
 
 %description
 deepin-screen-recorder provides full-screen and region screenshots, the
@@ -109,6 +109,10 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/
 
 %changelog
+* Tue Dec 22 2026 mozixun <mozixun@fedoraproject.org> - 6.7.4-4
+- Require deepin-ocr for the com.deepin.Ocr D-Bus service used by text
+  recognition instead of recommending the unused plugin manager.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.7.4-3
 - Rebuild against Qt 6.12.
 

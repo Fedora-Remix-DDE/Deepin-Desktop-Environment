@@ -50,3 +50,6 @@ neither belongs in an architecture-neutral build. The patch removes both.
 ## Build notes
 
 The package uses qmake6 and Fedora's system FFmpeg/OpenCV/GStreamer stack.
+
+The "识别文字" action delegates to the `com.deepin.Ocr` D-Bus service
+provided by the separately packaged `deepin-ocr`; it does not use UOS AI.

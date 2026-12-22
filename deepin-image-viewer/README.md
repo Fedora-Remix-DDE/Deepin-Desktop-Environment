@@ -27,5 +27,7 @@ The former `02-raw-plugin-null-device.patch` is no longer needed: upstream
 `Dtk6::Gui`, so the spec declares `cmake(Dtk6Gui)` explicitly. It also resumes
 animated images when the asynchronously loaded source becomes ready.
 
-The OCR path uses the separately packaged `deepin-ocr-plugin-manager` and
-Fedora's ncnn/OpenCV.
+The live-text OCR path uses the separately packaged
+`deepin-ocr-plugin-manager` with Fedora's ncnn/OpenCV, while the toolbar
+"识别文字" action calls the `com.deepin.Ocr` D-Bus service provided by
+`deepin-ocr`.

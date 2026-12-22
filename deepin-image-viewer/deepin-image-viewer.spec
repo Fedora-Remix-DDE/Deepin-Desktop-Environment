@@ -1,6 +1,6 @@
 Name:           deepin-image-viewer
 Version:        6.1.9
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Image viewer for the Deepin desktop environment
 
 License:        GPL-3.0-or-later AND CC0-1.0 AND CC-BY-4.0
@@ -35,6 +35,7 @@ BuildRequires:  pkgconfig(libtiff-4)
 BuildRequires:  pkgconfig(libheif)
 
 Requires:       deepin-ocr-plugin-manager
+Requires:       deepin-ocr
 Requires:       dtk6declarative
 Requires:       qt6-qtdeclarative
 Requires:       qt6-qt5compat
@@ -73,6 +74,10 @@ editing and OCR-based live text.
 %{_datadir}/icons/hicolor/scalable/apps/deepin-image-viewer.svg
 
 %changelog
+* Tue Dec 22 2026 mozixun <mozixun@fedoraproject.org> - 6.1.9-2
+- Require deepin-ocr for the com.deepin.Ocr D-Bus service used by the
+  toolbar text recognition action.
+
 * Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 6.1.9-1
 - Update to 6.1.9.
 - Add cmake(Dtk6Gui) for the new DTK SVG renderer.
