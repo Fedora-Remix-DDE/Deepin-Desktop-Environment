@@ -9,29 +9,19 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `90667b048deb235322ac4601bcc70aae165b6e10` (`90667b0`),
-packaged as `treeland 0.12.5-52.20261220git90667b0`.
+Pinned commit: `772649031f969b90630bb46947c1a8b54ef61761` (`7726490`),
+packaged as `treeland 0.12.6-0.20261223git7726490`.
 
-The fork is rebased onto `linuxdeepin/treeland` master `596e8d214` (0.12.5).
+The fork is rebased onto [`linuxdeepin/treeland` 0.12.6 (`3d5d644a1`)](https://github.com/linuxdeepin/treeland/commit/3d5d644a152a6c4aff44c6540dcc95fc9482b127).
 
 ## Fork delta
 
-Vulkan 和 GLES2 默认启用 Qt Quick 画布局部重绘，设置 `WAYLIB_DAMAGE=off` 可回退到完整绘制。
-Release 48 跟进上游 0.12.5。按实际后端选择颜色保留、背景采样和同步路径，按输出维护
-重绘历史。切换复制源时保留窗口归属，多屏配置部分失败时撤销已提交的改动。打包上游
-新增的背光辅助程序和 udev 规则，继续静态链接 dde-wlroots 0.20.2-11 或更新版本。
-Release 49 同步整理后的提交历史。Vulkan 后端增强 `b5861e5c9` 支持显式启用；
-默认优先 Vulkan 并按设备能力回退的策略由 `9513f2139` 单独提供。Release 50 在该
-默认策略中跳过 Vulkan API 低于 1.3 的 NVIDIA 设备（闭源驱动及 Nouveau/NVK），
-继续回退 GLES2 或 Pixman；显式 `WLR_RENDERER=vulkan` 不受限制。
-Release 51 在 Qt 6.12 上扩大有界几何识别（包括修饰/扩展描边、斜接、各向异性
-缩放和曲线字形轮廓的曲线填充/描边，派生标准材质、无自定义顶点位移的
-ShaderEffect、不透明 QML 矩形与无 alpha 标准纹理遮挡）、改用原生 scissor
-清理、按损伤裁剪 batch/element 准备与提交、在 GLES2 与 Vulkan 上按需关闭
-2D 深度目标并避免 GLES2 每次 pass 的阻塞 `glFinish()`；仍保留未知自定义几何、
-有界背景效果和软件路径的回退。Release 52 为最终复核发布版本：源码树与 Release 51
-相同（`90667b0`），重新确认 Qt 6.12.1 多屏/镜像/失败回滚、分数与整数缩放及安全前提下的
-激进局部重绘状态，并重新触发 Fedora 45 双架构 COPR 构建。
+0.12.6 使用上游的 Qt Quick 损伤树、按输出的帧调度、缓冲区历史及 DConfig 调试开关，
+并适配 Qt 6.12 的私有 ABI 与 QRhi。Vulkan 和原生 GLES2 默认启用局部重绘；
+设置 `WAYLIB_DAMAGE=off` 可回退到完整绘制。显式 Vulkan 后端与自动选后端的策略仍分属两个提交。
+
+启动器独立缓存壁纸模糊，翻页时可复用；壁纸、尺寸或效果参数改变时刷新。窗口背景模糊
+仅在采样内容和映射可确认不变时复用快照；背景损伤、未知渲染范围、重采样或输出恢复时重新抓取。
 RPM 另行应用的补丁仅修正锁屏标志的备用资源地址。
 
 The fork carries the Fedora/Treeland work that upstream does not have:
@@ -40,22 +30,20 @@ The fork carries the Fedora/Treeland work that upstream does not have:
 - automatic renderer selection that prefers Vulkan, then hardware GLES2
   and finally Pixman, while honoring explicit overrides and skipping
   pre-1.3 NVIDIA devices on the automatic Vulkan path;
-- per-output damage history, partial Qt Quick redraws on Vulkan and GLES2,
-  Qt 6.12 bounded geometry/dynamic-texture tracking, damage-aware preparation
-  and native scissored clears, plus recovery for texture imports, mirror
-  dependencies and rejected planes;
+- Qt 6.12 scene graph and QRhi adaptations for upstream partial redraws,
+  including nested layer rendering and texture retirement;
 - backend-specific backdrop textures and synchronization, mirror source
   changes that preserve window ownership, and rollback of rejected layouts;
 - X11 layer and transient ordering using upstream's stacking helpers,
   oversized popup bounds and classification of untyped transient menus;
 - fractional DPI handling for Electron/Chromium via XSETTINGS
   `Gdk/UnscaledDPI`;
-- input-method key routing and per-session IME state;
+- input-method key routing, popup placement and IME reconnection;
 - Show Desktop cancellation scoped to the windows it hid, with activation
   revalidation when modal dialogs or focus owners change;
 - pointer-drag hover/release handling and drag-icon teardown tied to
   `wlr_drag_icon` rather than the client `wl_surface`;
-- partial `ext-background-effect-v1` blur regions (release 31);
+- partial `ext-background-effect-v1` blur regions and cached Launchpad wallpaper effects;
 - CRTC mode resynchronisation after VT switches.
 
 ## 补丁说明 / Patches
@@ -73,7 +61,8 @@ embedded SVG rather than leaving the greeter logo blank.
 
 ## Build notes
 
-Treeland builds against `dde-wlroots-devel >= 0.20.2-11` and the DTK declarative/system
-settings modules. The spec uses `pkgconfig(udev)` to locate the backlight helper
-and rules directory. Treeland is the Wayland compositor for the DDE session; DDM starts
-it for the greeter and the user session.
+The bundled Waylib requires Qt 6.12 or newer, including the Qt Quick and Qt GUI
+private development packages. Treeland also builds against `dde-wlroots-devel >=
+0.20.2-11` and the DTK declarative/system settings modules. The spec uses
+`pkgconfig(udev)` to locate the backlight helper and rules directory. DDM starts
+Treeland for the greeter and the user session.

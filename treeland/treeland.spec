@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 90667b048deb235322ac4601bcc70aae165b6e10
-%global shortcommit 90667b0
+%global commit 772649031f969b90630bb46947c1a8b54ef61761
+%global shortcommit 7726490
 
 Name:           treeland
-Version:        0.12.5
-Release:        52.20261220git%{shortcommit}%{?dist}
+Version:        0.12.6
+Release:        0.20261223git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -24,6 +24,7 @@ BuildRequires:  cmake(Qt6DBus)
 BuildRequires:  cmake(Qt6Gui)
 BuildRequires:  cmake(Qt6Qml)
 BuildRequires:  cmake(Qt6Quick)
+BuildRequires:  pkgconfig(Qt6Quick) >= 6.12
 BuildRequires:  cmake(Qt6QuickControls2)
 BuildRequires:  cmake(Qt6ShaderTools)
 BuildRequires:  cmake(Qt6Concurrent)
@@ -125,7 +126,6 @@ environment.  It integrates with DDM for the greeter and lock screen.
   -DTREELAND_FETCH_DDE_WLROOTS=OFF \
   -DEXT_SESSION_LOCK_V1=ON \
   -DBUILD_TESTING=OFF \
-  -DBUILD_TREELAND_PROTOCOL_TESTS=OFF \
   -DBUILD_TREELAND_EXAMPLES=OFF
 %cmake_build
 
@@ -196,6 +196,14 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Wed Dec 23 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-0.20261223git7726490
+- Rebase onto Treeland 0.12.6 and use its Qt Quick damage tracking and output
+  scheduling, with QRhi adaptations for Qt 6.12.
+- Keep native GLES2 rendering, explicit Vulkan support and automatic
+  renderer selection. Fix nested Vulkan layers and frame cleanup.
+- Retain multi-output rollback, IME reconnect handling, the Launchpad
+  wallpaper cache and backdrop reuse for unchanged samples.
+
 * Sun Dec 20 2026 mozixun <mozixun@fedoraproject.org> - 0.12.5-52.20261220git90667b0
 - Final audit release: source tree is unchanged from release 51 (90667b0).
   Reconfirmed Qt 6.12.1 QML damage optimizations, multi-output/mirror/recovery
