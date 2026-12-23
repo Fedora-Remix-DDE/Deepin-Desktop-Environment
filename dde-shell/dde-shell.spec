@@ -1,17 +1,15 @@
 %global debug_package %{nil}
-%global commit bc45065fbc44f42275f02ec1077b50af0dce99ac
-%global shortcommit bc45065f
+%global commit 578dc6bbd18d9b12e6609e2baa0fa935c4395bb5
+%global shortcommit 578dc6bb
 
 Name:           dde-shell
 Version:        6.3.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        DDE shell, dock and desktop plugin framework
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-shell
-Source0:        https://github.com/Fedora-Remix-DDE/dde-shell/archive/%{commit}/dde-shell-%{commit}.tar.gz
+Source0:        https://github.com/Fedora-Remix-DDE/dde-shell-enhanced/archive/%{commit}/dde-shell-enhanced-%{commit}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-shell/01-optional-examples.patch
-Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-shell/02-strip-usr-include.patch
-Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-shell/03-tray-popup-lifecycle.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -73,7 +71,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 This package contains the dde-shell headers and CMake configuration.
 
 %prep
-%autosetup -n dde-shell-%{commit} -p1
+%autosetup -n dde-shell-enhanced-%{commit} -p1
 
 %build
 %cmake -GNinja -DBUILD_WITH_X11=ON -DBUILD_TESTING=OFF -DBUILD_EXAMPLES=OFF \
@@ -116,6 +114,15 @@ This package contains the dde-shell headers and CMake configuration.
 %{_libdir}/cmake/DDEShellDock/
 
 %changelog
+* Wed Dec 23 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-2
+- Rebase fix/crash onto upstream master 3e261f4d and update the source
+  repository to Fedora-Remix-DDE/dde-shell-enhanced.
+- Absorb 02-strip-usr-include.patch and 03-tray-popup-lifecycle.patch into
+  the branch; only 01-optional-examples.patch remains in the package.
+- Fix layer-shell surface recreation/configure lifetimes, plugin surface
+  and XEmbed callback lifetime bugs, foreign toplevel handle guards, tray
+  surface removal/popup teardown, and popup/menu/window lifetime handling.
+
 * Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-1
 - Rebase the fix/crash branch onto upstream 6.3.1.
 - Keep the tray popup teardown and taskbar app-menu panel-window fixes.

@@ -1,7 +1,7 @@
 # dde-shell packaging notes
 
 - Upstream: https://github.com/linuxdeepin/dde-shell
-- Source used by this spec: `Fedora-Remix-DDE/dde-shell` branch `fix/crash`, rebased on upstream tag `6.3.1` (`8cc3f58a`) and pinned at `bc45065f`
+- Source used by this spec: `Fedora-Remix-DDE/dde-shell-enhanced` branch `fix/crash`, rebased on upstream master `3e261f4d` and pinned at `578dc6bb`
 - Spec: `dde-shell.spec`
 
 ## 补丁说明 / Patches
@@ -16,26 +16,17 @@ CMake module puts `/usr/include` into that target's interface include
 directories, which breaks libstdc++'s `#include_next <stdlib.h>`.
 `BUILD_EXAMPLES` defaults to OFF and the examples are only built when asked.
 
-### Patch1: [`02-strip-usr-include.patch`](02-strip-usr-include.patch)
+### 已并入分支的旧补丁 / Absorbed into fix/crash
 
-从 OpenGL 和 X11 的 CMake 导入目标中移除显式的 `/usr/include`，保留其余搜索路径。
-这样 GCC 仍按默认顺序查找系统头文件，修复 libstdc++ 通过 `#include_next` 找不到 `stdlib.h` 的问题。
+- `02-strip-usr-include.patch`：从 OpenGL 和 X11 的 CMake 导入目标中移除显式的
+  `/usr/include`，已作为独立提交并入 `fix/crash`。
+- `03-tray-popup-lifecycle.patch`：托盘提示框、菜单和子弹窗在 `shellSurface`
+  发出 `aboutToDestroy` 时主动关闭，快捷面板推迟返回并避免重复退栈，也已作为
+  独立提交并入 `fix/crash`。
 
-Fedora's `FindOpenGL` and `FindX11` imported targets also carry
-`/usr/include` as an explicit system include directory. GCC then skips the
-normal libstdc++ include chain. The patch removes only that redundant entry
-from the affected imported targets after Qt creates them.
-
-### Patch2: [`03-tray-popup-lifecycle.patch`](03-tray-popup-lifecycle.patch)
-
-托盘的提示框、菜单和子弹窗在 `shellSurface` 发出 `aboutToDestroy` 时主动关闭，
-避免插件退出后留下空白弹窗。快捷面板将返回操作推迟到信号处理结束，并保证每个子页面只返回一次，
-防止多个销毁通知导致重复退栈。
-
-Tray tooltips, menus and sub-popups close on the surface's `aboutToDestroy`
-signal, so their hosts no longer stay visible with missing content. The
-quick panel defers navigation until the signal handler returns and handles
-each subpage only once, preventing duplicate back operations.
+The former `02-strip-usr-include.patch` and `03-tray-popup-lifecycle.patch`
+are now independent commits on `fix/crash`, so the spec only carries
+`01-optional-examples.patch`.
 
 ## Build notes
 
@@ -46,12 +37,18 @@ Upstream 6.3.0 now sets `WA_TranslucentBackground` before
 `winId()` in `TreeLandDockWakeUpArea`, so the former
 `04-fix-hidden-dock-black-band.patch` is gone.
 
-**分支改动 / Fork delta:** `fix/crash`（`bc45065f`）在 6.3.1 上另外处理托盘条目移除时的
-对象销毁顺序，并为任务栏应用菜单传入正确的面板窗口。这两项尚未进入上游，和 Patch2 的
-QML 关闭逻辑互补。
+**分支改动 / Fork delta:** `fix/crash`（`578dc6bb`）基于上游 master `3e261f4d`，
+包含 6.3.1 之后的修复，并额外处理：托盘弹出窗口销毁生命周期与任务栏应用菜单的
+面板窗口；OpenGL/X11 冗余 `/usr/include` 清理；托盘 surface 销毁时关闭弹窗；
+layer-shell 窗口重建与 configure 生命周期、插件 surface/XEmbed 回调生命周期、
+foreign toplevel 句柄空指针防护，以及托盘移除和弹窗/菜单/子窗口生命周期修复。
+这些改动尚未全部进入上游。
 
-The `fix/crash` branch keeps two local runtime fixes on top of upstream
-6.3.1: safe tray popup/menu teardown and a proper panel window for the
-taskbar application menu.  Neither change is in upstream 6.3.1; they
-complement the QML close handling in Patch2.  The package installs the
-shell, panels, dock and QML modules.
+The `fix/crash` branch (`578dc6bb`) is rebased onto upstream master `3e261f4d`
+and keeps local runtime fixes on top: safe tray popup/menu teardown, a proper
+panel window for the taskbar application menu, removal of the redundant
+`/usr/include` from OpenGL/X11 targets, tray popup close on surface
+destruction, layer-shell recreation/configure lifetime guards, plugin surface
+and XEmbed callback lifetime fixes, foreign toplevel handle guards, and tray
+removal/popup/menu/window lifetime fixes.  The package installs the shell,
+panels, dock and QML modules.
