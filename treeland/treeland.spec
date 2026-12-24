@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 4809351c1f576a3206d4cb39e450e6ab94d433fc
-%global shortcommit 4809351
+%global commit 9071648e691eeb3967a803eb67a874b8da4773b7
+%global shortcommit 9071648
 
 Name:           treeland
 Version:        0.12.6
-Release:        0.20261224git%{shortcommit}%{?dist}
+Release:        1.20261224git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -46,7 +46,7 @@ BuildRequires:  cmake(Dtk6Declarative)
 BuildRequires:  cmake(Dtk6SystemSettings)
 BuildRequires:  cmake(DDM) >= 0.5.0
 BuildRequires:  pkgconfig(dde-wlroots) >= 0.20.2
-BuildRequires:  dde-wlroots-devel >= 0.20.2-11
+BuildRequires:  dde-wlroots-devel >= 0.20.2-12
 BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
 BuildRequires:  pkgconfig(libseat) >= 0.2.0
 BuildRequires:  pkgconfig(libudev)
@@ -110,6 +110,7 @@ Requires:       /usr/bin/Xwayland
 Requires:       dde-session
 Requires:       deepin-wayland-protocols
 Requires:       treeland-protocols
+Requires:       qt6-qt5compat
 
 %description
 Treeland is the Wayland compositor and window manager of the Deepin desktop
@@ -196,6 +197,23 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Thu Dec 24 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-1.20261224git9071648
+- Fix the host Treeland crash in WOutputRenderWindow::prepareTextureSampling:
+  CursorTextureProvider now forwards the virtual hasTexture() to its proxy
+  and sampling preparation null-checks the effective texture, rhiTexture
+  and qwTexture.
+- Harden Vulkan/QRhi ownership, sync-fence, buffer-retirement and
+  render-target lifecycle handling; validate Qt/wlroots device and queue
+  consistency; fix the damaged backdrop node, pipeline cache and
+  WRenderBufferBlitter callback lifetime.
+- Force PlainText for client titles/appIds, validate appId before DConfig
+  subpaths and cap config caches, replace the lockscreen DTK
+  FloatingPanel/ItemViewport Vulkan crash path, align liquidglass UBOs
+  and shader edge guards, validate conflicting renderer environment
+  combinations, and document/require qt6-qt5compat.
+- Rebuild against dde-wlroots 0.20.2-12 with the Vulkan specification and
+  synchronization fixes.
+
 * Thu Dec 24 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-0.20261224git4809351
 - Filter Vulkan DMA-BUF modifiers whose max extent cannot import large
   clients, and reject stale surface buffers after a failed import so

@@ -1,10 +1,10 @@
-%global commit ca4ef693b7dbb506d59e0adc88e2a3c378d1a54c
-%global shortcommit ca4ef69
+%global commit f73d1a9202e0ad859e136e54ca3df3e59018f2f4
+%global shortcommit f73d1a9
 %global debug_package %{nil}
 
 Name:           dde-wlroots
 Version:        0.20.2
-Release:        11.20261218git%{shortcommit}%{?dist}
+Release:        12.20261224git%{shortcommit}%{?dist}
 Summary:        Static wlroots build for Treeland and Waylib
 License:        MIT AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-Remix-DDE/dde-wlroots-enhanced
@@ -87,6 +87,15 @@ build Treeland and Waylib.  There is no dde-wlroots shared library.
 %{_libdir}/pkgconfig/dde-wlroots.pc
 
 %changelog
+* Thu Dec 24 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-12.20261224gitf73d1a9
+- Harden the Vulkan renderer against Vulkan-Docs and Qt 6.12.1:
+  explicit semaphore stage masks and producer-wait ordering, ownership
+  and layout barrier pairing, shared render-buffer image lifetime,
+  fail-closed sync/fence handling, feature/extension enablement, and
+  error-path cleanup.
+- Fall back to a blocking stage upload when the Qt/QRhi async staging
+  bridge is unavailable.
+
 * Fri Dec 18 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-11.20261218gitca4ef69
 - Track dde-wlroots-enhanced ca4ef69, rebased onto linuxdeepin/dde-wlroots
   eefd0ce (Debian 0.20.2.3). The library version remains 0.20.2.

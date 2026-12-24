@@ -10,12 +10,12 @@ Spec: `dde-wlroots.spec`
 > repository. The fork carries the Fedora compatibility changes below and is
 > pinned by commit in the spec.
 
-Pinned commit: `ca4ef693b7dbb506d59e0adc88e2a3c378d1a54c` (`ca4ef69`),
-packaged as `dde-wlroots 0.20.2-11.20261218gitca4ef69`.
+Pinned commit: `f73d1a9202e0ad859e136e54ca3df3e59018f2f4` (`f73d1a9`),
+packaged as `dde-wlroots 0.20.2-12.20261224gitf73d1a9`.
 
 ## Fork delta
 
-Release 11 跟进上游 Debian 版本 `0.20.2.3`，CMake 和 pkg-config 仍使用 `0.20.2`。
+Release 12 完成 Vulkan 规范/同步/生命周期全面修复，CMake 和 pkg-config 仍使用 `0.20.2`。
 保留 Release 10 回移的 wlroots `40640950`，按客户端分别发布输出模式，修复副屏关闭期间有
 新客户端连接、重新启用时触发断言的问题。RPM 另行应用的两个补丁只处理构建兼容性。
 
@@ -23,8 +23,10 @@ Besides the two build patches below, the fork carries the renderer work
 Treeland needs:
 
 - per-client output mode publication when re-enabling a head or adding a mode;
-- Vulkan render buffer acquire/ownership fixes (UNDEFINED first acquire,
-  GENERAL first DMA-BUF readback, skip FOREIGN for own render buffers);
+- Vulkan renderer specification/synchronization/lifetime fixes: explicit
+  semaphore stage masks, producer-wait ordering, paired ownership/layout
+  barriers, shared render-buffer image reuse, fail-closed synchronization,
+  feature/extension enablement and blocking stage-upload fallback;
 - optional sampleable render buffers and the Qt Quick texture-sync bridge;
 - DRM wait fences for cursor and libliftoff layer planes, plus a query
   for cursor `IN_FENCE_FD` support;
