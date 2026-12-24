@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
-%global commit e77dfcbd218e082ecaf07bfd4a61c8e7e460dfb8
-%global shortcommit e77dfcb
+%global commit 4809351c1f576a3206d4cb39e450e6ab94d433fc
+%global shortcommit 4809351
 
 Name:           treeland
 Version:        0.12.6
@@ -196,6 +196,14 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Thu Dec 24 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-0.20261224git4809351
+- Filter Vulkan DMA-BUF modifiers whose max extent cannot import large
+  clients, and reject stale surface buffers after a failed import so
+  oversized Thorium windows no longer corrupt the screen.
+- Preserve wl_pointer implicit grabs across hover target changes and
+  validate cursor-shape/set_cursor requests against the latest enter
+  serial, fixing cursor desynchronization and dropped releases.
+
 * Thu Dec 24 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-0.20261224gite77dfcb
 - Rebase onto upstream Treeland master 50a0a7cb6. Adopt the upstream
   text-input focus lifecycle, persistent input popup reparenting,

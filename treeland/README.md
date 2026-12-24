@@ -9,8 +9,8 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `e77dfcbd218e082ecaf07bfd4a61c8e7e460dfb8` (`e77dfcb`),
-packaged as `treeland 0.12.6-0.20261224gite77dfcb`.
+Pinned commit: `4809351c1f576a3206d4cb39e450e6ab94d433fc` (`4809351`),
+packaged as `treeland 0.12.6-0.20261224git4809351`.
 
 The fork is rebased onto [`linuxdeepin/treeland` master (`50a0a7cb6`)](https://github.com/linuxdeepin/treeland/commit/50a0a7cb64283e8fda261efb459da8193393d472). Upstream text-input focus lifecycle, persistent input popups, F_CursorRect-gated popup placement and IM candidate panel repositioning are adopted directly; the local input-method additions cover seat keyboard-filter routing, session isolation and socket recovery, and caret/window geometry tracking across outputs.
 
@@ -45,6 +45,10 @@ The fork carries the Fedora/Treeland work that upstream does not have:
   revalidation when modal dialogs or focus owners change;
 - pointer-drag hover/release handling and drag-icon teardown tied to
   `wlr_drag_icon` rather than the client `wl_surface`;
+- Vulkan DMA-BUF modifier max-extent filtering and stale surface-buffer
+  rejection after a failed import, avoiding large-window corruption;
+- wl_pointer implicit-grab preservation across Qt hover changes and
+  enter-serial validation for cursor-shape/`set_cursor` requests;
 - partial `ext-background-effect-v1` blur regions and cached Launchpad wallpaper effects;
 - CRTC mode resynchronisation after VT switches.
 
