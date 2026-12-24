@@ -1,10 +1,10 @@
-%global commit f73d1a9202e0ad859e136e54ca3df3e59018f2f4
-%global shortcommit f73d1a9
+%global commit 29d22e79672d154f0c5f376998401e9bbc4f90b2
+%global shortcommit 29d22e7
 %global debug_package %{nil}
 
 Name:           dde-wlroots
 Version:        0.20.2
-Release:        12.20261224git%{shortcommit}%{?dist}
+Release:        13.20261224git%{shortcommit}%{?dist}
 Summary:        Static wlroots build for Treeland and Waylib
 License:        MIT AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-Remix-DDE/dde-wlroots-enhanced
@@ -87,6 +87,15 @@ build Treeland and Waylib.  There is no dde-wlroots shared library.
 %{_libdir}/pkgconfig/dde-wlroots.pc
 
 %changelog
+* Thu Dec 24 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-13.20261224git29d22e7
+- Distribute the Vulkan specification, synchronization and lifetime
+  fixes into their respective Vulkan commits and restore the independent
+  seat pointer-grab commit at the top of the history.
+- Expose the actual enabled instance extensions for QVulkanInstance
+  adoption, handle already-signaled SYNC_FD export (-1), require SAMPLED
+  usage before sharing a render-buffer image with sampled textures, and
+  roll back the timeline on bridge submission failure.
+
 * Thu Dec 24 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-12.20261224gitf73d1a9
 - Harden the Vulkan renderer against Vulkan-Docs and Qt 6.12.1:
   explicit semaphore stage masks and producer-wait ordering, ownership

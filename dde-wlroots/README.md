@@ -10,12 +10,15 @@ Spec: `dde-wlroots.spec`
 > repository. The fork carries the Fedora compatibility changes below and is
 > pinned by commit in the spec.
 
-Pinned commit: `f73d1a9202e0ad859e136e54ca3df3e59018f2f4` (`f73d1a9`),
-packaged as `dde-wlroots 0.20.2-12.20261224gitf73d1a9`.
+Pinned commit: `29d22e79672d154f0c5f376998401e9bbc4f90b2` (`29d22e7`),
+packaged as `dde-wlroots 0.20.2-13.20261224git29d22e7`.
 
 ## Fork delta
 
-Release 12 完成 Vulkan 规范/同步/生命周期全面修复，CMake 和 pkg-config 仍使用 `0.20.2`。
+Release 13 将 Vulkan 规范/同步/生命周期修复归并回各自的 Vulkan 职责提交，
+并恢复顶部独立的 seat 提交；新增实际启用的实例扩展查询、SYNC_FD 已信号化
+（-1）处理、共享 render-buffer 图像的 SAMPLED usage 校验与桥接提交时间线回滚。
+CMake 和 pkg-config 仍使用 `0.20.2`。
 保留 Release 10 回移的 wlroots `40640950`，按客户端分别发布输出模式，修复副屏关闭期间有
 新客户端连接、重新启用时触发断言的问题。RPM 另行应用的两个补丁只处理构建兼容性。
 
@@ -25,8 +28,10 @@ Treeland needs:
 - per-client output mode publication when re-enabling a head or adding a mode;
 - Vulkan renderer specification/synchronization/lifetime fixes: explicit
   semaphore stage masks, producer-wait ordering, paired ownership/layout
-  barriers, shared render-buffer image reuse, fail-closed synchronization,
-  feature/extension enablement and blocking stage-upload fallback;
+  barriers, shared render-buffer image reuse (only when the image carries
+  SAMPLED usage), SYNC_FD already-signaled handling, fail-closed
+  synchronization, feature/extension enablement, actual enabled instance
+  extension reporting and blocking stage-upload fallback;
 - optional sampleable render buffers and the Qt Quick texture-sync bridge;
 - DRM wait fences for cursor and libliftoff layer planes, plus a query
   for cursor `IN_FENCE_FD` support;

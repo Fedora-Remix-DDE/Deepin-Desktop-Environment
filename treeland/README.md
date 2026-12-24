@@ -9,8 +9,8 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `9071648e691eeb3967a803eb67a874b8da4773b7` (`9071648`),
-packaged as `treeland 0.12.6-1.20261224git9071648`.
+Pinned commit: `b446bce1fc5940cb9c080522084ae8011a1f4940` (`b446bce`),
+packaged as `treeland 0.12.6-2.20261224gitb446bce`.
 
 The fork is rebased onto [`linuxdeepin/treeland` master (`50a0a7cb6`)](https://github.com/linuxdeepin/treeland/commit/50a0a7cb64283e8fda261efb459da8193393d472). Upstream text-input focus lifecycle, persistent input popups, F_CursorRect-gated popup placement and IM candidate panel repositioning are adopted directly; the local input-method additions cover seat keyboard-filter routing, session isolation and socket recovery, and caret/window geometry tracking across outputs.
 
@@ -52,7 +52,9 @@ The fork carries the Fedora/Treeland work that upstream does not have:
 - partial `ext-background-effect-v1` blur regions and cached Launchpad wallpaper effects;
 - Vulkan/QRhi specification, synchronization, buffer-retirement and
   render-target lifecycle fixes, plus the CursorTextureProvider proxy
-  hasTexture() crash fix;
+  hasTexture() crash fix; output passes with custom QSGRenderNodes stay
+  fail-open for sampling feedback (only explicit provider bindings fail
+  closed), and arbitrary QSGRenderNodes remain damage backdrop nodes;
 - QML client-text PlainText enforcement, appId validation/DConfig cache
   limits, DTK lockscreen HintLabel Vulkan crash workaround and explicit
   `qt6-qt5compat` runtime requirement;
@@ -75,6 +77,6 @@ embedded SVG rather than leaving the greeter logo blank.
 
 The bundled Waylib requires Qt 6.12 or newer, including the Qt Quick and Qt GUI
 private development packages. Treeland also builds against `dde-wlroots-devel >=
-0.20.2-12` and the DTK declarative/system settings modules. The spec uses
+0.20.2-13` and the DTK declarative/system settings modules. The spec uses
 `pkgconfig(udev)` to locate the backlight helper and rules directory. DDM starts
 Treeland for the greeter and the user session.

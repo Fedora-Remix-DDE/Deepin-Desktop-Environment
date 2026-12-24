@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 9071648e691eeb3967a803eb67a874b8da4773b7
-%global shortcommit 9071648
+%global commit b446bce1fc5940cb9c080522084ae8011a1f4940
+%global shortcommit b446bce
 
 Name:           treeland
 Version:        0.12.6
-Release:        1.20261224git%{shortcommit}%{?dist}
+Release:        2.20261224git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -46,7 +46,7 @@ BuildRequires:  cmake(Dtk6Declarative)
 BuildRequires:  cmake(Dtk6SystemSettings)
 BuildRequires:  cmake(DDM) >= 0.5.0
 BuildRequires:  pkgconfig(dde-wlroots) >= 0.20.2
-BuildRequires:  dde-wlroots-devel >= 0.20.2-12
+BuildRequires:  dde-wlroots-devel >= 0.20.2-13
 BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
 BuildRequires:  pkgconfig(libseat) >= 0.2.0
 BuildRequires:  pkgconfig(libudev)
@@ -197,6 +197,17 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Thu Dec 24 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-2.20261224gitb446bce
+- Revert the unknownSamples fail-closed regression so output passes with
+  custom QSGRenderNodes are not abandoned (restoring wallpaper, Xwayland
+  and shell rendering), and restore arbitrary QSGRenderNode backdrop
+  damage classification.
+- Report the exact wlroots-enabled instance extensions to the adopted
+  QVulkanInstance, release retired capture targets on failure paths,
+  complete splash-skip handling for unavailable configs, and add output
+  pass and backdrop regression tests.
+- Rebuild against dde-wlroots 0.20.2-13.
+
 * Thu Dec 24 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-1.20261224git9071648
 - Fix the host Treeland crash in WOutputRenderWindow::prepareTextureSampling:
   CursorTextureProvider now forwards the virtual hasTexture() to its proxy
