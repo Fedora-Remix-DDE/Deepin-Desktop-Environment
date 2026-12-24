@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit b446bce1fc5940cb9c080522084ae8011a1f4940
-%global shortcommit b446bce
+%global commit 8cd305b6cf9f33bf1eeb3187c69d82ee772f1f93
+%global shortcommit 8cd305b
 
 Name:           treeland
 Version:        0.12.6
-Release:        2.20261224git%{shortcommit}%{?dist}
+Release:        1.20261225git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -46,7 +46,7 @@ BuildRequires:  cmake(Dtk6Declarative)
 BuildRequires:  cmake(Dtk6SystemSettings)
 BuildRequires:  cmake(DDM) >= 0.5.0
 BuildRequires:  pkgconfig(dde-wlroots) >= 0.20.2
-BuildRequires:  dde-wlroots-devel >= 0.20.2-13
+BuildRequires:  dde-wlroots-devel >= 0.20.2-11
 BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
 BuildRequires:  pkgconfig(libseat) >= 0.2.0
 BuildRequires:  pkgconfig(libudev)
@@ -197,6 +197,17 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-1.20261225git8cd305b
+- Restore the verified pre-audit Treeland tree and amend the
+  CursorTextureProvider sampling crash fix into the Vulkan backend commit:
+  hasTexture() forwards through the cursor surface proxy, stale proxies are
+  cleared when switching back to image cursors, and prepareTextureSampling()
+  validates and caches the effective QSGTexture, QRhiTexture and wlroots
+  texture before dereferencing them.
+- Drop the section 40 Vulkan specification/damage rewrite and its associated
+  QML changes, which introduced desktop first-frame rendering regressions.
+- Rebuild against dde-wlroots 0.20.2-14 (ca4ef69).
+
 * Thu Dec 24 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-2.20261224gitb446bce
 - Revert the unknownSamples fail-closed regression so output passes with
   custom QSGRenderNodes are not abandoned (restoring wallpaper, Xwayland

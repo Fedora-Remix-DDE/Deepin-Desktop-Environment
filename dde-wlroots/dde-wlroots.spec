@@ -1,10 +1,10 @@
-%global commit 29d22e79672d154f0c5f376998401e9bbc4f90b2
-%global shortcommit 29d22e7
+%global commit ca4ef693b7dbb506d59e0adc88e2a3c378d1a54c
+%global shortcommit ca4ef69
 %global debug_package %{nil}
 
 Name:           dde-wlroots
 Version:        0.20.2
-Release:        13.20261224git%{shortcommit}%{?dist}
+Release:        14.20261225git%{shortcommit}%{?dist}
 Summary:        Static wlroots build for Treeland and Waylib
 License:        MIT AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-Remix-DDE/dde-wlroots-enhanced
@@ -87,6 +87,12 @@ build Treeland and Waylib.  There is no dde-wlroots shared library.
 %{_libdir}/pkgconfig/dde-wlroots.pc
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-14.20261225gitca4ef69
+- Restore the pre-audit ca4ef69 Vulkan renderer tree after the section 40
+  specification/synchronization rewrite caused desktop rendering regressions.
+- Keep the sampleable render-buffer and Qt Quick texture-sync bridge
+  baseline that the restored Treeland tree is built and tested against.
+
 * Thu Dec 24 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-13.20261224git29d22e7
 - Distribute the Vulkan specification, synchronization and lifetime
   fixes into their respective Vulkan commits and restore the independent
