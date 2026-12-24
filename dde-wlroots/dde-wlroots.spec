@@ -1,10 +1,10 @@
-%global commit ca4ef693b7dbb506d59e0adc88e2a3c378d1a54c
-%global shortcommit ca4ef69
+%global commit 295b0b67e045335e7514dc024792414685ef028c
+%global shortcommit 295b0b6
 %global debug_package %{nil}
 
 Name:           dde-wlroots
 Version:        0.20.2
-Release:        14.20261225git%{shortcommit}%{?dist}
+Release:        15.20261225git%{shortcommit}%{?dist}
 Summary:        Static wlroots build for Treeland and Waylib
 License:        MIT AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-Remix-DDE/dde-wlroots-enhanced
@@ -87,6 +87,25 @@ build Treeland and Waylib.  There is no dde-wlroots shared library.
 %{_libdir}/pkgconfig/dde-wlroots.pc
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-15.20261225git295b0b6
+- Re-apply the audited Vulkan specification, synchronization and lifetime
+  fixes on top of the verified ca4ef69 baseline, distributed back into the
+  render-pass hazard, Qt device/instance feature and texture-sync bridge
+  commits. Keep the client DMA-BUF GENERAL layout assumption and existing
+  ownership model instead of the content-discarding first-acquire rewrite.
+- Set explicit signal stage masks and wait producer fences on the stage
+  submission before ownership acquire barriers; commit layout/ownership and
+  timeline points only after successful submission, with rollback, semaphore
+  and staging cleanup on failure.
+- Harden DMA-BUF fence export/import, disjoint dedicated allocation, borrowed
+  descriptor cleanup, plane-count and damage bounds validation, color-transform
+  lifetime/LUT teardown, device feature/extension probing and the enabled
+  instance-extension query used by QVulkanInstance adoption.
+- Fall back to blocking stage uploads when the Qt async bridge is disabled,
+  clear qt_content_synced on aborted/failed sync batches, treat signaled
+  SYNC_FD exports (-1) as complete, and wait for queue idle before destroying
+  render buffers shared with Qt/QRhi submissions.
+
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-14.20261225gitca4ef69
 - Restore the pre-audit ca4ef69 Vulkan renderer tree after the section 40
   specification/synchronization rewrite caused desktop rendering regressions.

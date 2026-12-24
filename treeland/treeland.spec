@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 8cd305b6cf9f33bf1eeb3187c69d82ee772f1f93
-%global shortcommit 8cd305b
+%global commit 803c90a7ac9752eeeddee8a61298de991b43e1be
+%global shortcommit 803c90a
 
 Name:           treeland
 Version:        0.12.6
-Release:        1.20261225git%{shortcommit}%{?dist}
+Release:        2.20261225git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -46,7 +46,7 @@ BuildRequires:  cmake(Dtk6Declarative)
 BuildRequires:  cmake(Dtk6SystemSettings)
 BuildRequires:  cmake(DDM) >= 0.5.0
 BuildRequires:  pkgconfig(dde-wlroots) >= 0.20.2
-BuildRequires:  dde-wlroots-devel >= 0.20.2-11
+BuildRequires:  dde-wlroots-devel >= 0.20.2-15
 BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
 BuildRequires:  pkgconfig(libseat) >= 0.2.0
 BuildRequires:  pkgconfig(libudev)
@@ -197,6 +197,22 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-2.20261225git803c90a
+- Merge the pointer implicit-grab fix and cursor enter-serial validation into
+  one seat commit.
+- Harden the Vulkan/QRhi and QML paths without reintroducing the
+  unknownSamples or render-node damage regressions: treat signaled frame-fence
+  SYNC_FD exports (-1) as complete, retain caller-owned capture buffers through
+  deferred Vulkan retirement, match Qt/wlroots device and queue state before
+  barriers, report the exact enabled instance extensions, fail closed on
+  software/GPU renderer conflicts and 10-bit copy mismatches, keep QPointer
+  context on blitter callbacks, and cache the damage clear pipeline by
+  serialized render-pass format.
+- Render client-controlled titles and appIds as plain text, validate and bound
+  appId configuration caches, avoid the DTK Vulkan mask crash path in the lock
+  screen hint label, and connect sceneGraphError for all renderer backends.
+- Rebuild against dde-wlroots 0.20.2-15 (295b0b6).
+
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-1.20261225git8cd305b
 - Restore the verified pre-audit Treeland tree and amend the
   CursorTextureProvider sampling crash fix into the Vulkan backend commit:

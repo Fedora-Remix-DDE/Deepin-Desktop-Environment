@@ -10,14 +10,16 @@ Spec: `dde-wlroots.spec`
 > repository. The fork carries the Fedora compatibility changes below and is
 > pinned by commit in the spec.
 
-Pinned commit: `ca4ef693b7dbb506d59e0adc88e2a3c378d1a54c` (`ca4ef69`),
-packaged as `dde-wlroots 0.20.2-14.20261225gitca4ef69`.
+Pinned commit: `295b0b67e045335e7514dc024792414685ef028c` (`295b0b6`),
+packaged as `dde-wlroots 0.20.2-15.20261225git295b0b6`.
 
 ## Fork delta
 
-Release 14 恢复到 §40 大规模 Vulkan 规范重写之前的 `ca4ef69` 基线，保留已验证可用的
-可采样 render buffer、Qt Quick 纹理同步桥接和帧时间线；撤销导致桌面首帧渲染回归的
-同步/ownership/layout 重写。CMake 和 pkg-config 仍使用 `0.20.2`。
+Release 15 在 §40 回归后恢复的 `ca4ef69` 基线之上，重新加入经复审的 Vulkan 合规、
+显式同步与资源生命周期修复，并按职责 amend 回 render-pass hazard、Qt 设备/实例特性、
+纹理同步桥接三个提交。保留“客户端 DMA-BUF producer 以 GENERAL 交出内容”的布局约定，
+不改写为可能丢弃首帧内容的 `UNDEFINED` 首次 acquire，也不重放共享 `VkImage` 的
+ownership 重构。CMake 和 pkg-config 仍使用 `0.20.2`。
 保留 Release 10 回移的 wlroots `40640950`，按客户端分别发布输出模式，修复副屏关闭期间有
 新客户端连接、重新启用时触发断言的问题。RPM 另行应用的两个补丁只处理构建兼容性。
 
@@ -26,6 +28,16 @@ Treeland needs:
 
 - per-client output mode publication when re-enabling a head or adding a mode;
 - optional sampleable render buffers and the Qt Quick texture-sync bridge;
+- explicit semaphore signal stage masks, producer-fence waits before the
+  ownership acquire barriers, post-submit state commits with timeline rollback,
+  color-transform lifetime and LUT teardown cleanup;
+- DMA-BUF fence export/import error paths, disjoint dedicated-memory handling,
+  borrowed descriptor cleanup, plane-count and pixel-write bounds validation;
+- queried timeline/synchronization2 and optional QRhi device features, plus the
+  enabled instance-extension query used by QVulkanInstance adoption;
+- blocking stage-upload fallback, sync-batch cleanup, signaled SYNC_FD export
+  handling, and queue-idle waits before destroying render buffers shared with
+  Qt/QRhi submissions;
 - DRM wait fences for cursor and libliftoff layer planes, plus a query
   for cursor `IN_FENCE_FD` support;
 - clearing the two-pass blend image on first use;

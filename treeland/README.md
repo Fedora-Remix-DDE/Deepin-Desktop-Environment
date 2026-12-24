@@ -9,8 +9,8 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `8cd305b6cf9f33bf1eeb3187c69d82ee772f1f93` (`8cd305b`),
-packaged as `treeland 0.12.6-1.20261225git8cd305b`.
+Pinned commit: `803c90a7ac9752eeeddee8a61298de991b43e1be` (`803c90a`),
+packaged as `treeland 0.12.6-2.20261225git803c90a`.
 
 The fork is rebased onto [`linuxdeepin/treeland` master (`50a0a7cb6`)](https://github.com/linuxdeepin/treeland/commit/50a0a7cb64283e8fda261efb459da8193393d472). Upstream text-input focus lifecycle, persistent input popups, F_CursorRect-gated popup placement and IM candidate panel repositioning are adopted directly; the local input-method additions cover seat keyboard-filter routing, session isolation and socket recovery, and caret/window geometry tracking across outputs.
 
@@ -50,12 +50,22 @@ The fork carries the Fedora/Treeland work that upstream does not have:
 - wl_pointer implicit-grab preservation across Qt hover changes and
   enter-serial validation for cursor-shape/`set_cursor` requests;
 - partial `ext-background-effect-v1` blur regions and cached Launchpad wallpaper effects;
-- the pre-audit Vulkan/QRhi baseline with the cursor-provider sampling crash
-  fix folded into `feat(vulkan): enhance the Vulkan backend`:
-  `CursorTextureProvider` forwards `hasTexture()` to its proxy, stale proxies
-  are cleared when switching back to image cursors, cursor provider cleanup
-  handles a missing window, and `prepareTextureSampling()` validates and
-  caches the effective `QSGTexture`/`QRhiTexture`/wlroots texture before use;
+- the cursor-provider sampling crash fix folded into
+  `feat(vulkan): enhance the Vulkan backend`: `CursorTextureProvider`
+  forwards `hasTexture()` to its proxy, stale proxies are cleared when
+  switching back to image cursors, cursor provider cleanup handles a missing
+  window, and `prepareTextureSampling()` validates and caches the effective
+  `QSGTexture`/`QRhiTexture`/wlroots texture before use;
+- audited Vulkan/QRhi and QML hardening in the tip commit: signaled frame-fence
+  SYNC_FD export handling, retained capture targets through deferred Vulkan
+  retirement, `n_ignore_locks` accounting for clientSamples, Qt/wlroots
+  device/queue validation, exact enabled instance extensions, fail-closed
+  software/GPU renderer conflicts and 10-bit copy mismatches, QPointer-context
+  blitter callbacks, serialized-format damage-clear pipeline cache, plain-text
+  rendering of client titles/appIds, bounded appId configuration caches, and
+  the lock-screen DTK Vulkan workaround;
+- the pointer implicit-grab fix and cursor enter-serial validation merged into
+  one `fix(seat)` commit;
 - explicit `qt6-qt5compat` runtime requirement for DTK QML effects;
 - CRTC mode resynchronisation after VT switches.
 
@@ -76,6 +86,6 @@ embedded SVG rather than leaving the greeter logo blank.
 
 The bundled Waylib requires Qt 6.12 or newer, including the Qt Quick and Qt GUI
 private development packages. Treeland also builds against `dde-wlroots-devel >=
-0.20.2-11` and the DTK declarative/system settings modules. The spec uses
+0.20.2-15` and the DTK declarative/system settings modules. The spec uses
 `pkgconfig(udev)` to locate the backlight helper and rules directory. DDM starts
 Treeland for the greeter and the user session.
