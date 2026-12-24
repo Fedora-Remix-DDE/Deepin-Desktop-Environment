@@ -9,10 +9,10 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `772649031f969b90630bb46947c1a8b54ef61761` (`7726490`),
-packaged as `treeland 0.12.6-0.20261223git7726490`.
+Pinned commit: `e77dfcbd218e082ecaf07bfd4a61c8e7e460dfb8` (`e77dfcb`),
+packaged as `treeland 0.12.6-0.20261224gite77dfcb`.
 
-The fork is rebased onto [`linuxdeepin/treeland` 0.12.6 (`3d5d644a1`)](https://github.com/linuxdeepin/treeland/commit/3d5d644a152a6c4aff44c6540dcc95fc9482b127).
+The fork is rebased onto [`linuxdeepin/treeland` master (`50a0a7cb6`)](https://github.com/linuxdeepin/treeland/commit/50a0a7cb64283e8fda261efb459da8193393d472). Upstream text-input focus lifecycle, persistent input popups, F_CursorRect-gated popup placement and IM candidate panel repositioning are adopted directly; the local input-method additions cover seat keyboard-filter routing, session isolation and socket recovery, and caret/window geometry tracking across outputs.
 
 ## Fork delta
 
@@ -38,7 +38,9 @@ The fork carries the Fedora/Treeland work that upstream does not have:
   oversized popup bounds and classification of untyped transient menus;
 - fractional DPI handling for Electron/Chromium via XSETTINGS
   `Gdk/UnscaledDPI`;
-- input-method key routing, popup placement and IME reconnection;
+- input-method seat keyboard-filter routing, session isolation, IME socket
+  reconnection and caret/window geometry tracking across outputs, on top of
+  upstream text-input and input-popup lifecycle fixes;
 - Show Desktop cancellation scoped to the windows it hid, with activation
   revalidation when modal dialogs or focus owners change;
 - pointer-drag hover/release handling and drag-icon teardown tied to

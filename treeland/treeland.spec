@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 772649031f969b90630bb46947c1a8b54ef61761
-%global shortcommit 7726490
+%global commit e77dfcbd218e082ecaf07bfd4a61c8e7e460dfb8
+%global shortcommit e77dfcb
 
 Name:           treeland
 Version:        0.12.6
-Release:        0.20261223git%{shortcommit}%{?dist}
+Release:        0.20261224git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -196,6 +196,14 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Thu Dec 24 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-0.20261224gite77dfcb
+- Rebase onto upstream Treeland master 50a0a7cb6. Adopt the upstream
+  text-input focus lifecycle, persistent input popup reparenting,
+  F_CursorRect-gated popup placement and IM candidate panel repositioning.
+- Adopt the shared protocol/integration test helpers and single-output
+  startup seeding, and keep the local input-method key routing, session
+  recovery, cross-screen caret tracking and treeland-debug log streaming.
+
 * Wed Dec 23 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-0.20261223git7726490
 - Rebase onto Treeland 0.12.6 and use its Qt Quick damage tracking and output
   scheduling, with QRhi adaptations for Qt 6.12.
