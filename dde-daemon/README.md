@@ -31,6 +31,38 @@ system `dde-api-dev`, so it does not hit the stale pin.  The patch points
 the module at the dde-api 6.3.0 tag commit (`f37d43e22828`) and updates the
 two `go.sum` lines.
 
+### Patch2: [`03-bluetooth-headset-input.patch`](03-bluetooth-headset-input.patch)
+
+上游 PR：<https://github.com/linuxdeepin/dde-daemon/pull/1365>
+
+WirePlumber 0.5 通过 `bluez_input.<device>` loopback 虚拟源暴露蓝牙耳机麦克风，
+但 PipeWire-Pulse 不会给该虚拟源上报端口，而 dde-daemon 的输入切换、ready 判断和
+控制中心活动端口显示都依赖声卡输入端口。补丁从声卡当前 profile 派生 BlueZ source
+的端口列表和 `ActivePort`（例如 `headset-input`），并在 profile 变化时刷新。
+同时修复 `SetBluetoothAudioMode()` 成功切换 profile 后仍返回错误的问题，并补充
+对应单元测试。
+
+WirePlumber 0.5 exposes the Bluetooth headset microphone through a
+`bluez_input.<device>` loopback source with no per-source ports, while
+dde-daemon's input switching and readiness checks expect the card's input
+port. The patch derives the BlueZ source's ports/active port from the
+card's active profile and refreshes them on profile changes. It also stops
+`SetBluetoothAudioMode()` from returning an error after a successful
+profile switch, and adds a unit test.
+
+### WirePlumber configuration: [`bluetooth-autoswitch-off.conf`](bluetooth-autoswitch-off.conf)
+
+安装到 `/etc/wireplumber/wireplumber.conf.d/bluetooth-autoswitch-off.conf`，关闭
+WirePlumber 的蓝牙 profile 自动切换（与 Deepin 的 wireplumber 包自带配置一致）。
+否则 WirePlumber 会在采集流结束后自动把耳机切回 A2DP，并与 dde-daemon 的手动
+profile/端口切换互相冲突。
+
+Installed to `/etc/wireplumber/wireplumber.conf.d/bluetooth-autoswitch-off.conf`
+to disable WirePlumber's Bluetooth profile auto-switching, matching Deepin's
+own WirePlumber package configuration. Otherwise WirePlumber restores A2DP
+after capture stops and conflicts with dde-daemon's manual profile/port
+switching.
+
 ## Build notes
 
 **打包修复 / RPM integration:** 从 6.3.0-2 起，spec 安装上游 `debian/dde-daemon.tmpfiles`，

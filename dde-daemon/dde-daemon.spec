@@ -2,14 +2,16 @@
 
 Name:           dde-daemon
 Version:        6.3.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Daemon handling the DDE session settings
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-daemon
 Source0:        %{url}/archive/%{version}/dde-daemon-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-daemon/01-skip-policy-regeneration.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-daemon/02-dde-api-6.3-wayland.patch
+Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-daemon/03-bluetooth-headset-input.patch
 Source1:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-daemon/90-dde-daemon.preset
+Source2:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-daemon/bluetooth-autoswitch-off.conf
 
 BuildRequires:  golang
 BuildRequires:  gcc
@@ -74,6 +76,7 @@ export GOFLAGS="-mod=mod"
 export GOPATH=%{_builddir}/gopath
 %make_install BUILD_TAGS=noscheduler GOBUILD_OPTIONS=
 install -Dm644 %{SOURCE1} %{buildroot}%{_presetdir}/90-dde-daemon.preset
+install -Dm644 %{SOURCE2} %{buildroot}%{_sysconfdir}/wireplumber/wireplumber.conf.d/bluetooth-autoswitch-off.conf
 # The system daemon runs with ProtectSystem=strict.  Create the cache
 # directories before it starts so the ReadWritePaths= bind mounts take
 # effect; otherwise custom wallpapers and avatars cannot be written.
@@ -115,6 +118,8 @@ rm -f  %{buildroot}%{_unitdir}/dde-greeter-setter.service
 %config(noreplace) %{_sysconfdir}/pam.d/deepin-auth-keyboard
 %config(noreplace) %{_sysconfdir}/deepin/
 %config(noreplace) %{_sysconfdir}/pulse/daemon.conf.d/
+%dir %{_sysconfdir}/wireplumber/wireplumber.conf.d
+%config(noreplace) %{_sysconfdir}/wireplumber/wireplumber.conf.d/bluetooth-autoswitch-off.conf
 %{_unitdir}/dde-backlight-helper.service
 %{_unitdir}/dde-system-daemon.service
 %{_tmpfilesdir}/dde-daemon.conf
@@ -138,6 +143,14 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 
 %changelog
+* Thu Dec 24 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-2
+- Fix Bluetooth headset microphone switching with WirePlumber 0.5:
+  derive the card input port for WirePlumber's bluez_input loopback source
+  and disable WirePlumber's Bluetooth profile auto-switching via a
+  wireplumber.conf.d drop-in, matching Deepin's own configuration.
+- Stop returning a bogus error from SetBluetoothAudioMode after a successful
+  profile change.
+
 * Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-1
 - Update to 6.3.1.
 

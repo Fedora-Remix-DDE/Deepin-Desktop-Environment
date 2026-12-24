@@ -1,0 +1,248 @@
+From a77788d6d06f9c56a9052a21651885172259bf42 Mon Sep 17 00:00:00 2001
+From: LFRon <ronforever@outlook.com>
+Date: Thu, 24 Dec 2026 16:48:34 +0800
+Subject: [PATCH] fix(audio1): support Bluetooth headset input with WirePlumber
+ loopback source
+
+WirePlumber 0.5 exposes the Bluetooth headset microphone through a bluez_input.<device> loopback source, which has no PulseAudio ports. dde-daemon's input port switching, card readiness checks and the control center's active input port all rely on source.Ports, so selecting the headset microphone fails with "source not found".
+
+Derive the loopback source's ports and active port from the card's active profile, and refresh them when the card profile changes. Also stop returning an error from SetBluetoothAudioMode after a successful SetProfile call.
+---
+ audio1/audio.go        | 49 ++++++++++++++++++++++++++++++++++++++++-
+ audio1/audio_events.go |  1 +
+ audio1/audio_test.go   | 39 +++++++++++++++++++++++++++++++-
+ audio1/bluez_audio.go  |  9 +++++++-
+ audio1/source.go       | 50 +++++++++++++++++++++++++++++++++++++++++-
+ 5 files changed, 144 insertions(+), 4 deletions(-)
+
+diff --git a/audio1/audio.go b/audio1/audio.go
+index b43b7db..7c6cba0 100644
+--- a/audio1/audio.go
++++ b/audio1/audio.go
+@@ -941,6 +941,53 @@ func (a *Audio) SetPort(cardId uint32, portName string, direction int32) *dbus.E
+ 	return dbusutil.ToError(err)
+ }
+ 
++// getBlueZSourcePorts maps a Bluetooth loopback source to the card input
++// port(s) compatible with the current card profile.  WirePlumber's
++// bluez_input.<device> loopback source is the visible microphone, but
++// PipeWire-Pulse reports no ports on it, while dde-daemon's port model is
++// card-based.
++func (a *Audio) getBlueZSourcePorts(name string, cardId uint32) (ports []Port, activePort Port) {
++	if !isBluezSource(name) {
++		return nil, Port{}
++	}
++	card, err := a.cards.get(cardId)
++	if err != nil || card == nil || card.ActiveProfile == nil {
++		return nil, Port{}
++	}
++	for _, p := range card.Ports {
++		if p.Direction != pulse.DirectionSource {
++			continue
++		}
++		if !p.Profiles.Exists(card.ActiveProfile.Name) {
++			continue
++		}
++		port := toPort(p.PortInfo)
++		ports = append(ports, port)
++		if port.Name == "headset-input" {
++			activePort = port
++		}
++	}
++	if len(ports) > 0 && activePort.Name == "" {
++		activePort = ports[0]
++	}
++	return ports, activePort
++}
++
++// refreshBlueZSourcePorts re-syncs existing Bluetooth loopback sources after
++// a card profile change, even if PipeWire does not emit a source update.
++func (a *Audio) refreshBlueZSourcePorts(cardId uint32) {
++	a.mu.Lock()
++	sources := make([]*Source, 0, len(a.sources))
++	for _, source := range a.sources {
++		sources = append(sources, source)
++	}
++	a.mu.Unlock()
++
++	for _, source := range sources {
++		source.syncBlueZPorts(cardId)
++	}
++}
++
+ func (a *Audio) findSink(cardId uint32, activePortName string) *Sink {
+ 	for _, sink := range a.sinks {
+ 
+@@ -1857,7 +1904,7 @@ func (a *Audio) SetBluetoothAudioMode(mode string) *dbus.Error {
+ 	GetConfigKeeper().SetMode(card, a.defaultSink.ActivePort.Name, mode)
+ 	card.core.SetProfile(mode)
+ 
+-	return dbusutil.ToError(fmt.Errorf("%s cannot support %s mode", card.core.Name, mode))
++	return nil
+ }
+ 
+ func (a *Audio) setEnableAutoSwitchPort(value bool) {
+diff --git a/audio1/audio_events.go b/audio1/audio_events.go
+index 095efec..7b511c4 100644
+--- a/audio1/audio_events.go
++++ b/audio1/audio_events.go
+@@ -320,6 +320,7 @@ func (a *Audio) handleCardEvent(eventType int, idx uint32) {
+ 		logger.Debug("refresh card...")
+ 		GetPriorityManager().refreshPorts(a.cards)
+ 		GetPriorityManager().Save()
++		a.refreshBlueZSourcePorts(idx)
+ 		if a.checkCardIsReady(idx) {
+ 			a.switchPortAfterCardReady(idx)
+ 		}
+diff --git a/audio1/audio_test.go b/audio1/audio_test.go
+index a3bc438..d35ae73 100644
+--- a/audio1/audio_test.go
++++ b/audio1/audio_test.go
+@@ -1,4 +1,4 @@
+-// SPDX-FileCopyrightText: 2018 - 2022 UnionTech Software Technology Co., Ltd.
++// SPDX-FileCopyrightText: 2018-2026 UnionTech Software Technology Co., Ltd.
+ //
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ 
+@@ -50,3 +50,40 @@ func Test_isStrvEqual(t *testing.T) {
+ 	assert.Equal(t, isStrvEqual(str, str2), false)
+ 
+ }
++
++func TestGetBlueZSourcePorts(t *testing.T) {
++	ports := pulse.CardPortInfos{
++		{
++			PortInfo:  pulse.PortInfo{Name: "headset-input", Description: "headset mic", Available: pulse.AvailableTypeYes},
++			Direction: pulse.DirectionSource,
++			Profiles:  pulse.ProfileInfos2{{Name: "headset-head-unit", Available: 1}},
++		},
++		{
++			PortInfo:  pulse.PortInfo{Name: "headset-output", Description: "headset output", Available: pulse.AvailableTypeYes},
++			Direction: pulse.DirectionSink,
++			Profiles:  pulse.ProfileInfos2{{Name: "a2dp-sink", Available: 1}},
++		},
++	}
++	a := &Audio{cards: CardList{&Card{
++		Id:            89,
++		Name:          "OnePlus Buds Ace",
++		ActiveProfile: &Profile{Name: "headset-head-unit"},
++		Ports:         ports,
++	}}}
++
++	gotPorts, gotActive := a.getBlueZSourcePorts("bluez_input.08:12:87:15:56:3B", 89)
++	assert.Equal(t, []Port{{Name: "headset-input", Description: "headset mic", Available: 2}}, gotPorts)
++	assert.Equal(t, Port{Name: "headset-input", Description: "headset mic", Available: 2}, gotActive)
++
++	// An A2DP profile does not expose an input route.
++	a.cards[0].ActiveProfile = &Profile{Name: "a2dp-sink"}
++	gotPorts, gotActive = a.getBlueZSourcePorts("bluez_input.08:12:87:15:56:3B", 89)
++	assert.Empty(t, gotPorts)
++	assert.Equal(t, Port{}, gotActive)
++
++	// Monitor sources must not receive the card input port.
++	a.cards[0].ActiveProfile = &Profile{Name: "headset-head-unit"}
++	gotPorts, gotActive = a.getBlueZSourcePorts("bluez_output.08:12:87:15:56:3B.monitor", 89)
++	assert.Empty(t, gotPorts)
++	assert.Equal(t, Port{}, gotActive)
++}
+diff --git a/audio1/bluez_audio.go b/audio1/bluez_audio.go
+index 327b039..507eb45 100644
+--- a/audio1/bluez_audio.go
++++ b/audio1/bluez_audio.go
+@@ -1,4 +1,4 @@
+-// SPDX-FileCopyrightText: 2018 - 2022 UnionTech Software Technology Co., Ltd.
++// SPDX-FileCopyrightText: 2018-2026 UnionTech Software Technology Co., Ltd.
+ //
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ 
+@@ -32,6 +32,13 @@ func isBluezAudio(name string) bool {
+ 	return strings.Contains(strings.ToLower(name), "bluez")
+ }
+ 
++// WirePlumber exposes the Bluetooth headset microphone through a loopback
++// source named "bluez_input.<device>".  It is a virtual source on top of the
++// card's input route, so PipeWire-Pulse reports no per-source ports for it.
++func isBluezSource(name string) bool {
++	return isBluezAudio(name) && !strings.HasSuffix(name, ".monitor")
++}
++
+ /* 获取蓝牙声卡的模式(a2dp/headset) */
+ func (card *Card) BluezMode() string {
+ 	profileName := strings.ToLower(card.ActiveProfile.Name)
+diff --git a/audio1/source.go b/audio1/source.go
+index b8c46dd..9119d26 100644
+--- a/audio1/source.go
++++ b/audio1/source.go
+@@ -262,6 +262,48 @@ func (s *Source) GetMeter() (meter dbus.ObjectPath, busErr *dbus.Error) {
+ 	return meterPath, nil
+ }
+ 
++// syncBlueZPorts refreshes the synthetic ports of a Bluetooth loopback source
++// after the card's active profile changes.
++func (s *Source) syncBlueZPorts(cardId uint32) (portChanged bool) {
++	s.PropsMu.Lock()
++	if s.Card != cardId || !isBluezSource(s.Name) {
++		s.PropsMu.Unlock()
++		return false
++	}
++
++	newPorts, newActivePort := s.audio.getBlueZSourcePorts(s.Name, s.Card)
++	if len(newPorts) == 0 {
++		// The card no longer exposes an input route for this source.
++		if len(s.Ports) > 0 || s.ActivePort.Name != "" {
++			portChanged = true
++			s.setPropPorts(nil)
++			s.setPropActivePort(Port{})
++		}
++		s.PropsMu.Unlock()
++		return portChanged
++	}
++	if !portsEqual(s.Ports, newPorts) {
++		portChanged = true
++		logger.Debugf("bluez source %s ports changed from %v to %v", s.Name, s.Ports, newPorts)
++		s.setPropPorts(newPorts)
++	}
++	if s.ActivePort.Name != newActivePort.Name {
++		portChanged = true
++		logger.Debugf("bluez source %s active port changed from %s to %s", s.Name, s.ActivePort.Name, newActivePort.Name)
++		s.setPropActivePort(newActivePort)
++	}
++	s.PropsMu.Unlock()
++
++	if portChanged {
++		defaultSource := s.audio.defaultSource
++		if defaultSource != nil && defaultSource.Name == s.Name {
++			logger.Debugf("default source update bluez active port %s", newActivePort.Name)
++			s.audio.resumeSourceConfig(s)
++		}
++	}
++	return portChanged
++}
++
+ func (s *Source) getPath() dbus.ObjectPath {
+ 	return dbus.ObjectPath(dbusPath + "/Source" + strconv.Itoa(int(s.index)))
+ }
+@@ -317,13 +359,19 @@ func (s *Source) update(sourceInfo *pulse.Source) (portChanged bool) {
+ 	s.setPropBalance(newBalance)
+ 
+ 	newPorts := toPorts(sourceInfo.Ports)
++	newActivePort := toPort(sourceInfo.ActivePort)
++	if len(newPorts) == 0 && isBluezSource(s.Name) {
++		// The Bluetooth loopback source has no PulseAudio ports.  Derive the
++		// input port from the card profile so port-based switching and the
++		// control center's active-input state keep working.
++		newPorts, newActivePort = s.audio.getBlueZSourcePorts(s.Name, s.Card)
++	}
+ 	if !portsEqual(s.Ports, newPorts) {
+ 		portChanged = true
+ 		logger.Debugf("source %s ports changed from %v to %v", s.Name, s.Ports, newPorts)
+ 		s.setPropPorts(newPorts)
+ 	}
+ 
+-	newActivePort := toPort(sourceInfo.ActivePort)
+ 	if s.ActivePort.Name != newActivePort.Name {
+ 		portChanged = true
+ 		logger.Debugf("source %s active port changed from %s to %s", s.Name, s.ActivePort.Name, newActivePort.Name)
+-- 
+2.56.1
+
