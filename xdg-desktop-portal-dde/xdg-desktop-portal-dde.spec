@@ -1,10 +1,10 @@
-%global commit 3aed33a70322ab6f9c09d06ee37eb2412cd8d899
-%global shortcommit 3aed33a7
+%global commit 8b28ba86ce2d72c63b051cfcf97451971df4ee99
+%global shortcommit 8b28ba86
 %global debug_package %{nil}
 
 Name:           xdg-desktop-portal-dde
 Version:        6.3.2
-Release:        2.20261225git%{shortcommit}%{?dist}
+Release:        3.20261226git%{shortcommit}%{?dist}
 Summary:        Deepin backend implementation for xdg-desktop-portal
 License:        LGPL-3.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced
@@ -88,6 +88,13 @@ applications.
 %{_datadir}/dsg/icons/portal-screencast.dci
 
 %changelog
+* Sat Dec 26 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-3.20261226git8b28ba86
+- Forward gtk-im-module through the Settings portal so GTK 4 on Wayland
+  selects its Wayland text-input backend instead of falling back to the
+  built-in "simple" module, restoring input methods in GTK 4 applications.
+- Keep the native DDE appearance reliability fixes and update the fork pin
+  to 8b28ba86.
+
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-2.20261225git3aed33a7
 - Fix a compile error in the settings service by making the session bus
   connection mutable before calling QDBusConnection::connect().

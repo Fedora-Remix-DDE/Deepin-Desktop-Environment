@@ -10,8 +10,8 @@ Spec: `xdg-desktop-portal-dde.spec`
 > `linuxdeepin/xdg-desktop-portal-dde` repository. The fork is pinned by
 > commit in the spec.
 
-Pinned commit: `3aed33a70322ab6f9c09d06ee37eb2412cd8d899` (`3aed33a7`),
-packaged as `xdg-desktop-portal-dde 6.3.2-2.20261225git3aed33a7`.
+Pinned commit: `8b28ba86ce2d72c63b051cfcf97451971df4ee99` (`8b28ba86`),
+packaged as `xdg-desktop-portal-dde 6.3.2-3.20261226git8b28ba86`.
 The fork is rebased onto upstream `6.3.2` (`8fac284`) and keeps the upstream
 `RemoteDesktop` portal and `Settings` GSettings passthrough.
 
@@ -32,27 +32,31 @@ runtime dependency on `gsettings-desktop-schemas`.
 `dde-portals.conf` selects DDE as the default backend. Upstream 6.3.2 exposes
 `org.gnome.desktop.interface` and `org.gnome.desktop.wm.preferences` settings
 from GSettings, and `dde-appearance` 6.3.2 synchronizes DDE appearance into
-those keys. The fork additionally keeps DDE native appearance authoritative
-for `org.freedesktop.appearance` `color-scheme`/`accent-color`, coalesces
-palette updates, handles appearance service replacements and Treeland
-appearance removal asynchronously, handles empty `ReadAll` filters and
-malformed protocol values, splits colon-separated `XDG_CURRENT_DESKTOP`, and
-exports the Notification portal in the Wayland session.
+those keys. The fork additionally forwards `org.gnome.desktop.interface` `gtk-im-module`
+so GTK 4 on Wayland does not fall back to the built-in `simple` module when
+the settings portal omits the key (restoring input methods in GTK 4 apps),
+keeps DDE native appearance authoritative for `org.freedesktop.appearance`
+`color-scheme`/`accent-color`, coalesces palette updates, handles appearance
+service replacements and Treeland appearance removal asynchronously, handles
+empty `ReadAll` filters and malformed protocol values, splits colon-separated
+`XDG_CURRENT_DESKTOP`, and exports the Notification portal in the Wayland
+session.
 
 The fork no longer maintains a second direct `xdg-desktop-portal-gtk` query
 bridge; GTK settings follow the upstream GSettings passthrough path.
 
 ## 源码分支修复 / Source delta
 
-以下改动来自固定在 [`3aed33a7`](https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced/commit/3aed33a70322ab6f9c09d06ee37eb2412cd8d899)
+以下改动来自固定在 [`8b28ba86`](https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced/commit/8b28ba86ce2d72c63b051cfcf97451971df4ee99)
 的源码分支，spec 没有另加补丁：
 
 - 保留上游 6.3.2 的 RemoteDesktop portal，并补齐本地录屏重写与它的兼容接口
   （`Stream::output`、`AbstractPipeWireStream::captureSize()`、同步的
   `startStreamingOutput`/`stopStreaming(uint)` 兼容入口），保持录屏会话行为一致。
-- 保留上游 6.3.2 的 GSettings Settings 透传和 `dde-appearance` 同步；仅保留本地的
-  原生外观可靠性修复、服务重启/延迟回复处理、空 `ReadAll` 过滤、Treeland 协议移除
-  回退和 Wayland Notification 导出。
+- 保留上游 6.3.2 的 GSettings Settings 透传和 `dde-appearance` 同步，并透传
+  `gtk-im-module`，避免 GTK4 Wayland 应用因 portal 缺少该键而回退到内置
+  `simple` 模块导致输入法完全失效；仅保留本地的原生外观可靠性修复、服务重启/延迟回复
+  处理、空 `ReadAll` 过滤、Treeland 协议移除回退和 Wayland Notification 导出。
 - 截图授权流程、混合 DPI/分数缩放截图、XWayland 截图与 PipeWire 录屏格式协商、
   sealed memfd、帧事务、源选择和会话生命周期修复。
 - `ListShortcuts` 过滤已失效的历史绑定，避免 Chromium/Electron 应用重新登录后跳过注册。
