@@ -1,9 +1,9 @@
-%global commit ebb8ed3571a4f25b6e8361089e2fff1084d77ce1
-%global shortcommit ebb8ed3
+%global commit f213fe0020b514ae9719faf378ff043004a3bcc8
+%global shortcommit f213fe0
 
 Name:           dde-clipboard
-Version:        6.2.0
-Release:        0.1.20261216git%{shortcommit}%{?dist}
+Version:        6.2.1
+Release:        0.1.20261225git%{shortcommit}%{?dist}
 Summary:        Clipboard history service for DDE
 License:        GPL-3.0-or-later
 URL:            https://github.com/LFRon/dde-clipboard-fix
@@ -70,6 +70,10 @@ clipboard plugin.
 %{_userunitdir}/dde-clipboard-daemon.service
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.2.1-0.1.20261225gitf213fe0
+- Follow the rebased LFRon fix/screenshot-copy branch at f213fe0, now
+  based on upstream 6.2.1 with the Xwayland non-blocking pipe fix.
+
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.2.0-0.1.20261216gitebb8ed3
 - Rebase the LFRon fix/screenshot-copy branch onto the upstream 6.2.0
   tag.  Upstream 6.2.0 only bumps the version, so the Xwayland
