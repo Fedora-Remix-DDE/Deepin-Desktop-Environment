@@ -1,10 +1,10 @@
-%global commit 295b0b67e045335e7514dc024792414685ef028c
-%global shortcommit 295b0b6
+%global commit 48a227602a90b8eb2337794436ff84ab7a11b877
+%global shortcommit 48a2276
 %global debug_package %{nil}
 
 Name:           dde-wlroots
 Version:        0.20.2
-Release:        15.20261225git%{shortcommit}%{?dist}
+Release:        16.20261225git%{shortcommit}%{?dist}
 Summary:        Static wlroots build for Treeland and Waylib
 License:        MIT AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-Remix-DDE/dde-wlroots-enhanced
@@ -87,6 +87,15 @@ build Treeland and Waylib.  There is no dde-wlroots shared library.
 %{_libdir}/pkgconfig/dde-wlroots.pc
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-16.20261225git48a2276
+- Rebase onto linuxdeepin/dde-wlroots bb17fc4d (0.20.2.3 plus the XWayland
+  allowed-actions API): adopt wlr_xwayland_surface_set_allowed_actions,
+  _NET_WM_ALLOWED_ACTIONS publishing, action atoms in _NET_SUPPORTED,
+  unchanged-mask skipping and override-redirect property removal.
+- Keep all 10 local renderer/output/seat/XWayland commits; git range-diff
+  verified every patch unchanged. Rebuild dde-wlroots locally (331/331
+  targets) and verify the Fedora pixman and PNP-ID patches apply cleanly.
+
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-15.20261225git295b0b6
 - Re-apply the audited Vulkan specification, synchronization and lifetime
   fixes on top of the verified ca4ef69 baseline, distributed back into the

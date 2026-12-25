@@ -10,10 +10,18 @@ Spec: `dde-wlroots.spec`
 > repository. The fork carries the Fedora compatibility changes below and is
 > pinned by commit in the spec.
 
-Pinned commit: `295b0b67e045335e7514dc024792414685ef028c` (`295b0b6`),
-packaged as `dde-wlroots 0.20.2-15.20261225git295b0b6`.
+Pinned commit: `48a227602a90b8eb2337794436ff84ab7a11b877` (`48a2276`),
+packaged as `dde-wlroots 0.20.2-16.20261225git48a2276`.
 
 ## Fork delta
+
+Release 16 将仓库 rebase 到 `linuxdeepin/dde-wlroots` `bb17fc4d`（在
+`eefd0ce` / Debian 0.20.2.3 之上新增 `xwayland: add
+wlr_xwayland_surface_set_allowed_actions`），直接采用上游新增的
+`wlr_xwayland_surface_set_allowed_actions()`、`_NET_WM_ALLOWED_ACTIONS`
+发布、`_NET_SUPPORTED` action atoms、未变化 mask 跳过和
+override-redirect 属性清理；原有 10 个本地提交经 `git range-diff`
+核对补丁内容不变。
 
 Release 15 在 §40 回归后恢复的 `ca4ef69` 基线之上，重新加入经复审的 Vulkan 合规、
 显式同步与资源生命周期修复，并按职责 amend 回 render-pass hazard、Qt 设备/实例特性、
@@ -45,9 +53,9 @@ Treeland needs:
 - restoring stock pointer-grab replacement during drags (the popup-grab
   priority experiment was dropped in release 5 because it broke popup-based
   drop targets);
-- rebased onto `linuxdeepin/dde-wlroots` master `eefd0ce` (Debian 0.20.2.3), including
-  `_NET_WM_STATE` clearing and the ext-image-copy-capture/screencopy
-  pause/resume work.
+- rebased onto `linuxdeepin/dde-wlroots` master `bb17fc4d` (Debian 0.20.2.3
+  plus the XWayland allowed-actions API), retaining `_NET_WM_STATE` clearing
+  and the ext-image-copy-capture/screencopy pause/resume work.
 
 ## 补丁说明 / Patches
 
