@@ -1,6 +1,6 @@
 Name:           dde-file-manager
 Version:        6.7.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        File manager for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-file-manager
@@ -184,8 +184,6 @@ fi
 %{_datadir}/dsg/configs/org.deepin.dde.file-manager/
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/
 %{_datadir}/mime/packages/dtk-dci.xml
-%config(noreplace) %{_sysconfdir}/X11/Xsession.d/99dfm-dlnfs-automount
-%config(noreplace) %{_sysconfdir}/deepin/dde-file-manager/dfm-dlnfs-automount
 %config(noreplace) %{_sysconfdir}/udev/rules.d/
 %{_userunitdir}/dde-file-manager.service
 %{_userunitdir}/dde-session-initialized.target.wants/dde-file-manager.service
@@ -233,6 +231,10 @@ fi
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-trash/
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.7.0-3
+- Drop the obsolete dlnfs automount config entries from %files; upstream 6.7.0
+  removed the dlnfs automount scripts and Xsession config.
+
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.7.0-2
 - Require util-dfm-devel/util-dfm-search >= 1.4.7; dde-file-manager 6.7.0's
   smart-directory plugin uses APIs added in the util-dfm 1.4.7 release.
