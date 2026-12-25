@@ -1,6 +1,6 @@
 Name:           dde-file-manager
-Version:        6.6.15
-Release:        2%{?dist}
+Version:        6.7.0
+Release:        1%{?dist}
 Summary:        File manager for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-file-manager
@@ -11,8 +11,6 @@ Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/02e1bdb0b632479ff9d20479982c5abbba7abf84/dde-file-manager/0001-dpf-centralize-event-converter.patch
 Patch3:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-file-manager/03-install-scripts-as-programs.patch
 Patch4:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-file-manager/04-wayland-non-grabbing-completer-popup.patch
-Patch5:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-file-manager/05-map-renamed-efi-icons.patch
-Patch6:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-file-manager/06-accept-run-media-unmount-owner.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -234,6 +232,11 @@ fi
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-trash/
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.7.0-1
+- Update to 6.7.0.
+- Drop 05-map-renamed-efi-icons.patch and 06-accept-run-media-unmount-owner.patch;
+  both changes are merged upstream in 6.7.0.
+
 * Mon Dec 21 2026 mozixun <mozixun@fedoraproject.org> - 6.6.15-2
 - Map shared-mime-info's renamed EFI image MIME icons back to the legacy
   icon names shipped by deepin-icon-theme.  Raw disk images (.img) no longer

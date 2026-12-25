@@ -1,7 +1,7 @@
 # dde-file-manager packaging notes
 
-Upstream: https://github.com/linuxdeepin/dde-file-manager  
-Source used by this spec: direct linuxdeepin upstream (6.6.15)  
+Upstream: https://github.com/linuxdeepin/dde-file-manager
+Source used by this spec: direct linuxdeepin upstream (6.7.0)
 Spec: `dde-file-manager.spec`
 
 ## 补丁说明 / Patches
@@ -63,49 +63,14 @@ The address bar keeps keyboard focus even when IME input arrives before
 `lastInputDevice()` is available. The fix is local to DFM's Wayland path;
 X11 keeps its original popup behavior.
 
-### Patch5: [`05-map-renamed-efi-icons.patch`](05-map-renamed-efi-icons.patch)
+### 已并入上游 / Merged upstream in 6.7.0
 
-shared-mime-info 将磁盘镜像和 CD 镜像的规范 MIME 类型改名为
-`application/vnd.efi.img` / `application/vnd.efi.iso`，旧名仅保留为 alias；而
-`deepin-icon-theme` 仍以旧名 `application-x-raw-disk-image` /
-`application-x-cd-image` 提供图标。Qt 给出的 `iconName()` 是新名，直接查主题失败：`.img` 因为没有
-`<generic-icon>` 会回退到 `application-x-generic` 白色通用文件图标，`.iso`
-只能依赖 `media-optical` 通用设备图标。补丁在 DDE 的旧 MIME 图标兼容映射中
-把这两个新名映射回主题里的旧图标名，并在 `LocalFileIconProvider` 的兼容表中
-同步，恢复 deepin-icon-theme 为磁盘镜像/CD 镜像准备的专用图标。
+- `05-map-renamed-efi-icons.patch` 对应上游 `b0bdfa573 fix: map renamed EFI image MIME icons to legacy theme icons`，已在 6.7.0 中，补丁删除。
+- `06-accept-run-media-unmount-owner.patch` 对应上游 `16f604a77 fix: bypass polkit when unmounting own /run/media mount`，已在 6.7.0 中，补丁删除。
 
-shared-mime-info renamed the canonical raw-disk and CD image MIME types to
-`application/vnd.efi.img` / `application/vnd.efi.iso` and kept the old names
-only as aliases, while `deepin-icon-theme` still ships
-`application-x-raw-disk-image` / `application-x-cd-image`. Qt's `iconName()`
-returns the new name and theme lookup fails: `.img` falls back to
-`application-x-generic` (a generic white file), while `.iso` only gets the
-generic `media-optical` device icon. The patch maps the renamed MIME icon
-names back to the legacy theme names in DDE's compatibility map and mirrors
-the mapping in `LocalFileIconProvider`, restoring the dedicated disk/CD image
-icons from deepin-icon-theme.
-
-### Patch6: [`06-accept-run-media-unmount-owner.patch`](06-accept-run-media-unmount-owner.patch)
-
-`CommonMountHelper::checkAuthentication()` 的卸载免 polkit 分支只识别
-`/media/<user>/...`，但 Fedora 的 udisks2 默认把可移动介质挂载在
-`/run/media/<user>/...`。因此每次卸载/弹出 U 盘，DDE 都会先调用系统
-`MountControl.Unmount` 并因为路径不匹配而请求
-`org.deepin.Filemanager.MountController` 认证。补丁把匹配规则扩展到
-`/media` 和 `/run/media`，同时保留 canonical path 校验和挂载点 owner 的 UID
-比较；其他用户仍走 polkit。测试覆盖 `/media`、`/run/media` 本人绕过、
-其他用户走 polkit 以及非 canonical 路径拒绝。
-
-The polkit bypass for unmounting the caller's own mount in
-`CommonMountHelper::checkAuthentication()` only recognized
-`/media/<user>/...`, while Fedora's udisks2 mounts removable media under
-`/run/media/<user>/...`. Every DDE unmount/eject therefore called the
-system `MountControl.Unmount` first and requested
-`org.deepin.Filemanager.MountController` authorization because the path did
-not match. The patch accepts both `/media` and `/run/media` while keeping the
-canonical-path check and the mount-point owner UID comparison; other users
-still go through polkit. Tests cover own `/media` and `/run/media` paths,
-another user falling back to polkit, and non-canonical paths being rejected.
+The former Patch5 (`05-map-renamed-efi-icons.patch`) and Patch6
+(`06-accept-run-media-unmount-owner.patch`) were merged upstream in 6.7.0
+as `b0bdfa573` and `16f604a77` and were removed from this package.
 
 ## Build notes
 
