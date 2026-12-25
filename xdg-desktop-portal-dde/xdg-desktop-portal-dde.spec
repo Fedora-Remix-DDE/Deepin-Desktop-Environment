@@ -1,10 +1,10 @@
-%global commit 32e658d8ed1c67a3dbd385e8bdafc3eaa55e4cfb
-%global shortcommit 32e658d
+%global commit 3aed33a70322ab6f9c09d06ee37eb2412cd8d899
+%global shortcommit 3aed33a7
 %global debug_package %{nil}
 
 Name:           xdg-desktop-portal-dde
 Version:        6.3.2
-Release:        1.20261225git%{shortcommit}%{?dist}
+Release:        2.20261225git%{shortcommit}%{?dist}
 Summary:        Deepin backend implementation for xdg-desktop-portal
 License:        LGPL-3.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced
@@ -88,7 +88,11 @@ applications.
 %{_datadir}/dsg/icons/portal-screencast.dci
 
 %changelog
-* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1.20261225git32e658d
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-2.20261225git3aed33a7
+- Fix a compile error in the settings service by making the session bus
+  connection mutable before calling QDBusConnection::connect().
+
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1.20261225git3aed33a7
 - Rebase the Fedora Remix fork onto upstream 6.3.2 (8fac284) while keeping
   the upstream RemoteDesktop portal and GSettings Settings passthrough.
 - Preserve the local screenshot, screencast and GlobalShortcuts fixes and

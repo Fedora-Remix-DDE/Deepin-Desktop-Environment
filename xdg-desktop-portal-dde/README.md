@@ -10,8 +10,8 @@ Spec: `xdg-desktop-portal-dde.spec`
 > `linuxdeepin/xdg-desktop-portal-dde` repository. The fork is pinned by
 > commit in the spec.
 
-Pinned commit: `32e658d8ed1c67a3dbd385e8bdafc3eaa55e4cfb` (`32e658d`),
-packaged as `xdg-desktop-portal-dde 6.3.2-1.20261225git32e658d`.
+Pinned commit: `3aed33a70322ab6f9c09d06ee37eb2412cd8d899` (`3aed33a7`),
+packaged as `xdg-desktop-portal-dde 6.3.2-2.20261225git3aed33a7`.
 The fork is rebased onto upstream `6.3.2` (`8fac284`) and keeps the upstream
 `RemoteDesktop` portal and `Settings` GSettings passthrough.
 
@@ -44,7 +44,7 @@ bridge; GTK settings follow the upstream GSettings passthrough path.
 
 ## 源码分支修复 / Source delta
 
-以下改动来自固定在 [`32e658d`](https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced/commit/32e658d8ed1c67a3dbd385e8bdafc3eaa55e4cfb)
+以下改动来自固定在 [`3aed33a7`](https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced/commit/3aed33a70322ab6f9c09d06ee37eb2412cd8d899)
 的源码分支，spec 没有另加补丁：
 
 - 保留上游 6.3.2 的 RemoteDesktop portal，并补齐本地录屏重写与它的兼容接口
