@@ -1,6 +1,6 @@
 Name:           util-dfm
-Version:        1.4.6
-Release:        4%{?dist}
+Version:        1.4.7
+Release:        1%{?dist}
 Summary:        I/O, mount, burn and search libraries for DDE File Manager
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/util-dfm
@@ -119,6 +119,11 @@ This package contains development files for %{name}.
 %{_libdir}/libdfm6-search.so
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 1.4.7-1
+- Update to 1.4.7. This supplies the dfm-search APIs used by dde-file-manager
+  6.7.0: SearchEntryKind/entry-kind filters, SearchScope current-folder
+  search, and multiple time range filters.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 1.4.6-4
 - Rebuild against Qt 6.12.
 

@@ -1,6 +1,6 @@
 Name:           dde-file-manager
 Version:        6.7.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        File manager for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-file-manager
@@ -44,6 +44,7 @@ BuildRequires:  cmake(dfm6-io)
 BuildRequires:  cmake(dfm6-mount)
 BuildRequires:  cmake(dfm6-burn)
 BuildRequires:  cmake(dfm6-search)
+BuildRequires:  util-dfm-devel >= 1.4.7
 BuildRequires:  cmake(KF6SyntaxHighlighting)
 BuildRequires:  pkgconfig(dde-dock)
 BuildRequires:  pkgconfig(gio-2.0)
@@ -73,7 +74,7 @@ Requires:       udisks2-qt6
 Requires:       util-dfm-io
 Requires:       util-dfm-mount
 Requires:       util-dfm-burn
-Requires:       util-dfm-search
+Requires:       util-dfm-search >= 1.4.7
 Requires:       gvfs
 Requires:       gvfs-fuse
 # GVfs backends for the protocol device monitor (MTP/PTP/AFC) and the
@@ -232,6 +233,10 @@ fi
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-trash/
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.7.0-2
+- Require util-dfm-devel/util-dfm-search >= 1.4.7; dde-file-manager 6.7.0's
+  smart-directory plugin uses APIs added in the util-dfm 1.4.7 release.
+
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.7.0-1
 - Update to 6.7.0.
 - Drop 05-map-renamed-efi-icons.patch and 06-accept-run-media-unmount-owner.patch;

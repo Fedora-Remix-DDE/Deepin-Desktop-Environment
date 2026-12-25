@@ -74,6 +74,11 @@ as `b0bdfa573` and `16f604a77` and were removed from this package.
 
 ## Build notes
 
+Upstream 6.7.0's smart-directory plugin requires util-dfm 1.4.7 or newer
+for the new dfm-search `SearchEntryKind`/`setEntryKind`, `setSearchScope`
+and `setTimeRangeFilters` APIs. The spec requires `util-dfm-devel >= 1.4.7`
+at build time and `util-dfm-search >= 1.4.7` at runtime.
+
 The spec builds the framework, libraries, service plugins and desktop
 package. The AppImage thumbnail feature is intentionally disabled, not the
 AppImage MIME type itself.

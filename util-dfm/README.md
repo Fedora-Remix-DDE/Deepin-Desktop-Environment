@@ -1,7 +1,7 @@
 # util-dfm packaging notes
 
 Upstream: https://github.com/linuxdeepin/util-dfm  
-Source used by this spec: direct linuxdeepin upstream (1.4.6)  
+Source used by this spec: direct linuxdeepin upstream (1.4.7)  
 Spec: `util-dfm.spec`
 
 ## 补丁说明 / Patches
@@ -30,3 +30,10 @@ downstream builds query `pkg-config --libs dfm6-search`.
 
 The package provides the DFM search/burn libraries and the `dfm6-search` CMake
 package used by dde-grand-search.
+
+## 1.4.7 dependency note
+
+dde-file-manager 6.7.0's smart-directory plugin requires the dfm-search
+APIs added in util-dfm 1.4.7 (`SearchEntryKind`, `setEntryKind`,
+`setSearchScope`, and `setTimeRangeFilters`).  Build util-dfm 1.4.7 before
+dde-file-manager 6.7.0.
