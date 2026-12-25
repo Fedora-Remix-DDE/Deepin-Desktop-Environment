@@ -1,9 +1,9 @@
-%global commit f5becd343c65e5638c2a3eb8549ecca4e9635d28
-%global shortcommit f5becd3
+%global commit 8fe67756f95b34181c783adf6b87ec8e6eeb8566
+%global shortcommit 8fe6775
 
 Name:           dde-launchpad
-Version:        6.3.1
-Release:        2.20261223git%{shortcommit}%{?dist}
+Version:        6.3.2
+Release:        1.20261225git%{shortcommit}%{?dist}
 Summary:        Application launcher for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/Fedora-Remix-DDE/dde-launchpad-enhanced
@@ -62,6 +62,11 @@ launcher applet for DDE.
 %{_datadir}/deepin-log-viewer/deepin-log.conf.d/org.deepin.dde.launchpad.json
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1.20261225git8fe6775
+- Update to 6.3.2.
+- Rebase the fullscreen snapshot paging fix from f5becd3 onto upstream
+  6.3.2 (debfe1d) and pin commit 8fe6775.
+
 * Wed Dec 23 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-2.20261223gitf5becd3
 - Use Fedora fork commit f5becd3.
 - Slide cached fullscreen page snapshots instead of moving live QML pages.

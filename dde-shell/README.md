@@ -1,7 +1,7 @@
 # dde-shell packaging notes
 
 - Upstream: https://github.com/linuxdeepin/dde-shell
-- Source used by this spec: `Fedora-Remix-DDE/dde-shell-enhanced` branch `fix/crash`, rebased on upstream master `3e261f4d` and pinned at `578dc6bb`
+- Source used by this spec: `Fedora-Remix-DDE/dde-shell-enhanced` branch `fix/crash`, rebased on upstream master `875ba515` and pinned at `12ba465a`
 - Spec: `dde-shell.spec`
 
 ## 补丁说明 / Patches
@@ -37,14 +37,14 @@ Upstream 6.3.0 now sets `WA_TranslucentBackground` before
 `winId()` in `TreeLandDockWakeUpArea`, so the former
 `04-fix-hidden-dock-black-band.patch` is gone.
 
-**分支改动 / Fork delta:** `fix/crash`（`578dc6bb`）基于上游 master `3e261f4d`，
-包含 6.3.1 之后的修复，并额外处理：托盘弹出窗口销毁生命周期与任务栏应用菜单的
+**分支改动 / Fork delta:** `fix/crash`（`12ba465a`）基于上游 master `875ba515`，
+包含 6.3.2 及其后的 dock/OSD 修复，并额外处理：托盘弹出窗口销毁生命周期与任务栏应用菜单的
 面板窗口；OpenGL/X11 冗余 `/usr/include` 清理；托盘 surface 销毁时关闭弹窗；
 layer-shell 窗口重建与 configure 生命周期、插件 surface/XEmbed 回调生命周期、
 foreign toplevel 句柄空指针防护，以及托盘移除和弹窗/菜单/子窗口生命周期修复。
 这些改动尚未全部进入上游。
 
-The `fix/crash` branch (`578dc6bb`) is rebased onto upstream master `3e261f4d`
+The `fix/crash` branch (`12ba465a`) is rebased onto upstream master `875ba515` (6.3.2 plus post-tag dock/OSD fixes)
 and keeps local runtime fixes on top: safe tray popup/menu teardown, a proper
 panel window for the taskbar application menu, removal of the redundant
 `/usr/include` from OpenGL/X11 targets, tray popup close on surface

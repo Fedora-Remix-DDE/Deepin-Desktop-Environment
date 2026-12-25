@@ -1,10 +1,10 @@
 %global debug_package %{nil}
-%global commit 578dc6bbd18d9b12e6609e2baa0fa935c4395bb5
-%global shortcommit 578dc6bb
+%global commit 12ba465abad558dd1078e197e02cddfce9a7f343
+%global shortcommit 12ba465a
 
 Name:           dde-shell
-Version:        6.3.1
-Release:        2%{?dist}
+Version:        6.3.2
+Release:        1%{?dist}
 Summary:        DDE shell, dock and desktop plugin framework
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-shell
@@ -114,6 +114,11 @@ This package contains the dde-shell headers and CMake configuration.
 %{_libdir}/cmake/DDEShellDock/
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1
+- Update to 6.3.2.
+- Rebase fix/crash onto upstream master 875ba515 and pin commit 12ba465a.
+- Refresh 01-optional-examples.patch.
+
 * Wed Dec 23 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-2
 - Rebase fix/crash onto upstream master 3e261f4d and update the source
   repository to Fedora-Remix-DDE/dde-shell-enhanced.
