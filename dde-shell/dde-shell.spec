@@ -1,10 +1,10 @@
 %global debug_package %{nil}
-%global commit 12ba465abad558dd1078e197e02cddfce9a7f343
-%global shortcommit 12ba465a
+%global commit cad47e5064ac7143de672eafc811d6c90887d34c
+%global shortcommit cad47e50
 
 Name:           dde-shell
 Version:        6.3.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        DDE shell, dock and desktop plugin framework
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-shell
@@ -114,6 +114,11 @@ This package contains the dde-shell headers and CMake configuration.
 %{_libdir}/cmake/DDEShellDock/
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-2
+- Fix the generic taskbar icon rendering at DPR times the normal size under
+  fractional scaling by using application-x-desktop as the fallback instead
+  of the missing application-default-icon name.
+
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1
 - Update to 6.3.2.
 - Rebase fix/crash onto upstream master 875ba515 and pin commit 12ba465a.
