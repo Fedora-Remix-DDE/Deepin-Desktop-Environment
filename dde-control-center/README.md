@@ -1,7 +1,7 @@
 # dde-control-center packaging notes
 
 - Upstream: https://github.com/linuxdeepin/dde-control-center
-- Source used by this spec: direct linuxdeepin upstream (6.3.1)
+- Source used by this spec: direct linuxdeepin upstream (6.3.2)
 - Spec: `dde-control-center.spec`
 
 ## 补丁说明 / Patches
@@ -29,14 +29,15 @@ failure on Fedora, which lacks `deepin-desktop-ts-convert`.
 
 在 Treeland 下从 DTK 的 `DPlatformTheme` 读取并跟踪标准字体、等宽字体和字号。
 字体下拉框只响应用户选择，字号滑块跳过初始化和无效索引，避免打开页面就把配置改成首项。
-同一补丁还保留显示模式的原始刷新率，修复四舍五入后匹配不到当前选项、刷新率显示为空的问题。
+上游 6.3.2 已通过 `roundedRate()` 统一刷新率精度，因此补丁中原先修改
+`dccscreen.cpp` 的显示刷新率 hunk 已删除。
 
 On Treeland, the page reads and tracks both font families and the point
 size through DTK's `DPlatformTheme`. The selectors write only on user
 activation, and the size slider ignores initialization and invalid indices.
 Opening the page no longer overwrites the setting with the first item.
-The display page also keeps the unrounded mode rate so the current refresh
-rate matches the list instead of appearing blank.
+Upstream 6.3.2 now normalizes refresh-rate precision with `roundedRate()`, so
+the former `dccscreen.cpp` display hunk was removed from this patch.
 
 ## Build notes
 

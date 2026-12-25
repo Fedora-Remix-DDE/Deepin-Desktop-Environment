@@ -1,5 +1,5 @@
 Name:           dde-control-center
-Version:        6.3.1
+Version:        6.3.2
 Release:        1%{?dist}
 Summary:        Control center for the Deepin desktop environment
 License:        GPL-3.0-or-later
@@ -132,6 +132,11 @@ install -Dm644 %{SOURCE1} %{buildroot}%{_datadir}/dde-control-center/logo/fedora
 %{_libdir}/cmake/DdeControlCenter/
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1
+- Update to 6.3.2.
+- Refresh 03-treeland-font-state.patch without the display refresh-rate
+  hunk; upstream now normalizes refresh-rate precision with roundedRate().
+
 * Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-1
 - Update to 6.3.1.
 - Add pkgconfig(libcrypt) for the new security question helper and package

@@ -1,5 +1,5 @@
 Name:           deepin-service-manager
-Version:        6.3.1
+Version:        6.3.2
 Release:        1%{?dist}
 Summary:        Service manager framework for DDE
 License:        LGPL-3.0-or-later
@@ -70,6 +70,9 @@ This package contains libdeepin-qdbus-service development files.
 %systemd_postun_with_restart deepin-service-manager.service
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1
+- Update to 6.3.2.
+
 * Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-1
 - Update to 6.3.1.
 

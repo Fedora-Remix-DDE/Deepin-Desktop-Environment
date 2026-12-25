@@ -1,8 +1,8 @@
 %global debug_package %{nil}
 
 Name:           dde-daemon
-Version:        6.3.1
-Release:        2%{?dist}
+Version:        6.3.2
+Release:        1%{?dist}
 Summary:        Daemon handling the DDE session settings
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-daemon
@@ -143,6 +143,11 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1
+- Update to 6.3.2.
+- Rebase the Bluetooth headset input fix onto upstream master 9efba109
+  (6.3.2) and refresh 03-bluetooth-headset-input.patch.
+
 * Thu Dec 24 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-2
 - Fix Bluetooth headset microphone switching with WirePlumber 0.5:
   derive the card input port for WirePlumber's bluez_input loopback source

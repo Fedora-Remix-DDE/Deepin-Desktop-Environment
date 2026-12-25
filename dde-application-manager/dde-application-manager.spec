@@ -1,5 +1,5 @@
 Name:           dde-application-manager
-Version:        6.3.1
+Version:        6.3.2
 Release:        1%{?dist}
 Summary:        Application manager for the Deepin desktop environment
 License:        GPL-3.0-or-later
@@ -83,6 +83,9 @@ rm -f  %{buildroot}%{_datadir}/deepin/dde-application-manager/hooks.d/2-debFix.j
 %{_libdir}/cmake/DDEApplicationManager/
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1
+- Update to 6.3.2.
+
 * Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-1
 - Update to 6.3.1.
 

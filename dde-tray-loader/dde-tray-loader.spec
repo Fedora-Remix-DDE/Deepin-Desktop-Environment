@@ -1,5 +1,5 @@
 Name:           dde-tray-loader
-Version:        6.3.1
+Version:        6.3.2
 Release:        1%{?dist}
 Summary:        Tray plugin loader and dock plugins for DDE
 License:        LGPL-3.0-or-later
@@ -105,6 +105,9 @@ if [ -d %{buildroot}%{_prefix}/etc/dde-dock ]; then mv %{buildroot}%{_prefix}/et
 %{_libdir}/cmake/DdeDock/
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1
+- Update to 6.3.2.
+
 * Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-1
 - Update to 6.3.1.
 

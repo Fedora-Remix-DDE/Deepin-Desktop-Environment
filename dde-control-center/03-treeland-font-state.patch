@@ -1,15 +1,3 @@
-diff -Nur a/src/plugin-display/operation/dccscreen.cpp b/src/plugin-display/operation/dccscreen.cpp
---- a/src/plugin-display/operation/dccscreen.cpp	2026-12-10 17:35:06.000000000 +0800
-+++ b/src/plugin-display/operation/dccscreen.cpp	2026-12-13 19:43:30.949790157 +0800
-@@ -266,7 +266,7 @@
-     Resolution currentMode = monitor()->currentMode();
-     for (auto mode : monitor()->modeList()) {
-         if (mode.width() == currentMode.width() && mode.height() == currentMode.height()) {
--            double rate = qRound(mode.rate() * 100) / 100.0;
-+            const double rate = mode.rate();
-             if (!rateList.contains(rate)) {
-                 rateList.append(rate);
-             }
 diff -Nur a/src/plugin-personalization/operation/treelandworker.cpp b/src/plugin-personalization/operation/treelandworker.cpp
 --- a/src/plugin-personalization/operation/treelandworker.cpp	2026-12-10 17:35:06.000000000 +0800
 +++ b/src/plugin-personalization/operation/treelandworker.cpp	2026-12-13 19:43:16.406777280 +0800

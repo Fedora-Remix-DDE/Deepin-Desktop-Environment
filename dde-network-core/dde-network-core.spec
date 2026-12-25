@@ -1,5 +1,5 @@
 Name:           dde-network-core
-Version:        6.3.1
+Version:        6.3.2
 Release:        1%{?dist}
 Summary:        DDE network library, service and desktop plugins
 License:        GPL-3.0-or-later
@@ -134,6 +134,9 @@ The network tray plugin for the DDE dock.
 %{_datadir}/dde-dock/icons/dcc-setting/dcc-network.dci
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1
+- Update to 6.3.2.
+
 * Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-1
 - Update to 6.3.1.
 

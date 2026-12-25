@@ -1,7 +1,7 @@
 # dde-tray-loader packaging notes
 
 - Upstream: https://github.com/linuxdeepin/dde-tray-loader
-- Source used by this spec: direct linuxdeepin upstream (6.3.1)
+- Source used by this spec: direct linuxdeepin upstream (6.3.2)
 - Spec: `dde-tray-loader.spec`
 
 ## 补丁说明 / Patches

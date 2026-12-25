@@ -1,4 +1,4 @@
-From a77788d6d06f9c56a9052a21651885172259bf42 Mon Sep 17 00:00:00 2001
+From 9af307d03e2a93e9efafb46463a18d829ea5c326 Mon Sep 17 00:00:00 2001
 From: LFRon <ronforever@outlook.com>
 Date: Thu, 24 Dec 2026 16:48:34 +0800
 Subject: [PATCH] fix(audio1): support Bluetooth headset input with WirePlumber
