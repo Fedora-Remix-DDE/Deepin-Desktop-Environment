@@ -1,10 +1,10 @@
-%global commit 9deff600dfed26bb6c9d2339ccb804dc10a93ce3
-%global shortcommit 9deff60
+%global commit 32e658d8ed1c67a3dbd385e8bdafc3eaa55e4cfb
+%global shortcommit 32e658d
 %global debug_package %{nil}
 
 Name:           xdg-desktop-portal-dde
-Version:        6.3.0
-Release:        2.20261216git%{shortcommit}%{?dist}
+Version:        6.3.2
+Release:        1.20261225git%{shortcommit}%{?dist}
 Summary:        Deepin backend implementation for xdg-desktop-portal
 License:        LGPL-3.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced
@@ -40,11 +40,14 @@ BuildRequires:  pkgconfig(wayland-protocols)
 BuildRequires:  pkgconfig(wlr-protocols)
 BuildRequires:  pkgconfig(gbm)
 BuildRequires:  pkgconfig(libpipewire-0.3)
+BuildRequires:  pkgconfig(gsettings-qt6)
+BuildRequires:  pkgconfig(xkbcommon)
 BuildRequires:  dbus-daemon
 
 Requires:       xdg-desktop-portal >= 1.22.0
 Requires:       xdg-desktop-portal-gtk
 Requires:       dde-services >= 1.0.51
+Requires:       gsettings-desktop-schemas
 
 %description
 xdg-desktop-portal-dde provides the Deepin implementation of the
@@ -85,6 +88,14 @@ applications.
 %{_datadir}/dsg/icons/portal-screencast.dci
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1.20261225git32e658d
+- Rebase the Fedora Remix fork onto upstream 6.3.2 (8fac284) while keeping
+  the upstream RemoteDesktop portal and GSettings Settings passthrough.
+- Preserve the local screenshot, screencast and GlobalShortcuts fixes and
+  the native DDE appearance reliability fixes; drop the redundant direct
+  xdg-desktop-portal-gtk query bridge.
+- Build with gsettings-qt6 and xkbcommon and require gsettings-desktop-schemas.
+
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-2.20261216git9deff60
 - Rebase on upstream master 38fd782 and use native DDE Settings on Wayland
   and X11, with the Qt palette as a fallback.
