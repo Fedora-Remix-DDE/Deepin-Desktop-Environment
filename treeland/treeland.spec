@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 803c90a7ac9752eeeddee8a61298de991b43e1be
-%global shortcommit 803c90a
+%global commit 431a1b055be6681d062cac35771fbd63064a8113
+%global shortcommit 431a1b0
 
 Name:           treeland
 Version:        0.12.6
-Release:        2.20261225git%{shortcommit}%{?dist}
+Release:        3.20261225git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -197,6 +197,23 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-3.20261225git431a1b0
+- Harden client-triggered Wayland protocol resource lifetimes:
+  track non-owning wl_resource references with WlResourceDestroyWatcher in
+  keyboard-state-notify, input-manager, dde-shell, wallpaper and
+  personalization objects; ignore detached objects and skip them in lookup.
+- Assign wallpaper surfaces a real wlroots role object, destroy layer-shell
+  extension objects with their wl_surface, reject invalid capture masks with
+  source_failed(other), and guard capture selector/context lookups.
+- Ignore text-input-v1 activation on bare surfaces or seats without WSeat
+  instead of asserting, and fall back safely for xdg popups without a parent
+  wrapper.
+- Extend protocol tests for seat release, surface destruction, wallpaper role
+  lifecycle, invalid masks, bare text-input surfaces and extension cleanup.
+- Local/CI validation passed on GLES2 and Vulkan (110/110 CTest, Werror build,
+  Vulkan validation/sync validation, headless startup); no render hot path
+  changes.
+
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-2.20261225git803c90a
 - Merge the pointer implicit-grab fix and cursor enter-serial validation into
   one seat commit.

@@ -9,8 +9,8 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `803c90a7ac9752eeeddee8a61298de991b43e1be` (`803c90a`),
-packaged as `treeland 0.12.6-2.20261225git803c90a`.
+Pinned commit: `431a1b055be6681d062cac35771fbd63064a8113` (`431a1b0`),
+packaged as `treeland 0.12.6-3.20261225git431a1b0`.
 
 The fork is rebased onto [`linuxdeepin/treeland` master (`50a0a7cb6`)](https://github.com/linuxdeepin/treeland/commit/50a0a7cb64283e8fda261efb459da8193393d472). Upstream text-input focus lifecycle, persistent input popups, F_CursorRect-gated popup placement and IM candidate panel repositioning are adopted directly; the local input-method additions cover seat keyboard-filter routing, session isolation and socket recovery, and caret/window geometry tracking across outputs.
 
@@ -66,6 +66,12 @@ The fork carries the Fedora/Treeland work that upstream does not have:
   the lock-screen DTK Vulkan workaround;
 - the pointer implicit-grab fix and cursor enter-serial validation merged into
   one `fix(seat)` commit;
+- client-triggered Wayland protocol lifetime hardening: non-owning
+  `wl_resource` references are tracked with `WlResourceDestroyWatcher`,
+  detached seat/surface objects become inert and are skipped by lookup,
+  wallpaper surfaces carry a real wlroots role object, layer-shell extension
+  objects die with their wl_surface, invalid capture masks fail with
+  `source_failed(other)`, and bare text-input surfaces are ignored safely;
 - explicit `qt6-qt5compat` runtime requirement for DTK QML effects;
 - CRTC mode resynchronisation after VT switches.
 
