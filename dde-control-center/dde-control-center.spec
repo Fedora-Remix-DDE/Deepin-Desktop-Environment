@@ -1,6 +1,6 @@
 Name:           dde-control-center
 Version:        6.3.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Control center for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-control-center
@@ -100,6 +100,7 @@ install -Dm644 %{SOURCE1} %{buildroot}%{_datadir}/dde-control-center/logo/fedora
 %{_libdir}/libdde-control-center.so.6*
 %{_libdir}/libdcc-shared-utils.so.6*
 %{_libdir}/libdcc-wallpaper-thumbnailer.so
+%{_libdir}/libdisplay-wayland-client.so
 %{_libdir}/dde-control-center/
 %{_libdir}/dde-grand-search-daemon/plugins/searcher/
 %{_datadir}/applications/org.deepin.dde.control-center.desktop
@@ -132,6 +133,10 @@ install -Dm644 %{SOURCE1} %{buildroot}%{_datadir}/dde-control-center/logo/fedora
 %{_libdir}/cmake/DdeControlCenter/
 
 %changelog
+* Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-2
+- Package the new libdisplay-wayland-client.so shared library installed by
+  upstream 6.3.2 for the display and dock plugins.
+
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1
 - Update to 6.3.2.
 - Refresh 03-treeland-font-state.patch without the display refresh-rate

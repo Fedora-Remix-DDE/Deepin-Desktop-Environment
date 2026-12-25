@@ -55,3 +55,7 @@ service uses `Qt6::Qml`; the existing `cmake(Qt6Qml)` and
 6.3.1 adds the security-question password reset helper.  The spec packages
 `/usr/bin/dde-security-question-helper` and builds it with Fedora's
 `pkgconfig(libcrypt)` in addition to `deepin-pw-check-devel`.
+
+6.3.2 installs the shared `libdisplay-wayland-client.so` library used by the
+display and dock plugins to share one Wayland output-manager binding; it is
+packaged in the main `dde-control-center` package.
