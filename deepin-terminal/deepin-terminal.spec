@@ -1,6 +1,6 @@
 Name:           deepin-terminal
 Version:        6.5.43
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Terminal emulator for the Deepin desktop environment
 License:        GPL-3.0-or-later AND BSD-3-Clause
 URL:            https://github.com/linuxdeepin/deepin-terminal
@@ -53,11 +53,13 @@ export CMAKE_POLICY_VERSION_MINIMUM=3.5
 
 %install
 %cmake_install
+# The bundled terminalwidget is linked statically, so its development files
+# are not needed.  Keep %{_datadir}/terminalwidget6/ though: the color schemes
+# and keyboard layouts in it are loaded at run time from that hard-coded path.
 rm -r %{buildroot}%{_includedir}/terminalwidget6/ \
       %{buildroot}%{_libdir}/libterminalwidget6.a \
       %{buildroot}%{_libdir}/cmake/terminalwidget6/ \
-      %{buildroot}%{_libdir}/pkgconfig/terminalwidget6.pc \
-      %{buildroot}%{_datadir}/terminalwidget6/
+      %{buildroot}%{_libdir}/pkgconfig/terminalwidget6.pc
 
 %files
 %license LICENSE
@@ -65,6 +67,7 @@ rm -r %{buildroot}%{_includedir}/terminalwidget6/ \
 %{_bindir}/deepin-terminal
 %{_datadir}/applications/deepin-terminal.desktop
 %{_datadir}/deepin-terminal/
+%{_datadir}/terminalwidget6/
 %{_datadir}/deepin-manual/manual-assets/application/deepin-terminal/
 %{_datadir}/deepin-debug-config/deepin-debug-config.d/org.deepin.terminal.json
 %{_datadir}/deepin-log-viewer/deepin-log.conf.d/org.deepin.terminal.json
@@ -72,6 +75,10 @@ rm -r %{buildroot}%{_includedir}/terminalwidget6/ \
 %{_datadir}/icons/hicolor/scalable/apps/deepin-terminal.svg
 
 %changelog
+* Fri Dec 25 2026 jhenrique09 <22119113+jhenrique09@users.noreply.github.com> - 6.5.43-3
+- Ship the terminalwidget color schemes and keyboard layouts, so that the
+  selected theme is applied instead of the built-in black-on-white fallback.
+
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.5.43-2
 - Rebuild against Qt 6.12.
 
