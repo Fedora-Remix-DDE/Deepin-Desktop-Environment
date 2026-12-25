@@ -9,10 +9,10 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `431a1b055be6681d062cac35771fbd63064a8113` (`431a1b0`),
-packaged as `treeland 0.12.6-3.20261225git431a1b0`.
+Pinned commit: `d8e57fe45f9fba040e069ae9514cc74dfb0e30a6` (`d8e57fe`),
+packaged as `treeland 0.12.6-4.20261226gitd8e57fe`.
 
-The fork is rebased onto [`linuxdeepin/treeland` master (`50a0a7cb6`)](https://github.com/linuxdeepin/treeland/commit/50a0a7cb64283e8fda261efb459da8193393d472). Upstream text-input focus lifecycle, persistent input popups, F_CursorRect-gated popup placement and IM candidate panel repositioning are adopted directly; the local input-method additions cover seat keyboard-filter routing, session isolation and socket recovery, and caret/window geometry tracking across outputs.
+The fork is rebased onto [`linuxdeepin/treeland` master (`5cdc6ef05`)](https://github.com/linuxdeepin/treeland/commit/5cdc6ef05bd01ce3ba6c0bbf53986c964debb993). The update adopts upstream's force-render damage handling, three-argument output commit-job callbacks, output-group migration/invalidate ordering, XWayland `_NET_WM_ALLOWED_ACTIONS` support, the `user@.service.d/treeland.conf` drop-in and session-stop shutdown behavior; local commits are rewrapped on top. Upstream text-input focus lifecycle, persistent input popups, F_CursorRect-gated popup placement and IM candidate panel repositioning are adopted directly; the local input-method additions cover seat keyboard-filter routing, session isolation and socket recovery, and caret/window geometry tracking across outputs.
 
 ## Fork delta
 
@@ -45,8 +45,14 @@ The fork carries the Fedora/Treeland work that upstream does not have:
   revalidation when modal dialogs or focus owners change;
 - pointer-drag hover/release handling and drag-icon teardown tied to
   `wlr_drag_icon` rather than the client `wl_surface`;
-- Vulkan DMA-BUF modifier max-extent filtering and stale surface-buffer
-  rejection after a failed import, avoiding large-window corruption;
+- generic Vulkan DMA-BUF texture modifier max-extent filtering folded into
+  `feat(vulkan): enhance the Vulkan backend`: query each advertised modifier
+  with the exact dde-wlroots import parameters (external DMA-BUF memory,
+  DRM format modifier, `SAMPLED|TRANSFER_SRC` usage and mutable-sRGB format
+  list with non-mutable fallback), require `IMPORTABLE`, and drop only
+  modifiers strictly dominated in width and height by another modifier of the
+  same format; stale surface-buffer rejection after a failed import also
+  avoids large-window corruption;
 - wl_pointer implicit-grab preservation across Qt hover changes and
   enter-serial validation for cursor-shape/`set_cursor` requests;
 - partial `ext-background-effect-v1` blur regions and cached Launchpad wallpaper effects;
@@ -56,7 +62,7 @@ The fork carries the Fedora/Treeland work that upstream does not have:
   switching back to image cursors, cursor provider cleanup handles a missing
   window, and `prepareTextureSampling()` validates and caches the effective
   `QSGTexture`/`QRhiTexture`/wlroots texture before use;
-- audited Vulkan/QRhi and QML hardening in the tip commit: signaled frame-fence
+- audited Vulkan/QRhi and QML hardening in the QML/Vulkan commit: signaled frame-fence
   SYNC_FD export handling, retained capture targets through deferred Vulkan
   retirement, `n_ignore_locks` accounting for clientSamples, Qt/wlroots
   device/queue validation, exact enabled instance extensions, fail-closed
@@ -66,6 +72,9 @@ The fork carries the Fedora/Treeland work that upstream does not have:
   the lock-screen DTK Vulkan workaround;
 - the pointer implicit-grab fix and cursor enter-serial validation merged into
   one `fix(seat)` commit;
+- skip sessions whose shutdown has started when fanning out XSettings scale
+  updates, preventing a queued apply() from racing XWayland teardown and raising
+  SIGPIPE during logout/relogin;
 - client-triggered Wayland protocol lifetime hardening: non-owning
   `wl_resource` references are tracked with `WlResourceDestroyWatcher`,
   detached seat/surface objects become inert and are skipped by lookup,
@@ -92,6 +101,6 @@ embedded SVG rather than leaving the greeter logo blank.
 
 The bundled Waylib requires Qt 6.12 or newer, including the Qt Quick and Qt GUI
 private development packages. Treeland also builds against `dde-wlroots-devel >=
-0.20.2-15` and the DTK declarative/system settings modules. The spec uses
+0.20.2-16` and the DTK declarative/system settings modules. The spec uses
 `pkgconfig(udev)` to locate the backlight helper and rules directory. DDM starts
 Treeland for the greeter and the user session.

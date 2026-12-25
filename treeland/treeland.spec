@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit 431a1b055be6681d062cac35771fbd63064a8113
-%global shortcommit 431a1b0
+%global commit d8e57fe45f9fba040e069ae9514cc74dfb0e30a6
+%global shortcommit d8e57fe
 
 Name:           treeland
 Version:        0.12.6
-Release:        3.20261225git%{shortcommit}%{?dist}
+Release:        4.20261226git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -46,7 +46,7 @@ BuildRequires:  cmake(Dtk6Declarative)
 BuildRequires:  cmake(Dtk6SystemSettings)
 BuildRequires:  cmake(DDM) >= 0.5.0
 BuildRequires:  pkgconfig(dde-wlroots) >= 0.20.2
-BuildRequires:  dde-wlroots-devel >= 0.20.2-15
+BuildRequires:  dde-wlroots-devel >= 0.20.2-16
 BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
 BuildRequires:  pkgconfig(libseat) >= 0.2.0
 BuildRequires:  pkgconfig(libudev)
@@ -160,6 +160,7 @@ environment.  It integrates with DDM for the greeter and lock screen.
 %{_datadir}/polkit-1/actions/org.deepin.dde.treeland-debug.policy
 %{_datadir}/dbus-1/system.d/org.deepin.compositor1.conf
 %{_unitdir}/treeland.service
+%{_unitdir}/user@.service.d/treeland.conf
 %{_userunitdir}/treeland.service
 %{_userunitdir}/treeland.service.d/xwayland.conf
 %{_userunitdir}/treeland-session-helper.service
@@ -197,6 +198,35 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sat Dec 26 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-4.20261226gitd8e57fe
+- Rebase onto upstream Treeland 5cdc6ef05 (11 upstream commits): merge
+  force-render damage handling and scene-range tests, adapt all output
+  commit-job callbacks to the three-argument totalState signature and finish
+  the output state after after-commit jobs, follow upstream output-group
+  migration/invalidate ordering before creating mirrors, and adopt the
+  upstream XWayland allowed-actions wlroots API (requires
+  dde-wlroots-devel >= 0.20.2-16), capture snapshot tracker, session-stop
+  shutdown behavior and user@.service.d/treeland.conf drop-in.
+- Fold the Vulkan DMA-BUF texture modifier max-extent filter into the
+  feat(vulkan) commit. Query each advertised texture modifier with the same
+  Vulkan image parameters dde-wlroots uses for DMA-BUF import (external
+  DMA-BUF memory, DRM format modifier, SAMPLED|TRANSFER_SRC usage, and the
+  mutable-sRGB format list with non-mutable fallback), require IMPORTABLE,
+  and drop only modifiers strictly dominated in both width and height by
+  another modifier of the same format. Keep every maximal modifier so
+  clients cannot pick a modifier rejected for larger buffers, without
+  GPU-specific special cases. Add test_vulkan_modifiers covering the real
+  advertised maximal set, idempotence and YUV exclusion.
+- Skip shutting-down sessions when fanning out XSettings scale updates so a
+  queued apply() cannot race XWayland teardown and raise SIGPIPE during
+  logout/relogin; fixes the intermittent test_session_isolation timeout.
+- Validation: 110-test serial CTest passed (2 DRM tests skipped) across full
+  runs; QML damage GLES2/Vulkan default and WAYLIB_DAMAGE=off, effects,
+  Vulkan validation/sync validation, security invariants, headless
+  renderer/fallback/failure-path startup and upstream-update/XWayland
+  regressions all passed. No real DRM/KMS hardware or host desktop restart
+  was performed; no COPR build submitted for this revision.
+
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-3.20261225git431a1b0
 - Harden client-triggered Wayland protocol resource lifetimes:
   track non-owning wl_resource references with WlResourceDestroyWatcher in
