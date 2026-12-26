@@ -1,0 +1,44 @@
+From: aurora-silicon-dde <noreply@invalid>
+Date: Sat, 26 Dec 2026 10:36:13 -0300
+Subject: [PATCH] utils: treat every Qt 6 build as a V23+ system
+
+isSysGreatEqualV23() answers false unless DSysInfo::isDeepin() is true.
+On another distribution that ships DDE 25, AudioUtils therefore never
+connects to org.deepin.dde.Audio1, the system audio device is reported
+as unavailable and a recording set to "microphone and system audio"
+keeps the microphone only. voiceVolumeWatcher falls back to the V20
+service name, which does not exist either.
+
+The V20 implementations are already compiled out of Qt 6 builds, so the
+V23+ path is the only one such a build can use. Return true there and
+keep the DSysInfo check for Qt 5.
+---
+ src/utils.cpp | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/src/utils.cpp b/src/utils.cpp
+index 9b2f30b..a9f38e8 100755
+--- a/src/utils.cpp
++++ b/src/utils.cpp
+@@ -433,6 +433,13 @@ bool Utils::isSysHighVersion1040()
+ bool Utils::isSysGreatEqualV23()
+ {
+     qCDebug(dsrApp) << "isSysGreatEqualV23() called.";
++#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
++    // A Qt 6 build targets the V23+ desktop only: the V20 audio fallbacks are
++    // compiled out. Do not ask DSysInfo here, because isDeepin() is false on
++    // other distributions that ship DDE, and the audio service would then
++    // never be initialized: recordings silently lose the system audio.
++    return true;
++#else
+     static bool kGreaterEqualV23 = false;
+     static std::once_flag kGraterFlag;
+     std::call_once(kGraterFlag, [&]() {
+@@ -445,6 +452,7 @@ bool Utils::isSysGreatEqualV23()
+     });
+     qCDebug(dsrApp) << "Returning kGreaterEqualV23:" << kGreaterEqualV23 << ".";
+     return kGreaterEqualV23;
++#endif
+ }
+ 
+ void Utils::showCurrentSys()

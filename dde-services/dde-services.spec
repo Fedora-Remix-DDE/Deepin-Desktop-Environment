@@ -3,11 +3,15 @@
 
 Name:           dde-services
 Version:        6.3.2
-Release:        0.1.20261225git%{shortcommit}%{?dist}
+Release:        0.2.20261225git%{shortcommit}%{?dist}
 Summary:        DDE system and session service plugins
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT
 URL:            https://github.com/Fedora-Remix-DDE/dde-services
 Source0:        %{url}/archive/%{commit}/dde-services-%{commit}.tar.gz
+# Brightness keys on a Treeland that only has treeland_output_manager_v2
+Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-services/01-shortcut-port-brightness-keys-to-output-manager-v2.patch
+# Same port for the power saving brightness drop in the session power plugin
+Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-services/02-power-port-brightness-control-to-output-manager-v2.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -27,7 +31,7 @@ BuildRequires:  cmake(Dtk6Core)
 BuildRequires:  cmake(Dtk6Gui)
 BuildRequires:  cmake(Dtk6Widget)
 BuildRequires:  cmake(Dtk6DConfig)
-BuildRequires:  cmake(TreelandProtocols) >= 0.7.0
+BuildRequires:  cmake(TreelandProtocols) >= 0.8.0
 BuildRequires:  pkgconfig(treeland-protocols)
 BuildRequires:  cmake(deepin-qdbus-service)
 BuildRequires:  dbus-daemon
@@ -70,7 +74,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 This package contains the DdeShortcutI18n CMake module.
 
 %prep
-%autosetup -n dde-services-%{commit}
+%autosetup -p1 -n dde-services-%{commit}
 
 %build
 %cmake -GNinja -DENABLE_COVERAGE=OFF
@@ -105,6 +109,12 @@ This package contains the DdeShortcutI18n CMake module.
 %{_prefix}/lib/cmake/DdeShortcutI18n/
 
 %changelog
+* Sat Dec 26 2026 jhenrique09 <22119113+jhenrique09@users.noreply.github.com> - 6.3.2-0.2.20261225gitfa9f2bf
+- Port the brightness keys and the power saving brightness drop to
+  treeland_output_manager_v2. Treeland no longer advertises the v1 interface
+  they used, so the keys did nothing and the power saving mode left the
+  brightness alone.
+
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-0.1.20261225gitfa9f2bf
 - Rebase the Fedora Remix branch onto upstream master 98ba3a6 (6.3.2)
   and update the snapshot to commit fa9f2bf with the GlobalShortcuts

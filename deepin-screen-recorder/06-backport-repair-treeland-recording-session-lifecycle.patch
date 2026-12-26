@@ -1,0 +1,829 @@
+From 05be16b5a9a60e70eaf9be4fb9176a2d0e854fe7 Mon Sep 17 00:00:00 2001
+From: dengzhongyuan <dengzhongyuan@uniontech.com>
+Date: Thu, 3 Dec 2026 14:48:16 +0800
+Subject: [PATCH] fix: repair Treeland recording session lifecycle
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+1. Keep the screenshot daemon idle without owning ScreenRecorder.
+2. Scope ScreenRecorder ownership to active screenshot or record sessions.
+3. Start recording with an X11-compatible adjustable selection flow.
+4. Bind tooltips and cursors to the active capture window.
+
+Log: Fix Treeland recording startup, session exclusion, tips and cursors
+
+Influence:
+1. Verify screenshot and recording sessions start normally on X11 and Treeland.
+2. Verify screenshot and recording cannot run concurrently, and Ctrl+Alt+R stops recording.
+3. Verify tooltip placement and cursor visibility across outputs.
+
+fix: 修复 Treeland 录屏会话生命周期与框选交互
+
+1. 截图常驻进程空闲时不再占用 ScreenRecorder。
+2. ScreenRecorder 仅由活动截图或录屏会话持有。
+3. 录屏改为与 X11 一致的可调整框选流程。
+4. ToolTip 和光标绑定到当前活动截图窗口。
+
+Log: 修复 Treeland 录屏启动、截图录屏互斥、提示位置和光标显示
+
+Influence:
+1. 验证 X11 和 Treeland 下截图、录屏均能正常启动。
+2. 验证截图与录屏不能并发，Ctrl+Alt+R 能正常停止录屏。
+3. 验证多屏下 ToolTip 位置和光标显示正常。
+
+Log: Fix Treeland recording startup, session exclusion, tips and cursors
+PMS: TASK-399111
+---
+Backport of upstream commit 05be16b5a9a60e70eaf9be4fb9176a2d0e854fe7
+(linuxdeepin/deepin-screen-recorder, first released in 6.7.5), applied
+unmodified on top of 6.7.4.
+
+Why it is carried here: on Treeland the resident `--dbus` screenshot
+daemon of 6.7.4 owns com.deepin.ScreenRecorder for its whole lifetime.
+The dock plugin starts a recording by calling stopRecord on that name
+and relies on D-Bus activation of `deepin-screen-recorder --screenRecord`.
+With the name already owned nothing is activated and the call is a
+no-op, so the Record entry in the tray and in the quick panel does
+nothing. Drop this patch once the package is updated to 6.7.5 or later.
+
+ src/dbusservice/dbusscreenshotservice.cpp     |  28 ++--
+ src/dbusservice/dbusscreenshotservice.h       |   3 +
+ src/main.cpp                                  |  87 +++++++++----
+ src/screenshot.cpp                            | 122 +++++++++++++++++-
+ src/screenshot.h                              |   9 ++
+ .../platform/treeland/treelandmaskwindow.cpp  |   4 +-
+ .../session/screenshotsessioncontroller.cpp   |  35 ++++-
+ .../session/screenshotsessioncontroller.h     |   1 +
+ src/widgets/filter.cpp                        |  25 +++-
+ tests/ut_screenshot_session/main.cpp          |  22 ++++
+ 10 files changed, 293 insertions(+), 43 deletions(-)
+
+diff --git a/src/dbusservice/dbusscreenshotservice.cpp b/src/dbusservice/dbusscreenshotservice.cpp
+index 65f738e..4525d95 100755
+--- a/src/dbusservice/dbusscreenshotservice.cpp
++++ b/src/dbusservice/dbusscreenshotservice.cpp
+@@ -42,6 +42,9 @@ DBusScreenshotService::DBusScreenshotService(Screenshot *parent)
+     connect(parent, &Screenshot::screenshotFinished, this, [this] {
+         m_singleInstance = false;
+     });
++    connect(parent, &Screenshot::sessionActiveChanged, this, [this](bool active) {
++        m_singleInstance = active;
++    });
+ }
+ 
+ DBusScreenshotService::~DBusScreenshotService()
+@@ -56,6 +59,11 @@ void DBusScreenshotService::setSingleInstance(bool instance)
+     m_singleInstance = instance;
+ }
+ 
++void DBusScreenshotService::updateSingleInstanceState()
++{
++    m_singleInstance = parent()->isSessionActive();
++}
++
+ void DBusScreenshotService::StartScreenshot()
+ {
+     qCDebug(dsrApp) << "StartScreenshot method called.";
+@@ -74,7 +82,7 @@ void DBusScreenshotService::StartScreenshot()
+     } else {
+         qCDebug(dsrApp) << "Screenshot instance already running";
+     }
+-    m_singleInstance = true;
++    updateSingleInstanceState();
+     qCDebug(dsrApp) << "StartScreenshot method finished.";
+ }
+ 
+@@ -96,7 +104,7 @@ void DBusScreenshotService::DelayScreenshot(qlonglong in0)
+     } else {
+         qCDebug(dsrApp) << "Screenshot instance already running";
+     }
+-    m_singleInstance = true;
++    updateSingleInstanceState();
+     qCDebug(dsrApp) << "DelayScreenshot method finished.";
+ }
+ 
+@@ -112,7 +120,7 @@ void DBusScreenshotService::NoNotifyScreenshot()
+     } else {
+         qCDebug(dsrApp) << "Screenshot instance already running";
+     }
+-    m_singleInstance = true;
++    updateSingleInstanceState();
+     qCDebug(dsrApp) << "NoNotifyScreenshot method finished.";
+ }
+ 
+@@ -134,7 +142,7 @@ void DBusScreenshotService::OcrScreenshot()
+     } else {
+         qCDebug(dsrApp) << "Screenshot instance already running";
+     }
+-    m_singleInstance = true;
++    updateSingleInstanceState();
+     qCDebug(dsrApp) << "OcrScreenshot method finished.";
+ }
+ 
+@@ -155,7 +163,7 @@ void DBusScreenshotService::ScrollScreenshot()
+     } else {
+         qCDebug(dsrApp) << "Screenshot instance already running";
+     }
+-    m_singleInstance = true;
++    updateSingleInstanceState();
+     qCDebug(dsrApp) << "ScrollScreenshot method finished.";
+ }
+ 
+@@ -179,6 +187,7 @@ void DBusScreenshotService::TopWindowScreenshot()
+     m_singleInstance = true;
+     qCDebug(dsrApp) << "Starting new top window screenshot instance";
+     parent()->topWindowScreenshot();
++    updateSingleInstanceState();
+     qCDebug(dsrApp) << "TopWindowScreenshot method finished.";
+ }
+ 
+@@ -202,6 +211,7 @@ void DBusScreenshotService::FullscreenScreenshot()
+     m_singleInstance = true;
+     qCDebug(dsrApp) << "Starting new fullscreen screenshot instance";
+     parent()->fullscreenScreenshot();
++    updateSingleInstanceState();
+     qCDebug(dsrApp) << "FullscreenScreenshot method finished.";
+ }
+ 
+@@ -216,7 +226,7 @@ void DBusScreenshotService::SavePathScreenshot(const QString &in0)
+     } else {
+         qCDebug(dsrApp) << "Screenshot instance already running";
+     }
+-    m_singleInstance = true;
++    updateSingleInstanceState();
+     qCDebug(dsrApp) << "SavePathScreenshot method finished.";
+ }
+ 
+@@ -227,7 +237,7 @@ void DBusScreenshotService::StartScreenshotFor3rd(const QString &in0)
+         qCDebug(dsrApp) << "Starting new 3rd party screenshot instance";
+         parent()->startScreenshotFor3rd(in0);
+     }
+-    m_singleInstance = true;
++    updateSingleInstanceState();
+     qCDebug(dsrApp) << "StartScreenshotFor3rd method finished.";
+ }
+ 
+@@ -238,7 +248,7 @@ void DBusScreenshotService::FullScreenRecord(const QString &in0)
+         qCDebug(dsrApp) << "Starting new full screen record instance";
+         parent()->fullScreenRecord(in0);
+     }
+-    m_singleInstance = true;
++    updateSingleInstanceState();
+     qCDebug(dsrApp) << "FullScreenRecord method finished.";
+ }
+ 
+@@ -259,6 +269,6 @@ void DBusScreenshotService::CustomScreenshot(const QVariantMap &params)
+     } else {
+         qCDebug(dsrApp) << "Screenshot instance already running";
+     }
+-    m_singleInstance = true;
++    updateSingleInstanceState();
+     qCDebug(dsrApp) << "CustomScreenshot method finished.";
+ }
+diff --git a/src/dbusservice/dbusscreenshotservice.h b/src/dbusservice/dbusscreenshotservice.h
+index e250ebd..125bd95 100755
+--- a/src/dbusservice/dbusscreenshotservice.h
++++ b/src/dbusservice/dbusscreenshotservice.h
+@@ -72,6 +72,9 @@ public:
+     }
+ 
+ public: // PROPERTIES
++private:
++    void updateSingleInstanceState();
++
+ public Q_SLOTS: // METHODS
+     void StartScreenshot();
+     void CustomScreenshot(const QVariantMap &params);
+diff --git a/src/main.cpp b/src/main.cpp
+index bea5cac..1607b98 100755
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -128,6 +128,31 @@ void resetScaleFactor()
+     qCDebug(dsrApp) << "resetScaleFactor finished.";
+ }
+ 
++struct LaunchModeOptions
++{
++    bool dbusDaemon = false;
++    bool screenRecord = false;
++};
++
++static LaunchModeOptions detectLaunchModeOptions(const QStringList &arguments)
++{
++    QCommandLineParser parser;
++    QCommandLineOption dbusOption(QStringList() << "u" << "dbus");
++    QCommandLineOption screenRecordOption(QStringList() << "record" << "screenRecord");
++    QCommandLineOption screenRecordFullScreenOption(
++            QStringList() << "rf" << "recordFullScreen", QString(), QStringLiteral("FileNAME"));
++    parser.addOption(dbusOption);
++    parser.addOption(screenRecordOption);
++    parser.addOption(screenRecordFullScreenOption);
++    parser.parse(arguments);
++
++    LaunchModeOptions options;
++    options.screenRecord = parser.isSet(screenRecordOption)
++            || parser.isSet(screenRecordFullScreenOption);
++    options.dbusDaemon = !options.screenRecord && parser.isSet(dbusOption);
++    return options;
++}
++
+ int main(int argc, char *argv[])
+ {
+     // deepin-debug-config 调试模式适配：日志格式带分类，便于按分类过滤
+@@ -204,9 +229,16 @@ int main(int argc, char *argv[])
+     qCDebug(dsrApp) << "Accessibility factory installed.";
+ #endif
+ 
++    const LaunchModeOptions launchMode = detectLaunchModeOptions(app->arguments());
+     QDBusConnection dbus = QDBusConnection::sessionBus();
+-    if (dbus.registerService("com.deepin.ScreenRecorder")) {
+-        qCDebug(dsrApp) << "DBus service com.deepin.ScreenRecorder registered successfully.";
++    const bool canStartApplication =
++            launchMode.dbusDaemon || dbus.registerService("com.deepin.ScreenRecorder");
++    if (canStartApplication) {
++        if (launchMode.dbusDaemon) {
++            qCDebug(dsrApp) << "Starting screenshot D-Bus service without occupying com.deepin.ScreenRecorder.";
++        } else {
++            qCDebug(dsrApp) << "DBus service com.deepin.ScreenRecorder registered successfully.";
++        }
+         app->setOrganizationName("deepin");
+         app->setApplicationName("deepin-screen-recorder");
+         app->setApplicationVersion("1.0");
+@@ -274,7 +306,7 @@ int main(int argc, char *argv[])
+             Utils::isTreelandMode = true;
+             qCWarning(dsrApp) << "Screenshot session preview: explicit TreeLand demo mode enabled";
+         }
+-        if (cmdParser.isSet(dbusOption)) {
++        if (launchMode.dbusDaemon) {
+             // The D-Bus service owns no visible window between screenshot
+             // sessions. Keep the process alive so subsequent calls reuse the
+             // same registered service and object instances.
+@@ -427,17 +459,23 @@ int main(int argc, char *argv[])
+         }
+         qCDebug(dsrApp) << "Final launch mode:" << t_launchMode;
+         Screenshot window;
++        if (launchMode.dbusDaemon) {
++            window.setRecorderServiceSessionScoped(true);
++        }
+         window.initLaunchMode(t_launchMode);
+         qCDebug(dsrApp) << "Screenshot window initialized with launch mode.";
+         DBusScreenshotService dbusService(&window);
+-        // Register debus service.
+-        dbus.registerObject("/com/deepin/ScreenRecorder",
+-                            &window,
+-                            QDBusConnection::ExportScriptableSignals | QDBusConnection::ExportScriptableSlots | QDBusConnection::ExportScriptableProperties);
+-        qCDebug(dsrApp) << "DBus object /com/deepin/ScreenRecorder registered.";
++        if (!launchMode.dbusDaemon) {
++            dbus.registerObject("/com/deepin/ScreenRecorder",
++                                &window,
++                                QDBusConnection::ExportScriptableSignals | QDBusConnection::ExportScriptableSlots | QDBusConnection::ExportScriptableProperties);
++            qCDebug(dsrApp) << "DBus object /com/deepin/ScreenRecorder registered.";
++        }
+         QDBusConnection conn = QDBusConnection::sessionBus();
+ 
+-        if (!conn.registerService("com.deepin.Screenshot") || !conn.registerObject("/com/deepin/Screenshot", &window)) {
++        if (!launchMode.screenRecord
++                && (!conn.registerService("com.deepin.Screenshot")
++                    || !conn.registerObject("/com/deepin/Screenshot", &window))) {
+             qCDebug(dsrApp) << "deepin-screenshot is running!";
+             qCDebug(dsrApp) << "deepin-screenshot service already running. Quitting app.";
+             qApp->quit();
+@@ -447,9 +485,11 @@ int main(int argc, char *argv[])
+             }
+             return 0;
+         }
+-        qCDebug(dsrApp) << "deepin-screenshot service registered successfully.";
++        if (!launchMode.screenRecord) {
++            qCDebug(dsrApp) << "deepin-screenshot service registered successfully.";
++        }
+ 
+-        if (cmdParser.isSet(dbusOption)) {
++        if (launchMode.dbusDaemon) {
+             qCDebug(dsrApp) << "dbus register waiting!";
+             qCDebug(dsrApp) << "DBus option set, waiting for DBus registration.";
+             return app->exec();
+@@ -515,17 +555,20 @@ int main(int argc, char *argv[])
+         return app->exec();
+     } else {
+         qCDebug(dsrApp) << "DBus service com.deepin.ScreenRecorder already registered by another instance.";
+-        // Send DBus message to stop screen-recorder if found other screen-recorder DBus service has started.
+-        QDBusInterface notification("com.deepin.ScreenRecorder",
+-                                    "/com/deepin/ScreenRecorder",
+-                                    "com.deepin.ScreenRecorder",
+-                                    QDBusConnection::sessionBus());
+-        qCDebug(dsrApp) << "DBus interface for existing screen recorder created.";
+-
+-        QList<QVariant> arg;
+-        // Use stopApp() instead of stopRecord(), actually stop previous process.
+-        notification.callWithArgumentList(QDBus::AutoDetect, "stopApp", arg);
+-        qCDebug(dsrApp) << "Calling stopApp on existing screen recorder instance.";
++        if (launchMode.screenRecord) {
++            qCWarning(dsrApp) << "Another capture session is active; recording request rejected.";
++        } else {
++            QDBusInterface notification("com.deepin.ScreenRecorder",
++                                        "/com/deepin/ScreenRecorder",
++                                        "com.deepin.ScreenRecorder",
++                                        QDBusConnection::sessionBus());
++            qCDebug(dsrApp) << "DBus interface for existing screen recorder created.";
++
++            QList<QVariant> arg;
++            // Use stopApp() instead of stopRecord(), actually stop previous process.
++            notification.callWithArgumentList(QDBus::AutoDetect, "stopApp", arg);
++            qCDebug(dsrApp) << "Calling stopApp on existing screen recorder instance.";
++        }
+     }
+     qCDebug(dsrApp) << "main function finished. Returning 0.";
+     return 0;
+diff --git a/src/screenshot.cpp b/src/screenshot.cpp
+index 62d821e..5e69d34 100755
+--- a/src/screenshot.cpp
++++ b/src/screenshot.cpp
+@@ -12,6 +12,7 @@
+ #include "screenshot/session/screenshotsessioncontroller.h"
+ #include "screenshot/session/screenshotsessionfactory.h"
+ #include <QApplication>
++#include <QDBusConnection>
+ #include <QScreen>
+ #include <QWindow>
+ 
+@@ -32,9 +33,77 @@ Screenshot::Screenshot(QObject *parent)
+     // 设置录屏状态变化回调
+     m_window.setRecordingStateCallback([this](bool isRecording) {
+         m_isRecording = isRecording;
++        if (!isRecording && m_releaseSessionAfterRecordingStops) {
++            m_releaseSessionAfterRecordingStops = false;
++            endSession();
++        }
+         emit RecordingModeChanged(isRecording);
+         qCDebug(dsrApp) << "Recording state updated via callback:" << isRecording;
+     });
++    connect(&m_window, &MainWindow::releaseEvent, this, [this] {
++        if (m_isRecording) {
++            m_releaseSessionAfterRecordingStops = true;
++            return;
++        }
++        endSession();
++    });
++}
++
++void Screenshot::setRecorderServiceSessionScoped(bool enabled)
++{
++    m_recorderServiceSessionScoped = enabled;
++}
++
++bool Screenshot::isSessionActive() const
++{
++    return m_sessionActive;
++}
++
++bool Screenshot::beginSession()
++{
++    if (m_sessionActive)
++        return true;
++
++    if (m_recorderServiceSessionScoped && !m_recorderServiceOwned) {
++        QDBusConnection bus = QDBusConnection::sessionBus();
++        static constexpr auto exportFlags =
++                QDBusConnection::ExportScriptableSlots
++                | QDBusConnection::ExportScriptableSignals
++                | QDBusConnection::ExportScriptableProperties;
++
++        if (!bus.registerService(QStringLiteral("com.deepin.ScreenRecorder"))) {
++            qCWarning(dsrApp) << "Another screenshot or recording session is active";
++            return false;
++        }
++        if (!bus.registerObject(QStringLiteral("/com/deepin/ScreenRecorder"),
++                                this,
++                                exportFlags)) {
++            bus.unregisterService(QStringLiteral("com.deepin.ScreenRecorder"));
++            qCWarning(dsrApp) << "Unable to export the active screenshot session";
++            return false;
++        }
++        m_recorderServiceOwned = true;
++        qCDebug(dsrApp) << "Acquired com.deepin.ScreenRecorder for the active capture session";
++    }
++
++    m_sessionActive = true;
++    emit sessionActiveChanged(true);
++    return true;
++}
++
++void Screenshot::endSession()
++{
++    const bool wasActive = m_sessionActive;
++    if (m_recorderServiceSessionScoped && m_recorderServiceOwned) {
++        QDBusConnection bus = QDBusConnection::sessionBus();
++        bus.unregisterObject(QStringLiteral("/com/deepin/ScreenRecorder"));
++        bus.unregisterService(QStringLiteral("com.deepin.ScreenRecorder"));
++        qCDebug(dsrApp) << "Released com.deepin.ScreenRecorder after the capture session";
++    }
++    m_recorderServiceOwned = false;
++    m_sessionActive = false;
++    if (wasActive)
++        emit sessionActiveChanged(false);
+ }
+ 
+ bool Screenshot::startTreelandScreenshot(int mode, bool enableWindowSnap,
+@@ -56,11 +125,19 @@ bool Screenshot::startTreelandScreenshot(int mode, bool enableWindowSnap,
+                    << "delayMs:" << request.delayMs
+                    << "output:" << request.outputPath;
+ 
++    const bool hadActiveSession = m_sessionActive;
++    if (!beginSession()) {
++        qWarning() << "Unable to start TreeLand screenshot session: another capture session is active";
++        return false;
++    }
++
+     QString error;
+     auto *session = Dsr::Screenshot::ScreenshotSessionFactory::createForCurrentPlatform(this,
+                                                                                        &error);
+     if (!session) {
+         qWarning() << "Unable to create TreeLand screenshot session:" << error;
++        if (!hadActiveSession)
++            endSession();
+         return false;
+     }
+ 
+@@ -91,14 +168,22 @@ bool Screenshot::startTreelandScreenshot(int mode, bool enableWindowSnap,
+     });
+     connect(session, &Dsr::Screenshot::ScreenshotSessionController::finished,
+             this, [this, session] {
++        if (m_isRecording) {
++            m_isRecording = false;
++            emit RecorderState(false);
++            emit RecordingModeChanged(false);
++        }
+         m_treelandSession.clear();
+         session->deleteLater();
++        endSession();
+         emit screenshotFinished();
+     });
+     if (!session->start(request)) {
+         qWarning() << "TreeLand screenshot session is already active";
+         session->deleteLater();
+         m_treelandSession.clear();
++        if (!hadActiveSession)
++            endSession();
+         return false;
+     }
+     m_pendingSavePath.clear();
+@@ -113,6 +198,8 @@ void Screenshot::startScreenshot()
+             qWarning() << "Unable to start TreeLand region screenshot session";
+         return;
+     }
++    if (!beginSession())
++        return;
+     m_window.initAttributes();
+     m_window.initResource();
+     m_window.initLaunchMode(m_launchMode);
+@@ -149,8 +236,14 @@ void Screenshot::customScreenshot(bool hideToolbar, bool notify)
+         if (!startTreelandScreenshot(static_cast<int>(Dsr::Screenshot::Mode::Region),
+                                      true,
+                                      QString(),
+-                                     notify))
++                                     notify)) {
++            m_isCustomScreenshot = false;
+             qWarning() << "Unable to start TreeLand custom screenshot session";
++        }
++        return;
++    }
++    if (!beginSession()) {
++        m_isCustomScreenshot = false;
+         return;
+     }
+     m_window.setToolbarVisable(hideToolbar);
+@@ -184,6 +277,8 @@ void Screenshot::delayScreenshot(double num)
+         }
+         return;
+     }
++    if (!beginSession())
++        return;
+     QString summary = QString(tr("Screen Capture will start in %1 seconds").arg(num));
+     QStringList actions = QStringList();
+     QVariantMap hints;
+@@ -225,6 +320,8 @@ void Screenshot::fullscreenScreenshot()
+             qWarning() << "Unable to start TreeLand fullscreen screenshot session";
+         return;
+     }
++    if (!beginSession())
++        return;
+     m_window.fullScreenshot();
+ }
+ 
+@@ -236,6 +333,8 @@ void Screenshot::topWindowScreenshot()
+             qWarning() << "Unable to start TreeLand top-window screenshot session";
+         return;
+     }
++    if (!beginSession())
++        return;
+     m_window.topWindow();
+ }
+ 
+@@ -250,6 +349,8 @@ void Screenshot::noNotifyScreenshot()
+             qWarning() << "Unable to start TreeLand no-notify screenshot session";
+         return;
+     }
++    if (!beginSession())
++        return;
+     m_window.noNotify();
+ }
+ 
+@@ -262,6 +363,8 @@ void Screenshot::OcrScreenshot()
+         return;
+     }
+ #ifdef OCR_SCROLL_FLAGE_ON
++    if (!beginSession())
++        return;
+     m_window.initAttributes();
+     m_window.initResource();
+     m_window.initLaunchMode("screenOcr");
+@@ -286,6 +389,8 @@ void Screenshot::ScrollScreenshot()
+     //2d模式不支持滚动截图
+     qCDebug(dsrApp) << "Whether to turn on window effects? " << (DWindowManagerHelper::instance()->hasBlurWindow() ? "yes" : "no") << ".";
+     if (DWindowManagerHelper::instance()->hasBlurWindow()) {
++        if (!beginSession())
++            return;
+         qCDebug(dsrApp) << "Starting scroll shot.";
+         m_window.initAttributes();
+         m_window.initResource();
+@@ -323,6 +428,8 @@ void Screenshot::savePathScreenshot(const QString &path)
+             qWarning() << "Unable to start TreeLand save-path screenshot session";
+         return;
+     }
++    if (!beginSession())
++        return;
+     m_window.savePath(path);
+ }
+ 
+@@ -342,8 +449,16 @@ void Screenshot::startScreenshotFor3rd(const QString &path)
+         if (!startTreelandScreenshot(static_cast<int>(Dsr::Screenshot::Mode::Region),
+                                      true,
+                                      path,
+-                                     false))
++                                     false)) {
++            Utils::is3rdInterfaceStart = false;
++            m_isCustomScreenshot = false;
+             qWarning() << "Unable to start TreeLand third-party screenshot session";
++        }
++        return;
++    }
++    if (!beginSession()) {
++        Utils::is3rdInterfaceStart = false;
++        m_isCustomScreenshot = false;
+         return;
+     }
+     m_window.startScreenshotFor3rd(path);
+@@ -365,6 +480,8 @@ void Screenshot::fullScreenRecord(QString fileName)
+             qWarning() << "Unable to start TreeLand fullscreen recording session";
+         return;
+     }
++    if (!beginSession())
++        return;
+     m_window.fullScreenRecord(fileName);
+ }
+ 
+@@ -387,6 +504,7 @@ void Screenshot::stopApp()
+         m_treelandSession->cancel();
+         return;
+     }
++    endSession();
+     m_window.stopApp();
+ }
+ 
+diff --git a/src/screenshot.h b/src/screenshot.h
+index b02b600..a3da600 100755
+--- a/src/screenshot.h
++++ b/src/screenshot.h
+@@ -39,6 +39,8 @@ public slots:
+     void setSavePath(const QString &path);
+     void startScreenshotFor3rd(const QString &path);
+     void initLaunchMode(const QString &launchmode);
++    void setRecorderServiceSessionScoped(bool enabled);
++    bool isSessionActive() const;
+ 
+     /**
+      * @brief fullScreenRecord 快捷启动全屏录制,文件路径
+@@ -55,6 +57,7 @@ signals:
+     void screenshotSaved(const QString &savePath); // 截图保存完成信号，返回保存路径
+     void screenshotDone(const QString &savePath);
+     void screenshotFinished();
++    void sessionActiveChanged(bool active);
+ 
+ private:
+     bool isRecording() const;
+@@ -62,6 +65,8 @@ private:
+                                  const QString &outputPath = QString(),
+                                  bool notificationsEnabled = true,
+                                  int delayMs = 0);
++    bool beginSession();
++    void endSession();
+ 
+ private:
+     //void initUI();
+@@ -71,6 +76,10 @@ private:
+     MainWindow m_window;
+     bool m_isCustomScreenshot = false; // 标记是否是自定义截图
+     bool m_isRecording = false; // 实际录屏状态
++    bool m_recorderServiceSessionScoped = false;
++    bool m_recorderServiceOwned = false;
++    bool m_sessionActive = false;
++    bool m_releaseSessionAfterRecordingStops = false;
+     QString m_pendingSavePath;
+     QPointer<Dsr::Screenshot::ScreenshotSessionController> m_treelandSession;
+ 
+diff --git a/src/screenshot/platform/treeland/treelandmaskwindow.cpp b/src/screenshot/platform/treeland/treelandmaskwindow.cpp
+index 26777b7..229b078 100644
+--- a/src/screenshot/platform/treeland/treelandmaskwindow.cpp
++++ b/src/screenshot/platform/treeland/treelandmaskwindow.cpp
+@@ -241,9 +241,11 @@ void TreelandMaskWindow::setCursorIntent(CursorIntent intent)
+         setCursor(BaseUtils::setCursorShape(QStringLiteral("rotate")));
+         break;
+     case CursorIntent::Default:
+-    case CursorIntent::Cross:
+         setCursor(Qt::CrossCursor);
+         break;
++    case CursorIntent::Cross:
++        setCursor(BaseUtils::setCursorShape(QStringLiteral("start")));
++        break;
+     }
+ }
+ 
+diff --git a/src/screenshot/session/screenshotsessioncontroller.cpp b/src/screenshot/session/screenshotsessioncontroller.cpp
+index 2ee2a5a..c759844 100644
+--- a/src/screenshot/session/screenshotsessioncontroller.cpp
++++ b/src/screenshot/session/screenshotsessioncontroller.cpp
+@@ -436,13 +436,11 @@ void ScreenshotSessionController::onBackendPrepared(const FrozenFrameSet &frames
+         m_scrollCapture->setFrozenFrames(frames);
+     m_selection->setDesktopBounds(frames.virtualDesktopRect);
+     m_annotationCoordinator->syncBounds();
+-    // Record 模式与 X11 的 --screenRecord 行为对齐：启动即以整个虚拟桌面
+-    // 作为初始选区，让选区立即进入 Ready、工具栏随之显示。否则启动后
+-    // 选区为空，工具栏会被 updateToolBar() 隐藏，用户看到的是「按快捷键
+-    // 没有任何反应」。若调用方显式传入了初始区域，仍优先使用该区域。
++    // Match X11 record mode: an ordinary --screenRecord starts without a
++    // preselected rectangle so the user can drag a region normally. Full
++    // screen recording still starts with the whole desktop selected.
+     if (m_request.mode == Mode::FullScreen
+-            || m_request.mode == Mode::RecordFullScreen
+-            || (m_request.mode == Mode::Record && m_request.initialRegion.isEmpty())) {
++            || m_request.mode == Mode::RecordFullScreen) {
+         m_selection->setGeometry(frames.virtualDesktopRect);
+     } else if (!m_request.initialRegion.isEmpty()) {
+         m_selection->setGeometry(m_request.initialRegion);
+@@ -505,6 +503,9 @@ void ScreenshotSessionController::onOverlayReady()
+     if (m_overlay)
+         m_overlay->setInitialMode(m_request.mode);
+     m_overlay->setRecordModeActive(recordMode);
++    // The pointer can already be inside the overlay when it is mapped, in
++    // which case no mouse-move event will arrive to initialize the cursor.
++    m_overlay->setCursorIntent(CursorIntent::Cross);
+     updateOverlayHints();
+     if (m_request.enableWindowSnap)
+         startSnapHints();
+@@ -544,11 +545,19 @@ void ScreenshotSessionController::onPointerPressed(const QPoint &globalPos)
+     m_dragged = false;
+     m_pressPos = globalPos;
+     m_pressStartedEmpty = m_selection->geometry().isEmpty();
++    m_pressStartedFullDesktop = isRecordMode(m_request.mode)
++            && m_selection->geometry() == m_frames.virtualDesktopRect;
+     m_overlay->setSnapHint(QRect());
+ 
+     const SelectionAction selectionHit = m_selection->hitTest(globalPos);
+     if (isSelectionResize(selectionHit)) {
+         startSelectionInteraction(globalPos);
++    } else if (m_pressStartedFullDesktop) {
++        // A full-desktop record selection has nowhere to move. Treat a drag
++        // inside it as the start of a new selection while keeping a simple
++        // click on the existing full-desktop selection.
++        m_inputTarget = InputTarget::Inactive;
++        m_activeCursorIntent = CursorIntent::Cross;
+     } else {
+         // Match X11: annotations are edited inside the fixed capture region.
+         // A drawing tool pressed outside the selection must not start an
+@@ -578,6 +587,13 @@ void ScreenshotSessionController::onPointerMoved(const QPoint &globalPos)
+ 
+     if ((globalPos - m_pressPos).manhattanLength() >= 3)
+         m_dragged = true;
++    if (m_pressStartedFullDesktop && m_dragged
++            && m_inputTarget == InputTarget::Inactive) {
++        m_pressStartedFullDesktop = false;
++        m_selection->clear();
++        m_pressStartedEmpty = true;
++        startSelectionInteraction(m_pressPos);
++    }
+     if (m_inputTarget == InputTarget::Annotation && m_annotationEditor) {
+         // X11 lets a shape extend outside the capture region while drawing;
+         // painting is clipped to the selection and the hidden part reappears
+@@ -607,6 +623,7 @@ void ScreenshotSessionController::onPointerReleased(const QPoint &globalPos)
+             m_selection->endInteraction();
+     }
+     m_inputTarget = InputTarget::Inactive;
++    m_pressStartedFullDesktop = false;
+ 
+     if (m_state == State::Selecting && m_selection->state() == InteractionState::Ready) {
+         stopSnapHints();
+@@ -1683,6 +1700,12 @@ void ScreenshotSessionController::syncOverlayCursor(const QPoint *globalPos)
+                 return;
+             }
+         }
++        if (isRecordMode(m_request.mode)
++                && m_selection->geometry() == m_frames.virtualDesktopRect
++                && selectionHit == SelectionAction::Move) {
++            m_overlay->setCursorIntent(CursorIntent::Cross);
++            return;
++        }
+         if (selectionHit != SelectionAction::NoAction) {
+             m_overlay->setCursorIntent(cursorIntentFor(selectionHit));
+             return;
+diff --git a/src/screenshot/session/screenshotsessioncontroller.h b/src/screenshot/session/screenshotsessioncontroller.h
+index f962f39..c64ad67 100644
+--- a/src/screenshot/session/screenshotsessioncontroller.h
++++ b/src/screenshot/session/screenshotsessioncontroller.h
+@@ -180,6 +180,7 @@ private:
+     bool m_pressed = false;
+     bool m_dragged = false;
+     bool m_pressStartedEmpty = false;
++    bool m_pressStartedFullDesktop = false;
+     bool m_snapTagsPrepared = false;
+     bool m_snapStarted = false;
+     int m_expectedSnapMaskCount = 0;
+diff --git a/src/widgets/filter.cpp b/src/widgets/filter.cpp
+index 53a52bc..31b9d7e 100644
+--- a/src/widgets/filter.cpp
++++ b/src/widgets/filter.cpp
+@@ -88,6 +88,18 @@ void HintFilterPrivate::showHint(QWidget *hint)
+         qCDebug(dsrApp) << "HintFilterPrivate: Delay show timer triggered";
+         auto centerPos = w->mapToGlobal(w->rect().center());
+ 
++        // The toolbar can move to another output/window after the hint widget
++        // was created. Keep the top-level tooltip attached to the window that
++        // currently owns the hovered button; otherwise Wayland positions it
++        // relative to a stale parent and the tip appears at the screen edge.
++        QWidget *anchorWindow = w->window();
++        if (hintWidget->isWindow() && anchorWindow
++                && hintWidget->parentWidget() != anchorWindow) {
++            hintWidget->hide();
++            hintWidget->setParent(anchorWindow);
++            hintWidget->setWindowFlags(Qt::ToolTip | Qt::CustomizeWindowHint);
++        }
++
+         hintWidget->show();
+         hintWidget->adjustSize();
+ 
+@@ -98,9 +110,16 @@ void HintFilterPrivate::showHint(QWidget *hint)
+             qCDebug(dsrApp) << "Adjusting hint position due to screen boundary";
+             centerPos.setY(centerPos.y() + w->height() + 22 + sz.height());
+         }
+-        centerPos = hintWidget->mapFromGlobal(centerPos);
+-        centerPos = hintWidget->mapToParent(centerPos);
+-        hintWidget->move(centerPos);
++        if (hintWidget->isWindow()) {
++            // Qt::ToolTip is a top-level window; move() expects global
++            // coordinates. Mapping through its old parent shifts the tip to
++            // the top of the desktop when the toolbar moved to another output.
++            hintWidget->move(centerPos);
++        } else {
++            centerPos = hintWidget->mapFromGlobal(centerPos);
++            centerPos = hintWidget->mapToParent(centerPos);
++            hintWidget->move(centerPos);
++        }
+         hintWidget->raise();
+     });
+ }
+diff --git a/tests/ut_screenshot_session/main.cpp b/tests/ut_screenshot_session/main.cpp
+index fe6ddf5..87404a6 100644
+--- a/tests/ut_screenshot_session/main.cpp
++++ b/tests/ut_screenshot_session/main.cpp
+@@ -1365,6 +1365,28 @@ private slots:
+         QVERIFY(overlay->recordModeActive);
+     }
+ 
++    void recordModeStartsEmptyAndCanSelectByDrag()
++    {
++        FakeBackend *backend = new FakeBackend;
++        backend->frames.virtualDesktopRect = QRect(0, 0, 800, 600);
++        backend->frames.outputs = {makeFrame(QRect(0, 0, 800, 600), Qt::red)};
++        auto *overlay = new FakeOverlay;
++        auto *sink = new FakeResultSink;
++
++        ScreenshotSessionController controller(backend, overlay, nullptr, nullptr, sink);
++        Request request;
++        request.mode = Mode::Record;
++        request.enableWindowSnap = false;
++
++        QVERIFY(controller.start(request));
++        QVERIFY(overlay->selection.isEmpty());
++
++        emit overlay->pointerPressed(QPoint(100, 100));
++        emit overlay->pointerMoved(QPoint(300, 260));
++        emit overlay->pointerReleased(QPoint(300, 260));
++        QCOMPARE(overlay->selection, QRect(100, 100, 201, 161));
++    }
++
+     void switchingToRecordClearsScreenshotAnnotations()
+     {
+         FakeBackend *backend = new FakeBackend;
+-- 
+2.56.1
+

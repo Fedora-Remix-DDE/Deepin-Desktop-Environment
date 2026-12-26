@@ -1,0 +1,470 @@
+From b1f8b12fa89beab64a4c6b99aa8d9f6217109fcf Mon Sep 17 00:00:00 2001
+From: aurora-silicon-dde <noreply@invalid>
+Date: Sat, 26 Dec 2026 11:33:37 -0300
+Subject: [PATCH] fix(power): port brightness control to output manager v2
+
+The session power plugin changes the output brightness for the power
+saving mode through treeland_output_manager_v1, which Treeland no
+longer advertises. It logged "treeland brightness NOT available" at
+startup, and turning the power saving mode on or off left the
+brightness alone.
+
+Port the plugin to treeland_output_manager_v2. Outputs are addressed by
+uuid there, so the picture control of an output is created once
+treeland_output_uuid_manager_v1 has reported the uuid. This is driven
+by events, because outputs can also appear later from the registry
+listener, where a roundtrip is not possible.
+
+A picture control never recovers from an invalid_output result, so drop
+it then. An output that returns to the desktop is announced as a new
+wl_output and gets a new control.
+
+The brightness of an output is now unknown until the compositor reports
+it, instead of 100. Otherwise the power saving mode could save 100 as
+the value to restore later.
+
+Screen blanking uses wlr-output-power-management and is not affected.
+---
+ src/plugin-qt/power/session/CMakeLists.txt    |   5 +-
+ .../session/screen/screencontroller_wl.cpp    | 179 ++++++++++++++----
+ .../session/screen/screencontroller_wl.h      |  58 ++++--
+ 3 files changed, 188 insertions(+), 54 deletions(-)
+
+diff --git a/src/plugin-qt/power/session/CMakeLists.txt b/src/plugin-qt/power/session/CMakeLists.txt
+index 360dc89..9e48670 100644
+--- a/src/plugin-qt/power/session/CMakeLists.txt
++++ b/src/plugin-qt/power/session/CMakeLists.txt
+@@ -18,7 +18,7 @@ find_package(PkgConfig REQUIRED)
+ pkg_check_modules(X11 REQUIRED x11 xext xscrnsaver)
+ pkg_check_modules(WAYLAND_PROTOCOLS REQUIRED wayland-protocols)
+ pkg_check_modules(WLR_PROTOCOLS REQUIRED wlr-protocols)
+-pkg_check_modules(TREELAND_PROTOCOLS REQUIRED treeland-protocols)
++pkg_check_modules(TREELAND_PROTOCOLS REQUIRED treeland-protocols>=0.8.0)
+ pkg_get_variable(WAYLAND_PROTOCOLS_DATADIR wayland-protocols pkgdatadir)
+ pkg_get_variable(WLR_PROTOCOLS_DATADIR wlr-protocols pkgdatadir)
+ pkg_get_variable(TREELAND_PROTOCOLS_DATADIR treeland-protocols pkgdatadir)
+@@ -66,7 +66,8 @@ qt6_generate_wayland_protocol_client_sources(${BIN_NAME}
+     FILES
+     ${WAYLAND_PROTOCOLS_DATADIR}/staging/ext-idle-notify/ext-idle-notify-v1.xml
+     ${WLR_PROTOCOLS_DATADIR}/unstable/wlr-output-power-management-unstable-v1.xml
+-    ${TREELAND_PROTOCOLS_DATADIR}/treeland-output-manager-v1.xml
++    ${TREELAND_PROTOCOLS_DATADIR}/treeland-output-manager-unstable-v2.xml
++    ${TREELAND_PROTOCOLS_DATADIR}/treeland-output-uuid-unstable-v1.xml
+ )
+ 
+ qt_add_translations(${BIN_NAME}
+diff --git a/src/plugin-qt/power/session/screen/screencontroller_wl.cpp b/src/plugin-qt/power/session/screen/screencontroller_wl.cpp
+index 3a7e601..1393ca5 100644
+--- a/src/plugin-qt/power/session/screen/screencontroller_wl.cpp
++++ b/src/plugin-qt/power/session/screen/screencontroller_wl.cpp
+@@ -11,6 +11,8 @@
+ 
+ #include <wayland-client.h>
+ 
++#include <algorithm>
++
+ Q_DECLARE_LOGGING_CATEGORY(logPowerSession)
+ 
+ OutputPower::OutputPower(::zwlr_output_power_v1 *obj)
+@@ -64,35 +66,85 @@ std::unique_ptr<OutputPower> OutputPowerManager::getOutputPower(wl_output *outpu
+ }
+ 
+ 
+-OutputColorControl::OutputColorControl(::treeland_output_color_control_v1 *obj)
+-    : QtWayland::treeland_output_color_control_v1(obj) 
++OutputPictureControl::OutputPictureControl(::treeland_output_picture_control_v2 *obj)
++    : QtWayland::treeland_output_picture_control_v2(obj)
+ {
+ 
+ }
+ 
+-OutputColorControl::~OutputColorControl()
++OutputPictureControl::~OutputPictureControl()
+ {
+     destroy();
+ }
+ 
+-void OutputColorControl::treeland_output_color_control_v1_brightness(wl_fixed_t brightness)
++void OutputPictureControl::treeland_output_picture_control_v2_brightness(wl_fixed_t brightness)
+ {
+     m_brightness = wl_fixed_to_double(brightness);
+     Q_EMIT brightnessChanged(m_brightness);
+ }
+ 
+-void OutputColorControl::treeland_output_color_control_v1_color_temperature(uint32_t)
++void OutputPictureControl::treeland_output_picture_control_v2_color_temperature(uint32_t)
++{
++
++}
++
++void OutputPictureControl::treeland_output_picture_control_v2_result(uint32_t result)
++{
++    if (result == commit_result_success)
++        return;
++
++    qWarning(logPowerSession) << "[Power::WL] brightness request rejected, result=" << result;
++    if (result == commit_result_invalid_output)
++        Q_EMIT invalidated();
++}
++
++OutputUuid::OutputUuid(::treeland_output_uuid_v1 *obj)
++    : QtWayland::treeland_output_uuid_v1(obj)
++{
++
++}
++
++OutputUuid::~OutputUuid()
++{
++    destroy();
++}
++
++void OutputUuid::treeland_output_uuid_v1_uuid(const QString &uuid)
++{
++    Q_EMIT uuidReceived(uuid);
++}
++
++OutputUuidManager::OutputUuidManager()
++    : QWaylandClientExtensionTemplate<OutputUuidManager>(1)
++{
++
++}
++
++OutputUuidManager::~OutputUuidManager()
+ {
++    if (isInitialized())
++        destroy();
++}
+ 
++void OutputUuidManager::instantiate()
++{
++    initialize();
+ }
+ 
+-void OutputColorControl::treeland_output_color_control_v1_result(uint32_t)
++std::unique_ptr<OutputUuid> OutputUuidManager::getOutputUuid(wl_output *output)
+ {
++    if (!isInitialized() || !output)
++        return nullptr;
++
++    auto *raw = get_uuid(output);
++    if (!raw)
++        return nullptr;
+ 
++    return std::make_unique<OutputUuid>(raw);
+ }
+ 
+ TreeLandOutputMgr::TreeLandOutputMgr()
+-    : QWaylandClientExtensionTemplate<TreeLandOutputMgr>(2)
++    : QWaylandClientExtensionTemplate<TreeLandOutputMgr>(1)
+ {
+ 
+ }
+@@ -108,16 +160,16 @@ void TreeLandOutputMgr::instantiate()
+     initialize();
+ }
+ 
+-OutputColorControl *TreeLandOutputMgr::getColorControl(wl_output *output)
++std::unique_ptr<OutputPictureControl> TreeLandOutputMgr::getPictureControl(const QString &uuid)
+ {
+-    if (!isInitialized() || !output) 
++    if (!isInitialized() || uuid.isEmpty())
+         return nullptr;
+ 
+-    auto *raw = get_color_control(output);
+-    if (!raw) 
++    auto *raw = get_picture_control(uuid);
++    if (!raw)
+         return nullptr;
+ 
+-    return new OutputColorControl(raw);
++    return std::make_unique<OutputPictureControl>(raw);
+ }
+ 
+ 
+@@ -145,7 +197,9 @@ WaylandScreenController::WaylandScreenController(QObject *parent)
+ 
+     m_treeLandMgr.reset(new TreeLandOutputMgr);
+     m_treeLandMgr->instantiate();
+-    if (m_treeLandMgr->isInitialized()) {
++    m_uuidMgr.reset(new OutputUuidManager);
++    m_uuidMgr->instantiate();
++    if (m_treeLandMgr->isInitialized() && m_uuidMgr->isInitialized()) {
+         wl_display_roundtrip(m_display);
+         m_brightnessAvailable = true;
+     } else {
+@@ -169,6 +223,7 @@ WaylandScreenController::~WaylandScreenController()
+     }
+     m_outputs.clear();
+     m_treeLandMgr.reset();
++    m_uuidMgr.reset();
+     m_manager.reset();
+     if (m_registry)
+         wl_registry_destroy(m_registry);
+@@ -199,22 +254,7 @@ static void scOutputGlobal(void *data, wl_registry *r, uint32_t name,
+                 }
+             });
+         }
+-        if (sc->m_brightnessAvailable) {
+-            out.colorControl.reset(sc->m_treeLandMgr->getColorControl(wlo));
+-            if (out.colorControl) {
+-                auto *cc = out.colorControl.get();
+-                QObject::connect(cc, &OutputColorControl::brightnessChanged,
+-                    sc, [sc, cc](double v) {
+-                    auto &outs = sc->m_outputs;
+-                    for (int i = 0; i < int(outs.size()); ++i) {
+-                        if (outs[i].colorControl.get() == cc) {
+-                            Q_EMIT sc->brightnessChanged(i, v);
+-                            return;
+-                        }
+-                    }
+-                });
+-            }
+-        }
++        sc->requestPictureControl(out);
+         sc->m_outputs.push_back(std::move(out));
+     }
+ }
+@@ -228,8 +268,11 @@ static void scOutputRemove(void *data, wl_registry *, uint32_t name)
+             if (it->power) {
+                 QObject::disconnect(it->power.get(), nullptr, sc, nullptr);
+             }
+-            if (it->colorControl) {
+-                QObject::disconnect(it->colorControl.get(), nullptr, sc, nullptr);
++            if (it->uuid) {
++                QObject::disconnect(it->uuid.get(), nullptr, sc, nullptr);
++            }
++            if (it->pictureControl) {
++                QObject::disconnect(it->pictureControl.get(), nullptr, sc, nullptr);
+             }
+             if (auto *anim = sc->m_brightnessAnims.take(it->registryName)) {
+                 anim->stop();
+@@ -245,12 +288,66 @@ static void scOutputRemove(void *data, wl_registry *, uint32_t name)
+ 
+ static const wl_registry_listener kOutputListener = {scOutputGlobal, scOutputRemove};
+ 
++// treeland_output_manager_v2 addresses outputs by uuid, so the picture control
++// is created in two steps: ask for the uuid here, and for the control once the
++// uuid arrives. No roundtrip: this also runs from the registry listener.
++void WaylandScreenController::requestPictureControl(Output &out)
++{
++    if (!m_brightnessAvailable)
++        return;
++
++    out.uuid = m_uuidMgr->getOutputUuid(out.wlOutput);
++    if (!out.uuid)
++        return;
++
++    connect(out.uuid.get(), &OutputUuid::uuidReceived, this,
++            [this, registryName = out.registryName](const QString &uuid) {
++        createPictureControl(registryName, uuid);
++    });
++}
++
++void WaylandScreenController::createPictureControl(uint32_t registryName, const QString &uuid)
++{
++    const auto it = std::find_if(m_outputs.begin(), m_outputs.end(), [registryName](const Output &out) {
++        return out.registryName == registryName;
++    });
++    if (it == m_outputs.end())
++        return;
++
++    it->pictureControl = m_treeLandMgr->getPictureControl(uuid);
++    if (!it->pictureControl)
++        return;
++
++    auto *control = it->pictureControl.get();
++    connect(control, &OutputPictureControl::brightnessChanged, this, [this, control](double value) {
++        for (int i = 0; i < int(m_outputs.size()); ++i) {
++            if (m_outputs[i].pictureControl.get() == control) {
++                Q_EMIT brightnessChanged(i, value);
++                return;
++            }
++        }
++    });
++    // An invalid control never recovers. Drop it: an output that comes back to
++    // the desktop is announced as a new wl_output and gets a new control.
++    connect(control, &OutputPictureControl::invalidated, this, [this, control]() {
++        for (auto &out : m_outputs) {
++            if (out.pictureControl.get() == control) {
++                out.pictureControl.release()->deleteLater();
++                return;
++            }
++        }
++    });
++    wl_display_flush(m_display);
++}
++
+ void WaylandScreenController::discoverOutputs()
+ {
+     if (m_registry)
+         wl_registry_destroy(m_registry);
+     m_registry = wl_display_get_registry(m_display);
+     wl_registry_add_listener(m_registry, &kOutputListener, this);
++    // One roundtrip each for the outputs, their uuids and their brightness.
++    wl_display_roundtrip(m_display);
+     wl_display_roundtrip(m_display);
+     wl_display_roundtrip(m_display);
+ }
+@@ -283,8 +380,8 @@ double WaylandScreenController::brightness(int index) const
+         return -1.0;
+     }
+     auto &out = m_outputs[size_t(index)];
+-    if (out.colorControl) {
+-        return out.colorControl->currentBrightness();
++    if (out.pictureControl) {
++        return out.pictureControl->currentBrightness();
+     }
+     return -1.0;
+ }
+@@ -297,15 +394,15 @@ void WaylandScreenController::setBrightness(int index, double value)
+     }
+ 
+     auto &out = m_outputs[size_t(index)];
+-    if (!out.colorControl) {
+-        qWarning(logPowerSession) << "[Power::WL] setBrightness(" << index << ", " << value << "): no colorControl";
++    if (!out.pictureControl) {
++        qWarning(logPowerSession) << "[Power::WL] setBrightness(" << index << ", " << value << "): no picture control";
+         return;
+     }
+ 
+-    double current = out.colorControl->currentBrightness();
++    double current = out.pictureControl->currentBrightness();
+     if (current < 0.0 || std::abs(current - value) < 0.5) {
+-        out.colorControl->set_brightness(wl_fixed_from_double(value));
+-        out.colorControl->commit();
++        out.pictureControl->set_brightness(wl_fixed_from_double(value));
++        out.pictureControl->commit();
+         wl_display_flush(m_display);
+         return;
+     }
+@@ -328,9 +425,9 @@ void WaylandScreenController::setBrightness(int index, double value)
+         auto &outs = m_outputs;
+         for (int i = 0; i < int(outs.size()); ++i) {
+             if (outs[i].registryName == regName) {
+-                if (outs[i].colorControl) {
+-                    outs[i].colorControl->set_brightness(wl_fixed_from_double(v.toDouble()));
+-                    outs[i].colorControl->commit();
++                if (outs[i].pictureControl) {
++                    outs[i].pictureControl->set_brightness(wl_fixed_from_double(v.toDouble()));
++                    outs[i].pictureControl->commit();
+                     wl_display_flush(m_display);
+                 }
+                 return;
+diff --git a/src/plugin-qt/power/session/screen/screencontroller_wl.h b/src/plugin-qt/power/session/screen/screencontroller_wl.h
+index 3f6b884..b0a876b 100644
+--- a/src/plugin-qt/power/session/screen/screencontroller_wl.h
++++ b/src/plugin-qt/power/session/screen/screencontroller_wl.h
+@@ -12,9 +12,11 @@
+ #include <QVariantAnimation>
+ #include <QHash>
+ 
++#include <memory>
+ #include <vector>
+ 
+-#include "qwayland-treeland-output-manager-v1.h"
++#include "qwayland-treeland-output-manager-unstable-v2.h"
++#include "qwayland-treeland-output-uuid-unstable-v1.h"
+ #include "qwayland-wlr-output-power-management-unstable-v1.h"
+ 
+ struct wl_display;
+@@ -44,36 +46,65 @@ public:
+     std::unique_ptr<OutputPower> getOutputPower(wl_output *output);
+ };
+ 
+-class OutputColorControl : public QObject, public QtWayland::treeland_output_color_control_v1
++class OutputPictureControl : public QObject, public QtWayland::treeland_output_picture_control_v2
+ {
+     Q_OBJECT
+ public:
+-    explicit OutputColorControl(::treeland_output_color_control_v1 *obj);
+-    ~OutputColorControl() override;
++    explicit OutputPictureControl(::treeland_output_picture_control_v2 *obj);
++    ~OutputPictureControl() override;
+ 
++    // -1.0 until the compositor reports the brightness of the output.
+     double currentBrightness() const { return m_brightness; }
+ 
+ Q_SIGNALS:
+     void brightnessChanged(double value);
++    // The output left the desktop. The object is dead from here on.
++    void invalidated();
+ 
+ protected:
+-    void treeland_output_color_control_v1_brightness(wl_fixed_t brightness) override;
+-    void treeland_output_color_control_v1_color_temperature(uint32_t temperature) override;
+-    void treeland_output_color_control_v1_result(uint32_t success) override;
++    void treeland_output_picture_control_v2_brightness(wl_fixed_t brightness) override;
++    void treeland_output_picture_control_v2_color_temperature(uint32_t temperature) override;
++    void treeland_output_picture_control_v2_result(uint32_t result) override;
+ 
+ private:
+-    double m_brightness = 100.0;
++    double m_brightness = -1.0;
++};
++
++// The compositor sends the uuid once, right after the object is created.
++class OutputUuid : public QObject, public QtWayland::treeland_output_uuid_v1
++{
++    Q_OBJECT
++public:
++    explicit OutputUuid(::treeland_output_uuid_v1 *obj);
++    ~OutputUuid() override;
++
++Q_SIGNALS:
++    void uuidReceived(const QString &uuid);
++
++protected:
++    void treeland_output_uuid_v1_uuid(const QString &uuid) override;
++};
++
++class OutputUuidManager : public QWaylandClientExtensionTemplate<OutputUuidManager>
++                        , public QtWayland::treeland_output_uuid_manager_v1
++{
++    Q_OBJECT
++public:
++    OutputUuidManager();
++    ~OutputUuidManager() override;
++    void instantiate();
++    std::unique_ptr<OutputUuid> getOutputUuid(wl_output *output);
+ };
+ 
+ class TreeLandOutputMgr : public QWaylandClientExtensionTemplate<TreeLandOutputMgr>
+-                        , public QtWayland::treeland_output_manager_v1
++                        , public QtWayland::treeland_output_manager_v2
+ {
+     Q_OBJECT
+ public:
+     TreeLandOutputMgr();
+     ~TreeLandOutputMgr() override;
+     void instantiate();
+-    OutputColorControl *getColorControl(wl_output *output);
++    std::unique_ptr<OutputPictureControl> getPictureControl(const QString &uuid);
+ };
+ 
+ class WaylandScreenController : public ScreenController
+@@ -84,7 +115,8 @@ public:
+         uint32_t registryName = 0;
+         wl_output *wlOutput = nullptr;
+         std::unique_ptr<OutputPower> power;
+-        std::unique_ptr<OutputColorControl> colorControl;
++        std::unique_ptr<OutputUuid> uuid;
++        std::unique_ptr<OutputPictureControl> pictureControl;
+         uint32_t currentMode = 1;
+     };
+ 
+@@ -104,11 +136,15 @@ public:
+     wl_registry *m_registry = nullptr;
+     std::unique_ptr<OutputPowerManager> m_manager;
+     std::unique_ptr<TreeLandOutputMgr> m_treeLandMgr;
++    std::unique_ptr<OutputUuidManager> m_uuidMgr;
+     std::vector<Output> m_outputs;
+     QHash<uint32_t, QVariantAnimation*> m_brightnessAnims;
+     bool m_brightnessAvailable = false;
+ 
++    void requestPictureControl(Output &out);
++
+ private:
++    void createPictureControl(uint32_t registryName, const QString &uuid);
+     void discoverOutputs();
+ 
+     bool m_valid = false;
