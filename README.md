@@ -28,11 +28,11 @@ file name follows the Fedora binary/source package name.
 
 ## Patch index
 
-**补丁索引：** 下列 35 个包共应用 64 个补丁。每份 README 按 spec 中的 `PatchN`
+**补丁索引：** 下列 36 个包共应用 66 个补丁。每份 README 按 spec 中的 `PatchN`
 顺序链接到补丁文件，用中英文说明改动、所解决的问题及适用范围。文件名前缀是历史编号，
 例如录屏工具的 `Patch1` 对应 `03-use-system-libs.patch`。增删或刷新补丁时请同步更新说明。
 
-These 35 packages apply 64 patches. Each README links to the patch files
+These 36 packages apply 66 patches. Each README links to the patch files
 in spec order and explains the change, problem and scope in Chinese and
 English. Follow `PatchN` rather than the historical filename prefix.
 
@@ -40,7 +40,7 @@ English. Follow `PatchN` rather than the historical filename prefix.
 |---|---|
 | 会话与合成器 / Sessions and compositor | [ddm](ddm/README.md), [dde-seatd](dde-seatd/README.md), [treeland](treeland/README.md), [dde-wlroots](dde-wlroots/README.md) |
 | 桌面与设置 / Desktop and settings | [dde-shell](dde-shell/README.md), [dde-tray-loader](dde-tray-loader/README.md), [dde-appearance](dde-appearance/README.md), [dde-control-center](dde-control-center/README.md), [dde-network-core](dde-network-core/README.md), [deepin-fcitx5configtool-plugin](deepin-fcitx5configtool-plugin/README.md) |
-| 系统服务与配置 / Services and configuration | [dde-api](dde-api/README.md), [dde-daemon](dde-daemon/README.md), [deepin-desktop-schemas](deepin-desktop-schemas/README.md), [deepin-pw-check](deepin-pw-check/README.md) |
+| 系统服务与配置 / Services and configuration | [dde-api](dde-api/README.md), [dde-daemon](dde-daemon/README.md), [dde-services](dde-services/README.md), [deepin-desktop-schemas](deepin-desktop-schemas/README.md), [deepin-pw-check](deepin-pw-check/README.md) |
 | 文件、搜索与压缩 / Files, search and archives | [dde-file-manager](dde-file-manager/README.md), [util-dfm](util-dfm/README.md), [dde-grand-search](dde-grand-search/README.md), [deepin-compressor](deepin-compressor/README.md), [deepin-font-manager](deepin-font-manager/README.md) |
 | 工具包与主题 / Toolkits and themes | [deepin-qt6integration](dde-qtintegration/README.md), [dtk6declarative](dtkdeclarative/README.md), [dtk6multimedia](dtkmultimedia/README.md), [gsettings-qt6](gsettings-qt/README.md), [deepin-gtk-theme](deepin-gtk-theme/README.md), [deepin-icon-theme](deepin-icon-theme/README.md) |
 | 应用与多媒体 / Applications and media | [deepin-image-viewer](deepin-image-viewer/README.md), [deepin-music](deepin-music/README.md), [deepin-screen-recorder](deepin-screen-recorder/README.md), [deepin-system-monitor](deepin-system-monitor/README.md), [deepin-voice-note](deepin-voice-note/README.md) |

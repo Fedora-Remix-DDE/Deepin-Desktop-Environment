@@ -1,0 +1,495 @@
+From 8402ba2d483190804819749272f8ec437e8ed428 Mon Sep 17 00:00:00 2001
+From: aurora-silicon-dde <noreply@invalid>
+Date: Sat, 26 Dec 2026 11:33:37 -0300
+Subject: [PATCH] fix(shortcut): port brightness keys to output manager v2
+
+The brightness keys talk to the compositor through version 2 of
+treeland_output_manager_v1. Treeland no longer advertises that
+interface: it was replaced by treeland_output_manager_v2, a separate
+interface that starts again at version 1. Every key press then ended
+with "output manager v2 is unavailable" and the brightness never
+changed.
+
+Port the brightness client to treeland_output_manager_v2:
+
+- Outputs are addressed by uuid instead of wl_output, so ask
+  treeland_output_uuid_manager_v1 for the uuid of each output first.
+- The result event changed its meaning: 0 is success now, where v1
+  sent 1.
+- An output that is not part of the desktop answers with
+  invalid_output and no brightness. It is skipped like an output
+  without brightness support was before.
+
+The step, the limits and the OSD are unchanged. dde-control-center and
+the dde-shell brightness OSD already use the same interfaces.
+
+The uuid based v2 needs treeland-protocols 0.8.0.
+---
+ debian/control                                |   2 +-
+ .../shortcut/tests/tst_brightnesspolicy.cpp   |  12 +-
+ .../tools/dde-shortcut-tool/CMakeLists.txt    |   5 +-
+ .../treelandbrightnesscontroller.cpp          | 140 +++++++++++++-----
+ .../treelandbrightnesscontroller.h            |  50 +++++--
+ 5 files changed, 155 insertions(+), 54 deletions(-)
+
+diff --git a/debian/control b/debian/control
+index 311d370..78f2fa7 100644
+--- a/debian/control
++++ b/debian/control
+@@ -39,7 +39,7 @@ Build-Depends:  debhelper (>= 11),
+  xvfb <!nocheck>,
+  libxkbcommon-dev,
+  libwayland-dev,
+- treeland-protocols (>= 0.7.0),
++ treeland-protocols (>= 0.8.0),
+  python3,
+ Standards-Version: 4.1.3
+ Homepage: https://github.com/linuxdeepin
+diff --git a/src/plugin-qt/shortcut/tests/tst_brightnesspolicy.cpp b/src/plugin-qt/shortcut/tests/tst_brightnesspolicy.cpp
+index e4de783..c53d6fd 100644
+--- a/src/plugin-qt/shortcut/tests/tst_brightnesspolicy.cpp
++++ b/src/plugin-qt/shortcut/tests/tst_brightnesspolicy.cpp
+@@ -6,7 +6,7 @@
+ 
+ #include "treelandbrightnesscontroller.h"
+ 
+-using TreelandBrightnessPrivate::TreelandColorControl;
++using TreelandBrightnessPrivate::TreelandPictureControl;
+ 
+ class BrightnessPolicyTest : public QObject
+ {
+@@ -20,19 +20,19 @@ private Q_SLOTS:
+ 
+ void BrightnessPolicyTest::clampsAtLowerBound()
+ {
+-    QCOMPARE(TreelandColorControl::adjustedValue(10.0, false), 10.0);
+-    QCOMPARE(TreelandColorControl::adjustedValue(12.0, false), 10.0);
++    QCOMPARE(TreelandPictureControl::adjustedValue(10.0, false), 10.0);
++    QCOMPARE(TreelandPictureControl::adjustedValue(12.0, false), 10.0);
+ }
+ 
+ void BrightnessPolicyTest::clampsAtUpperBound()
+ {
+-    QCOMPARE(TreelandColorControl::adjustedValue(100.0, true), 100.0);
++    QCOMPARE(TreelandPictureControl::adjustedValue(100.0, true), 100.0);
+ }
+ 
+ void BrightnessPolicyTest::keepsValueInsideRange()
+ {
+-    QCOMPARE(TreelandColorControl::adjustedValue(50.0, false), 45.0);
+-    QCOMPARE(TreelandColorControl::adjustedValue(50.0, true), 55.0);
++    QCOMPARE(TreelandPictureControl::adjustedValue(50.0, false), 45.0);
++    QCOMPARE(TreelandPictureControl::adjustedValue(50.0, true), 55.0);
+ }
+ 
+ QTEST_APPLESS_MAIN(BrightnessPolicyTest)
+diff --git a/src/plugin-qt/shortcut/tools/dde-shortcut-tool/CMakeLists.txt b/src/plugin-qt/shortcut/tools/dde-shortcut-tool/CMakeLists.txt
+index c174a6d..bbfb664 100644
+--- a/src/plugin-qt/shortcut/tools/dde-shortcut-tool/CMakeLists.txt
++++ b/src/plugin-qt/shortcut/tools/dde-shortcut-tool/CMakeLists.txt
+@@ -8,7 +8,7 @@ include(GNUInstallDirs)
+ find_package(Qt6 REQUIRED COMPONENTS Core DBus Gui WaylandClient)
+ find_package(Dtk6 REQUIRED COMPONENTS Core Gui)
+ find_package(PkgConfig REQUIRED)
+-find_package(TreelandProtocols 0.7.0 REQUIRED)
++find_package(TreelandProtocols 0.8.0 REQUIRED)
+ 
+ # XCB library for X11 lock key state queries
+ pkg_check_modules(XCB REQUIRED xcb xcb-keysyms)
+@@ -57,7 +57,8 @@ qt6_generate_wayland_protocol_client_sources(dde-shortcut-tool
+     NO_INCLUDE_CORE_ONLY
+     FILES
+         ${TREELAND_PROTOCOLS_DATA_DIR}/treeland-compositor-action-unstable-v1.xml
+-        ${TREELAND_PROTOCOLS_DATA_DIR}/treeland-output-manager-v1.xml
++        ${TREELAND_PROTOCOLS_DATA_DIR}/treeland-output-manager-unstable-v2.xml
++        ${TREELAND_PROTOCOLS_DATA_DIR}/treeland-output-uuid-unstable-v1.xml
+ )
+ 
+ target_link_libraries(dde-shortcut-tool PRIVATE
+diff --git a/src/plugin-qt/shortcut/tools/dde-shortcut-tool/treelandbrightnesscontroller.cpp b/src/plugin-qt/shortcut/tools/dde-shortcut-tool/treelandbrightnesscontroller.cpp
+index 7767dd7..08e43ac 100644
+--- a/src/plugin-qt/shortcut/tools/dde-shortcut-tool/treelandbrightnesscontroller.cpp
++++ b/src/plugin-qt/shortcut/tools/dde-shortcut-tool/treelandbrightnesscontroller.cpp
+@@ -24,29 +24,29 @@ constexpr int BrightnessLockTimeoutMs = 1500;
+ 
+ namespace TreelandBrightnessPrivate {
+ 
+-TreelandColorControl::TreelandColorControl(struct ::treeland_output_color_control_v1 *object)
+-    : QtWayland::treeland_output_color_control_v1(object)
++TreelandPictureControl::TreelandPictureControl(struct ::treeland_output_picture_control_v2 *object)
++    : QtWayland::treeland_output_picture_control_v2(object)
+ {
+ }
+ 
+-TreelandColorControl::~TreelandColorControl()
++TreelandPictureControl::~TreelandPictureControl()
+ {
+     if (isInitialized()) {
+         destroy();
+     }
+ }
+ 
+-bool TreelandColorControl::hasBrightness() const
++bool TreelandPictureControl::hasBrightness() const
+ {
+     return m_brightness >= 0.0;
+ }
+ 
+-double TreelandColorControl::brightness() const
++double TreelandPictureControl::brightness() const
+ {
+     return m_brightness;
+ }
+ 
+-double TreelandColorControl::changeBrightness(bool raised)
++double TreelandPictureControl::changeBrightness(bool raised)
+ {
+     const double target = adjustedValue(m_brightness, raised);
+ 
+@@ -55,29 +55,72 @@ double TreelandColorControl::changeBrightness(bool raised)
+     return target;
+ }
+ 
+-void TreelandColorControl::setResultHandler(std::function<void(bool)> handler)
++void TreelandPictureControl::setResultHandler(std::function<void(bool)> handler)
+ {
+     m_resultHandler = std::move(handler);
+ }
+ 
+-void TreelandColorControl::treeland_output_color_control_v1_result(uint32_t success)
++void TreelandPictureControl::treeland_output_picture_control_v2_result(uint32_t result)
+ {
+     if (m_resultHandler) {
+-        m_resultHandler(success == 1);
++        m_resultHandler(result == commit_result_success);
+     }
+ }
+ 
+-void TreelandColorControl::treeland_output_color_control_v1_color_temperature(uint32_t)
++void TreelandPictureControl::treeland_output_picture_control_v2_color_temperature(uint32_t)
+ {
+ }
+ 
+-void TreelandColorControl::treeland_output_color_control_v1_brightness(wl_fixed_t brightness)
++void TreelandPictureControl::treeland_output_picture_control_v2_brightness(wl_fixed_t brightness)
+ {
+     m_brightness = wl_fixed_to_double(brightness);
+ }
+ 
++TreelandOutputUuid::TreelandOutputUuid(struct ::treeland_output_uuid_v1 *object)
++    : QtWayland::treeland_output_uuid_v1(object)
++{
++}
++
++TreelandOutputUuid::~TreelandOutputUuid()
++{
++    if (isInitialized()) {
++        destroy();
++    }
++}
++
++void TreelandOutputUuid::treeland_output_uuid_v1_uuid(const QString &uuid)
++{
++    m_uuid = uuid;
++}
++
++TreelandOutputUuidManager::TreelandOutputUuidManager(struct wl_registry *registry, uint32_t id, int version)
++    : QtWayland::treeland_output_uuid_manager_v1(registry, id, version)
++{
++}
++
++TreelandOutputUuidManager::~TreelandOutputUuidManager()
++{
++    if (isInitialized()) {
++        destroy();
++    }
++}
++
++std::unique_ptr<TreelandOutputUuid> TreelandOutputUuidManager::createOutputUuid(struct wl_output *output)
++{
++    if (!isInitialized() || !output) {
++        return nullptr;
++    }
++
++    auto *object = get_uuid(output);
++    if (!object) {
++        return nullptr;
++    }
++
++    return std::make_unique<TreelandOutputUuid>(object);
++}
++
+ TreelandOutputManager::TreelandOutputManager(struct wl_registry *registry, uint32_t id, int version)
+-    : QtWayland::treeland_output_manager_v1(registry, id, version)
++    : QtWayland::treeland_output_manager_v2(registry, id, version)
+ {
+ }
+ 
+@@ -88,26 +131,28 @@ TreelandOutputManager::~TreelandOutputManager()
+     }
+ }
+ 
+-std::unique_ptr<TreelandColorControl> TreelandOutputManager::createColorControl(struct wl_output *output)
++std::unique_ptr<TreelandPictureControl> TreelandOutputManager::createPictureControl(const QString &uuid)
+ {
+-    if (!isInitialized() || !output) {
++    if (!isInitialized() || uuid.isEmpty()) {
+         return nullptr;
+     }
+ 
+-    auto *control = get_color_control(output);
++    auto *control = get_picture_control(uuid);
+     if (!control) {
+         return nullptr;
+     }
+ 
+-    return std::make_unique<TreelandColorControl>(control);
++    return std::make_unique<TreelandPictureControl>(control);
+ }
+ 
+ WaylandBrightnessSession::~WaylandBrightnessSession()
+ {
+     for (auto &output : m_outputs) {
+-        output.colorControl.reset();
++        output.pictureControl.reset();
++        output.outputUuid.reset();
+     }
+     m_manager.reset();
++    m_uuidManager.reset();
+ 
+     for (auto &output : m_outputs) {
+         if (output.wlOutput) {
+@@ -153,16 +198,35 @@ bool WaylandBrightnessSession::changeBrightness(bool raised)
+     }
+ 
+     if (!m_manager) {
+-        qWarning() << "TreelandBrightnessController: output manager v2 is unavailable";
++        qWarning() << "TreelandBrightnessController: treeland_output_manager_v2 is unavailable";
++        return false;
++    }
++
++    if (!m_uuidManager) {
++        qWarning() << "TreelandBrightnessController: treeland_output_uuid_manager_v1 is unavailable";
+         return false;
+     }
+ 
++    // treeland_output_manager_v2 addresses outputs by uuid. The compositor
++    // sends the uuid once after each uuid object is created.
+     for (auto &output : m_outputs) {
+-        output.colorControl = m_manager->createColorControl(output.wlOutput);
++        output.outputUuid = m_uuidManager->createOutputUuid(output.wlOutput);
++    }
++    if (wl_display_roundtrip(m_display) < 0) {
++        qWarning() << "TreelandBrightnessController: failed to query output uuids";
++        return false;
+     }
+ 
+-    // The protocol sends the current brightness once after each color
+-    // control is created. A roundtrip makes those values available before
++    for (auto &output : m_outputs) {
++        if (output.outputUuid) {
++            output.pictureControl = m_manager->createPictureControl(output.outputUuid->uuid());
++        }
++    }
++
++    // The protocol sends the current brightness once after each picture
++    // control is created for an enabled output. For any other output it sends
++    // an invalid_output result instead, and the control stays without a
++    // brightness. A roundtrip makes those values available before
+     // calculating the shortcut's relative adjustment.
+     if (wl_display_roundtrip(m_display) < 0) {
+         qWarning() << "TreelandBrightnessController: failed to query current brightness";
+@@ -171,14 +235,14 @@ bool WaylandBrightnessSession::changeBrightness(bool raised)
+ 
+     int requestedCount = 0;
+     for (auto &output : m_outputs) {
+-        if (!output.colorControl || !output.colorControl->hasBrightness()) {
++        if (!output.pictureControl || !output.pictureControl->hasBrightness()) {
+             qWarning() << "TreelandBrightnessController: brightness unavailable for output"
+                        << output.registryName;
+             continue;
+         }
+ 
+-        const double current = output.colorControl->brightness();
+-        const double target = output.colorControl->changeBrightness(raised);
++        const double current = output.pictureControl->brightness();
++        const double target = output.pictureControl->changeBrightness(raised);
+         qDebug() << "TreelandBrightnessController: output" << output.registryName
+                  << "brightness" << current << "->" << target;
+         ++requestedCount;
+@@ -196,11 +260,11 @@ bool WaylandBrightnessSession::changeBrightness(bool raised)
+     int resultCount = 0;
+     int successCount = 0;
+     for (auto &output : m_outputs) {
+-        if (!output.colorControl || !output.colorControl->hasBrightness()) {
++        if (!output.pictureControl || !output.pictureControl->hasBrightness()) {
+             continue;
+         }
+ 
+-        output.colorControl->setResultHandler([&eventLoop, &resultCount, &successCount, requestedCount](bool success) {
++        output.pictureControl->setResultHandler([&eventLoop, &resultCount, &successCount, requestedCount](bool success) {
+             ++resultCount;
+             if (success) {
+                 ++successCount;
+@@ -213,8 +277,8 @@ bool WaylandBrightnessSession::changeBrightness(bool raised)
+ 
+     const auto clearResultHandlers = [this] {
+         for (auto &output : m_outputs) {
+-            if (output.colorControl) {
+-                output.colorControl->setResultHandler({});
++            if (output.pictureControl) {
++                output.pictureControl->setResultHandler({});
+             }
+         }
+     };
+@@ -251,7 +315,7 @@ bool WaylandBrightnessSession::changeBrightness(bool raised)
+ 
+ void WaylandBrightnessSession::handleGlobal(void *data, struct wl_registry *registry,
+                                             uint32_t name, const char *interface,
+-                                            uint32_t version)
++                                            uint32_t)
+ {
+     auto *session = static_cast<WaylandBrightnessSession *>(data);
+ 
+@@ -259,15 +323,20 @@ void WaylandBrightnessSession::handleGlobal(void *data, struct wl_registry *regi
+         auto *output = static_cast<struct wl_output *>(
+                 wl_registry_bind(registry, name, &wl_output_interface, 1));
+         if (output) {
+-            session->m_outputs.push_back({name, output, nullptr});
++            session->m_outputs.push_back({name, output, nullptr, nullptr});
+         }
+         return;
+     }
+ 
+-    if (std::strcmp(interface, treeland_output_manager_v1_interface.name) == 0
+-            && version >= 2 && !session->m_manager) {
+-        session->m_manager = std::make_unique<TreelandOutputManager>(
+-                registry, name, static_cast<int>(std::min(version, 2U)));
++    if (std::strcmp(interface, treeland_output_manager_v2_interface.name) == 0
++            && !session->m_manager) {
++        session->m_manager = std::make_unique<TreelandOutputManager>(registry, name, 1);
++        return;
++    }
++
++    if (std::strcmp(interface, treeland_output_uuid_manager_v1_interface.name) == 0
++            && !session->m_uuidManager) {
++        session->m_uuidManager = std::make_unique<TreelandOutputUuidManager>(registry, name, 1);
+     }
+ }
+ 
+@@ -282,7 +351,8 @@ void WaylandBrightnessSession::handleGlobalRemove(void *data, struct wl_registry
+         return;
+     }
+ 
+-    it->colorControl.reset();
++    it->pictureControl.reset();
++    it->outputUuid.reset();
+     if (it->wlOutput) {
+         wl_output_destroy(it->wlOutput);
+     }
+diff --git a/src/plugin-qt/shortcut/tools/dde-shortcut-tool/treelandbrightnesscontroller.h b/src/plugin-qt/shortcut/tools/dde-shortcut-tool/treelandbrightnesscontroller.h
+index 0220ca0..9b6a22f 100644
+--- a/src/plugin-qt/shortcut/tools/dde-shortcut-tool/treelandbrightnesscontroller.h
++++ b/src/plugin-qt/shortcut/tools/dde-shortcut-tool/treelandbrightnesscontroller.h
+@@ -5,7 +5,10 @@
+ #ifndef TREELANDBRIGHTNESSCONTROLLER_H
+ #define TREELANDBRIGHTNESSCONTROLLER_H
+ 
+-#include "qwayland-treeland-output-manager-v1.h"
++#include "qwayland-treeland-output-manager-unstable-v2.h"
++#include "qwayland-treeland-output-uuid-unstable-v1.h"
++
++#include <QString>
+ 
+ #include <functional>
+ #include <memory>
+@@ -19,11 +22,11 @@ class TreelandBrightnessController;
+ 
+ namespace TreelandBrightnessPrivate {
+ 
+-class TreelandColorControl : public QtWayland::treeland_output_color_control_v1
++class TreelandPictureControl : public QtWayland::treeland_output_picture_control_v2
+ {
+ public:
+-    explicit TreelandColorControl(struct ::treeland_output_color_control_v1 *object);
+-    ~TreelandColorControl() override;
++    explicit TreelandPictureControl(struct ::treeland_output_picture_control_v2 *object);
++    ~TreelandPictureControl() override;
+ 
+     bool hasBrightness() const;
+     double brightness() const;
+@@ -43,9 +46,9 @@ public:
+     }
+ 
+ protected:
+-    void treeland_output_color_control_v1_result(uint32_t success) override;
+-    void treeland_output_color_control_v1_color_temperature(uint32_t temperature) override;
+-    void treeland_output_color_control_v1_brightness(wl_fixed_t brightness) override;
++    void treeland_output_picture_control_v2_result(uint32_t result) override;
++    void treeland_output_picture_control_v2_color_temperature(uint32_t temperature) override;
++    void treeland_output_picture_control_v2_brightness(wl_fixed_t brightness) override;
+ 
+ private:
+     static constexpr double BrightnessStep = 5.0;
+@@ -56,13 +59,38 @@ private:
+     std::function<void(bool)> m_resultHandler;
+ };
+ 
+-class TreelandOutputManager : public QtWayland::treeland_output_manager_v1
++// The compositor sends the uuid once, right after the object is created.
++class TreelandOutputUuid : public QtWayland::treeland_output_uuid_v1
++{
++public:
++    explicit TreelandOutputUuid(struct ::treeland_output_uuid_v1 *object);
++    ~TreelandOutputUuid() override;
++
++    const QString &uuid() const { return m_uuid; }
++
++protected:
++    void treeland_output_uuid_v1_uuid(const QString &uuid) override;
++
++private:
++    QString m_uuid;
++};
++
++class TreelandOutputUuidManager : public QtWayland::treeland_output_uuid_manager_v1
++{
++public:
++    TreelandOutputUuidManager(struct wl_registry *registry, uint32_t id, int version);
++    ~TreelandOutputUuidManager() override;
++
++    std::unique_ptr<TreelandOutputUuid> createOutputUuid(struct wl_output *output);
++};
++
++class TreelandOutputManager : public QtWayland::treeland_output_manager_v2
+ {
+ public:
+     TreelandOutputManager(struct wl_registry *registry, uint32_t id, int version);
+     ~TreelandOutputManager() override;
+ 
+-    std::unique_ptr<TreelandColorControl> createColorControl(struct wl_output *output);
++    std::unique_ptr<TreelandPictureControl> createPictureControl(const QString &uuid);
+ };
+ 
+ class WaylandBrightnessSession
+@@ -78,7 +106,8 @@ private:
+     struct Output {
+         uint32_t registryName = 0;
+         struct wl_output *wlOutput = nullptr;
+-        std::unique_ptr<TreelandColorControl> colorControl;
++        std::unique_ptr<TreelandOutputUuid> outputUuid;
++        std::unique_ptr<TreelandPictureControl> pictureControl;
+     };
+ 
+     static void handleGlobal(void *data, struct wl_registry *registry, uint32_t name,
+@@ -88,6 +117,7 @@ private:
+     struct wl_display *m_display = nullptr;
+     struct wl_registry *m_registry = nullptr;
+     std::unique_ptr<TreelandOutputManager> m_manager;
++    std::unique_ptr<TreelandOutputUuidManager> m_uuidManager;
+     std::vector<Output> m_outputs;
+ };
+ 
+-- 
+2.56.1
+
