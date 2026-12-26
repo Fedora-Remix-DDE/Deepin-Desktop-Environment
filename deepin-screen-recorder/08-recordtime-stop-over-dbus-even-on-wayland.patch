@@ -1,0 +1,69 @@
+From: aurora-silicon-dde <noreply@invalid>
+Date: Sat, 26 Dec 2026 10:34:28 -0300
+Subject: [PATCH] recordtime: stop over D-Bus even when the session looks like
+ Wayland
+
+On mips, sw_64, loongarch and aarch64 the dock time widget stops a
+recording in a Wayland session by writing stopRecord.txt, which the
+legacy Wayland recorder polls, and skips the D-Bus stopRecord call. A
+Treeland session is meant to be excluded through DDE_CURRENT_COMPOSITOR,
+but the widget runs inside trayplugin-loader, and
+dde-tray-loader@.service starts that with DDE_CURRENT_COMPOSITOR unset.
+The session is then taken for plain Wayland, only the file is written,
+and the Treeland recorder, which listens on D-Bus alone, keeps
+recording: clicking the timer in the dock does nothing.
+
+Keep writing the file for the legacy recorder and always send the D-Bus
+request too. Whichever arrives second is ignored, because stopRecord()
+only acts while a recording is in progress.
+---
+ .../recordtime/timewidget.cpp                 | 26 ++++++++++---------
+ 1 file changed, 14 insertions(+), 12 deletions(-)
+
+diff --git a/src/dde-dock-plugins/recordtime/timewidget.cpp b/src/dde-dock-plugins/recordtime/timewidget.cpp
+index c09dbcb..c935404 100644
+--- a/src/dde-dock-plugins/recordtime/timewidget.cpp
++++ b/src/dde-dock-plugins/recordtime/timewidget.cpp
+@@ -353,28 +353,30 @@ void TimeWidget::mouseReleaseEvent(QMouseEvent *e)
+ {
+     qCDebug(dsrApp) << "Mouse release event received";
+     int width = rect().width();
+-    bool flag = true;
+     if (e->pos().x() > 0 && e->pos().x() < width) {
+         qCDebug(dsrApp) << "Mouse release position is within widget width.";
+ #if  defined (__mips__) || defined (__sw_64__) || defined (__loongarch_64__) || defined (__aarch64__) || defined (__loongarch__)
+         if (isWaylandProtocol()) {
++            // The legacy Wayland recorder on these architectures polls this
++            // file instead of relying on D-Bus.
+             qCDebug(dsrApp) << "Wayland protocol detected for specific architectures.";
+-            flag = false;
+             if(!createCacheFile()){
+                 qCWarning(dsrApp) << "Failed to create cache file for stopping recording";
+-                flag = true;
+             };
+         }
+ #endif
+-        if (flag) {
+-            qCDebug(dsrApp) << "Click the taskbar plugin! Dbus call stop recording screen!";;
+-            QDBusInterface notification(QString::fromUtf8("com.deepin.ScreenRecorder"),
+-                                        QString::fromUtf8("/com/deepin/ScreenRecorder"),
+-                                        QString::fromUtf8("com.deepin.ScreenRecorder"),
+-                                        QDBusConnection::sessionBus());
+-            notification.asyncCall("stopRecord");
+-            //        QDBusMessage message = notification.call("stopRecord"); //会阻塞任务其他按钮的执行
+-        }
++        // Always ask over D-Bus as well. isWaylandProtocol() cannot tell a
++        // Treeland session apart here: dde-tray-loader@.service starts the
++        // loader with DDE_CURRENT_COMPOSITOR unset, and the Treeland recorder
++        // only listens on D-Bus, so the file alone left the recording running.
++        // A recorder that already honored the file ignores the second request.
++        qCDebug(dsrApp) << "Click the taskbar plugin! Dbus call stop recording screen!";;
++        QDBusInterface notification(QString::fromUtf8("com.deepin.ScreenRecorder"),
++                                    QString::fromUtf8("/com/deepin/ScreenRecorder"),
++                                    QString::fromUtf8("com.deepin.ScreenRecorder"),
++                                    QDBusConnection::sessionBus());
++        notification.asyncCall("stopRecord");
++        //        QDBusMessage message = notification.call("stopRecord"); //会阻塞任务其他按钮的执行
+     }
+     m_pressed = false;
+     m_hover = false;

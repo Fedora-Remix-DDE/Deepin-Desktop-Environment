@@ -1,6 +1,6 @@
 Name:           deepin-screen-recorder
 Version:        6.7.4
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Screen capture and recording tool for the Deepin desktop
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT AND CC-BY-4.0 AND CC0-1.0
 URL:            https://github.com/linuxdeepin/deepin-screen-recorder
@@ -9,6 +9,19 @@ Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-screen-recorder/03-use-system-libs.patch
 Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-screen-recorder/04-fix-desktop-entry.patch
 Patch3:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-screen-recorder/05-drop-x86-multiarch-includes.patch
+# Backport of upstream 05be16b (after 6.7.4): keep the screenshot daemon from
+# owning com.deepin.ScreenRecorder while idle, so the dock Record entry can
+# activate a recording session on Treeland.
+Patch4:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-screen-recorder/06-backport-repair-treeland-recording-session-lifecycle.patch
+# FFmpeg in Fedora has no libx264: let the Treeland recorder pick an encoder
+# that works (libopenh264, then mpeg4) instead of failing to record.
+Patch5:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-screen-recorder/07-record-fall-back-when-ffmpeg-has-no-libx264.patch
+# The dock timer could not stop a Treeland recording on aarch64: it wrote the
+# legacy stopRecord.txt file instead of calling stopRecord over D-Bus.
+Patch6:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-screen-recorder/08-recordtime-stop-over-dbus-even-on-wayland.patch
+# Outside Deepin the audio service was never initialized, so recordings had
+# no system audio.
+Patch7:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-screen-recorder/09-utils-treat-every-qt6-build-as-v23.patch
 
 BuildRequires:  gcc-c++
 BuildRequires:  make
@@ -109,6 +122,12 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/
 
 %changelog
+* Sat Dec 26 2026 jhenrique09 <22119113+jhenrique09@users.noreply.github.com> - 6.7.4-5
+- Fix screen recording in a Treeland session: backport upstream 05be16b so
+  that Record in the dock starts a recording, fall back to libopenh264 or
+  mpeg4 when FFmpeg has no libx264, stop the recording from the dock timer
+  over D-Bus, and record the system audio outside Deepin.
+
 * Tue Dec 22 2026 mozixun <mozixun@fedoraproject.org> - 6.7.4-4
 - Require deepin-ocr for the com.deepin.Ocr D-Bus service used by text
   recognition instead of recommending the unused plugin manager.
