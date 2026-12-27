@@ -5,7 +5,7 @@
 
 Name:           dde-file-manager
 Version:        6.7.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        File manager for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-file-manager
@@ -136,6 +136,7 @@ Home desktop entries.
 
 %prep
 %autosetup -n dde-file-manager-%{version} -p1
+sed -i 's/^    QMutex mutex;/    mutable QMutex mutex;/' include/dfm-base/utils/threadcontainer.h
 
 %build
 %cmake -GNinja \
@@ -237,6 +238,10 @@ fi
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-trash/
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.0-5
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Mark DThreadList::mutex mutable so QMutexLocker in const methods uses a
+  non-const QMutex as Clang requires.
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.0-4
 - Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.7.0-3
