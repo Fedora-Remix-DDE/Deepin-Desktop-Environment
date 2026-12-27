@@ -5,7 +5,7 @@
 
 Name:           dde-file-manager
 Version:        6.7.0
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        File manager for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-file-manager
@@ -142,7 +142,8 @@ sed -i 's/^    QMutex mutex;/    mutable QMutex mutex;/' include/dfm-base/utils/
 %cmake -GNinja \
   -DOPT_ENABLE_BUILD_UT=OFF \
   -DOPT_ENABLE_BUILD_TESTS=OFF \
-  -DBUILD_TESTING=OFF
+  -DBUILD_TESTING=OFF \
+  -DCMAKE_CXX_FLAGS:STRING="%{build_cxxflags} -Wno-c++11-narrowing"
 %cmake_build
 
 %install
@@ -238,6 +239,10 @@ fi
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-trash/
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.0-6
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Allow legacy list-initialization narrowing (qsizetype to int) in the
+  upstream organizer plugin so Clang matches GCC's warning-only behavior.
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.0-5
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Mark DThreadList::mutex mutable so QMutexLocker in const methods uses a
