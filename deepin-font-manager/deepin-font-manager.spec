@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           deepin-font-manager
 Version:        6.5.45
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Font manager for the Deepin desktop environment
 
 License:        GPL-3.0-or-later
@@ -9,7 +14,8 @@ Source0:        %{url}/archive/%{version}/deepin-font-manager-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-font-manager/01-qt6-moc-iid.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  qt6-linguist
 BuildRequires:  cmake(Qt6Core)
@@ -59,6 +65,8 @@ custom text and sizes, and provides a preview plugin for the file manager.
 %{_datadir}/icons/hicolor/scalable/apps/deepin-font-manager.svg
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.5.45-3
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.5.45-2
 - Rebuild against Qt 6.12.
 

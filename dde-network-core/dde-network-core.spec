@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           dde-network-core
 Version:        6.3.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        DDE network library, service and desktop plugins
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-network-core
@@ -8,7 +13,8 @@ Source0:        %{url}/archive/%{version}/dde-network-core-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-network-core/01-skip-dss-plugin.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  pkgconf-pkg-config
 BuildRequires:  extra-cmake-modules
@@ -134,6 +140,8 @@ The network tray plugin for the DDE dock.
 %{_datadir}/dde-dock/icons/dcc-setting/dcc-network.dci
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-2
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1
 - Update to 6.3.2.
 

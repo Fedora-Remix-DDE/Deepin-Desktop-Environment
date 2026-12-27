@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           deepin-fcitx5configtool-plugin
 Version:        6.1.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Fcitx5 input method configuration plugin for DDE Control Center
 License:        GPL-2.0-or-later AND LGPL-2.1-or-later
 URL:            https://github.com/linuxdeepin/deepin-fcitx5configtool-plugin
@@ -8,7 +13,8 @@ Source0:        %{url}/archive/%{version}/deepin-fcitx5configtool-plugin-%{versi
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-fcitx5configtool-plugin/01-fedora-cxx20.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  gettext
 BuildRequires:  cmake(Qt6Core)
@@ -48,7 +54,10 @@ Control Center.
 %build
 %cmake -GNinja \
   -DBUILD_UOS=OFF \
-  -DENABLE_TEST=OFF
+  -DENABLE_TEST=OFF \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags}" \
+  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags}"
 %cmake_build
 
 %install
@@ -65,6 +74,9 @@ Control Center.
 %{_datadir}/dcc-fcitx5configtool-exec/translations/
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.1.0-2
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Keep the final optimization level at -O3 for all targets.
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.1.0-1
 - Update to 6.1.0, the upstream Qt 6 and DCC v1.1 rewrite.
 - Drop the obsolete kbd-layout-viewer6 files and the gettext .mo catalog;

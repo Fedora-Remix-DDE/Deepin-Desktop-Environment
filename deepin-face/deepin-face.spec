@@ -1,13 +1,19 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           deepin-face
 Version:        2.0.18
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Face recognition service for Deepin authentication
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-face
 Source0:        %{url}/archive/%{version}/deepin-face-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-face/01-fedora-paths.patch
 
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  make
 BuildRequires:  qt6-qtbase-devel
 BuildRequires:  qt6-qtmultimedia-devel
@@ -48,6 +54,7 @@ SeetaFace engine and models.
 sed -i 's|systemd.path = /lib/systemd/system/|systemd.path = /usr/lib/systemd/system/|' deepin-face.pro
 
 %build
+export QMAKESPEC=linux-clang
 %qmake_qt6
 %make_build
 
@@ -76,6 +83,8 @@ install -Dm644 debian/tmpfiles %{buildroot}%{_tmpfilesdir}/deepin-face.conf
 %ghost %{_localstatedir}/log/deepin-face.log
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 2.0.18-3
+- Build with Clang, -O3, ThinLTO and ld.lld using the linux-clang qmake mkspec.
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 2.0.18-2
 - Rebuild against Qt 6.12.
 
