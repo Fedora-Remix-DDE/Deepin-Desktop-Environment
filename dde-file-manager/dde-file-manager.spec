@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           dde-file-manager
 Version:        6.7.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        File manager for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-file-manager
@@ -13,7 +18,8 @@ Patch3:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Patch4:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-file-manager/04-wayland-non-grabbing-completer-popup.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  extra-cmake-modules
 BuildRequires:  cmake(Qt6Core)
@@ -231,6 +237,8 @@ fi
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-trash/
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.0-4
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.7.0-3
 - Drop the obsolete dlnfs automount config entries from %files; upstream 6.7.0
   removed the dlnfs automount scripts and Xsession config.

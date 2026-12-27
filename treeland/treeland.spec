@@ -1,3 +1,8 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global debug_package %{nil}
 
 %global commit d8e57fe45f9fba040e069ae9514cc74dfb0e30a6
@@ -5,7 +10,7 @@
 
 Name:           treeland
 Version:        0.12.6
-Release:        4.20261226git%{shortcommit}%{?dist}
+Release:        5.20261226git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -15,7 +20,8 @@ Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Provides:       bundled(waylib) = 0.6.13
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  dbus-daemon
 BuildRequires:  extra-cmake-modules
@@ -198,6 +204,8 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-5.20261226gitd8e57fe
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 26 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-4.20261226gitd8e57fe
 - Rebase onto upstream Treeland 5cdc6ef05 (11 upstream commits): merge
   force-render damage handling and scene-range tests, adapt all output

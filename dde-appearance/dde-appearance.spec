@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           dde-appearance
 Version:        6.3.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Appearance service for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-appearance
@@ -8,7 +13,8 @@ Source0:        %{url}/archive/%{version}/dde-appearance-%{version}.tar.gz
 Patch1:         https://raw.githubusercontent.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/refs/heads/main/dde-appearance/02-normalize-fonts.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  cmake(Qt6Core)
 BuildRequires:  cmake(Qt6DBus)
@@ -68,6 +74,8 @@ fonts, wallpapers and the fake window manager used by Treeland sessions.
 %{_userunitdir}/dde-fakewm.service
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-2
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1
 - Update to 6.3.2.
 - Drop 01-gtk-wayland-settings.patch; upstream 6.3.2 implements the

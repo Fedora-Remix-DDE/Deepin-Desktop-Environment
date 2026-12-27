@@ -1,16 +1,22 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global commit f213fe0020b514ae9719faf378ff043004a3bcc8
 %global shortcommit f213fe0
 
 Name:           dde-clipboard
 Version:        6.2.1
-Release:        0.1.20261225git%{shortcommit}%{?dist}
+Release:        0.2.20261225git%{shortcommit}%{?dist}
 Summary:        Clipboard history service for DDE
 License:        GPL-3.0-or-later
 URL:            https://github.com/LFRon/dde-clipboard-fix
 Source0:        %{url}/archive/%{commit}/dde-clipboard-fix-%{commit}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  extra-cmake-modules
 BuildRequires:  cmake(Qt6Core)
@@ -47,7 +53,10 @@ clipboard plugin.
 %autosetup -n dde-clipboard-fix-%{commit} -p1
 
 %build
-%cmake -GNinja
+%cmake -GNinja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags}" \
+  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags}"
 %cmake_build
 
 %install
@@ -70,6 +79,9 @@ clipboard plugin.
 %{_userunitdir}/dde-clipboard-daemon.service
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.2.1-0.2.20261225gitf213fe0
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Keep the final optimization level at -O3 instead of -Ofast.
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.2.1-0.1.20261225gitf213fe0
 - Follow the rebased LFRon fix/screenshot-copy branch at f213fe0, now
   based on upstream 6.2.1 with the Xwayland non-blocking pipe fix.

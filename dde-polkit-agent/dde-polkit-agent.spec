@@ -1,13 +1,19 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           dde-polkit-agent
 Version:        6.0.25
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        PolicyKit authentication agent for DDE
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-polkit-agent
 Source0:        %{url}/archive/%{version}/dde-polkit-agent-%{version}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  cmake(Qt6Core)
 BuildRequires:  cmake(Qt6Gui)
@@ -58,6 +64,8 @@ This package contains the dde-polkit-agent extension headers.
 %{_includedir}/dpa/
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.0.25-4
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.0.25-3
 - Rebuild against Qt 6.12.
 

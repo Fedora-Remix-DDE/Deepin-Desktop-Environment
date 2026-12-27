@@ -1,17 +1,23 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global commit 8b28ba86ce2d72c63b051cfcf97451971df4ee99
 %global shortcommit 8b28ba86
 %global debug_package %{nil}
 
 Name:           xdg-desktop-portal-dde
 Version:        6.3.2
-Release:        3.20261226git%{shortcommit}%{?dist}
+Release:        4.20261226git%{shortcommit}%{?dist}
 Summary:        Deepin backend implementation for xdg-desktop-portal
 License:        LGPL-3.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced
 Source0:        %{url}/archive/%{commit}/xdg-desktop-portal-dde-enhanced-%{commit}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  python3
 BuildRequires:  pkgconfig
@@ -88,6 +94,8 @@ applications.
 %{_datadir}/dsg/icons/portal-screencast.dci
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-4.20261226git8b28ba86
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 26 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-3.20261226git8b28ba86
 - Forward gtk-im-module through the Settings portal so GTK 4 on Wayland
   selects its Wayland text-input backend instead of falling back to the

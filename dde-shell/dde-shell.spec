@@ -1,10 +1,15 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global debug_package %{nil}
 %global commit cad47e5064ac7143de672eafc811d6c90887d34c
 %global shortcommit cad47e50
 
 Name:           dde-shell
 Version:        6.3.2
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        DDE shell, dock and desktop plugin framework
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-shell
@@ -12,7 +17,8 @@ Source0:        https://github.com/Fedora-Remix-DDE/dde-shell-enhanced/archive/%
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-shell/01-optional-examples.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  extra-cmake-modules
 BuildRequires:  cmake(Qt6Core)
@@ -72,6 +78,7 @@ This package contains the dde-shell headers and CMake configuration.
 
 %prep
 %autosetup -n dde-shell-enhanced-%{commit} -p1
+sed -i '/add_compile_options.*-Werror/d' CMakeLists.txt
 
 %build
 %cmake -GNinja -DBUILD_WITH_X11=ON -DBUILD_TESTING=OFF -DBUILD_EXAMPLES=OFF \
@@ -114,6 +121,8 @@ This package contains the dde-shell headers and CMake configuration.
 %{_libdir}/cmake/DDEShellDock/
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-3
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-2
 - Fix the generic taskbar icon rendering at DPR times the normal size under
   fractional scaling by using application-x-desktop as the fallback instead

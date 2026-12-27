@@ -1,13 +1,19 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           udisks2-qt6
 Version:        6.0.1
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Qt 6 wrapper for the UDisks2 D-Bus API
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/udisks2-qt6
 Source0:        %{url}/archive/%{version}/udisks2-qt6-%{version}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  cmake(Qt6Core)
 BuildRequires:  cmake(Qt6DBus)
@@ -44,6 +50,8 @@ This package contains development files for %{name}.
 %{_libdir}/cmake/udisks2-qt6/
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.0.1-3
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.0.1-2
 - Rebuild against Qt 6.12.
 

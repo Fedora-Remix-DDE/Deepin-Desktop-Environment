@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           dde-control-center
 Version:        6.3.2
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Control center for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-control-center
@@ -11,7 +16,8 @@ Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Patch2:         https://raw.githubusercontent.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/refs/heads/main/dde-control-center/03-treeland-font-state.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  extra-cmake-modules
 BuildRequires:  cmake(Qt6Core)
@@ -133,6 +139,8 @@ install -Dm644 %{SOURCE1} %{buildroot}%{_datadir}/dde-control-center/logo/fedora
 %{_libdir}/cmake/DdeControlCenter/
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-3
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-2
 - Package the new libdisplay-wayland-client.so shared library installed by
   upstream 6.3.2 for the display and dock plugins.

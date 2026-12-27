@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           dde-grand-search
 Version:        6.1.5
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Global search service for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-grand-search
@@ -9,7 +14,8 @@ Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-grand-search/02-readme-content.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  pkgconf-pkg-config
 BuildRequires:  extra-cmake-modules
@@ -62,13 +68,17 @@ and text preview plugins used by the desktop search experience.
 %prep
 %autosetup -n dde-grand-search-%{version} -p1
 
+sed -i 's/-Wl,--as-need/-Wl,--as-needed/g' CMakeLists.txt
 %build
 export PATH=%{_qt6_bindir}:$PATH
 %cmake -GNinja \
   -DQT_VERSION_MAJOR=6 \
   -DBUILD_OS_VERSION=25 \
   -DVERSION=%{version} \
-  -DBUILD_TESTING=OFF
+  -DBUILD_TESTING=OFF \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags}" \
+  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags}"
 %cmake_build
 
 %install
@@ -105,6 +115,9 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/deepin-service-manager/other/grand-search-daemon.json
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.1.5-3
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Normalize the upstream --as-needed linker flag for ld.lld.
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.1.5-2
 - Rebuild against Qt 6.12.
 

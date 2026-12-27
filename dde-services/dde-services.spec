@@ -1,16 +1,22 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global commit fa9f2bfd1bb6a31b0cb0c558323711ef427a3bcd
 %global shortcommit fa9f2bf
 
 Name:           dde-services
 Version:        6.3.2
-Release:        0.1.20261225git%{shortcommit}%{?dist}
+Release:        0.2.20261225git%{shortcommit}%{?dist}
 Summary:        DDE system and session service plugins
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT
 URL:            https://github.com/Fedora-Remix-DDE/dde-services
 Source0:        %{url}/archive/%{commit}/dde-services-%{commit}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  cmake(Qt6Core)
 BuildRequires:  cmake(Qt6DBus)
@@ -105,6 +111,8 @@ This package contains the DdeShortcutI18n CMake module.
 %{_prefix}/lib/cmake/DdeShortcutI18n/
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-0.2.20261225gitfa9f2bf
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-0.1.20261225gitfa9f2bf
 - Rebase the Fedora Remix branch onto upstream master 98ba3a6 (6.3.2)
   and update the snapshot to commit fa9f2bf with the GlobalShortcuts

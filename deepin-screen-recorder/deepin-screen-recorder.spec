@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           deepin-screen-recorder
 Version:        6.7.4
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Screen capture and recording tool for the Deepin desktop
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT AND CC-BY-4.0 AND CC0-1.0
 URL:            https://github.com/linuxdeepin/deepin-screen-recorder
@@ -10,7 +15,8 @@ Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-screen-recorder/04-fix-desktop-entry.patch
 Patch3:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-screen-recorder/05-drop-x86-multiarch-includes.patch
 
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  make
 BuildRequires:  pkgconf-pkg-config
 BuildRequires:  qt6-qtbase-devel
@@ -75,6 +81,7 @@ the screenshot D-Bus services and the corresponding dock plugins.
 
 %build
 export PATH=%{_qt6_bindir}:$PATH
+export QMAKESPEC=linux-clang
 %qmake_qt6 PREFIX=%{_prefix} VERSION=%{version}
 %make_build
 
@@ -109,6 +116,8 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.4-5
+- Build with Clang, -O3, ThinLTO and ld.lld using the linux-clang qmake mkspec.
 * Tue Dec 22 2026 mozixun <mozixun@fedoraproject.org> - 6.7.4-4
 - Require deepin-ocr for the com.deepin.Ocr D-Bus service used by text
   recognition instead of recommending the unused plugin manager.

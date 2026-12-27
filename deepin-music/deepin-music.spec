@@ -1,8 +1,13 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global debug_package %{nil}
 
 Name:           deepin-music
 Version:        7.0.74
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Music player for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-music
@@ -10,7 +15,8 @@ Source0:        %{url}/archive/%{version}/deepin-music-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-music/01-use-pic-for-shared-lib.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  pkgconf-pkg-config
 BuildRequires:  cmake(Qt6Core)
@@ -76,6 +82,8 @@ strip --strip-unneeded %{buildroot}%{_libdir}/libdmusic.so.1.0.0
 %{_datadir}/dsg/configs/org.deepin.music/
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 7.0.74-3
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 7.0.74-2
 - Rebuild against Qt 6.12.
 

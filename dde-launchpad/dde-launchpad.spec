@@ -1,16 +1,22 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global commit 8fe67756f95b34181c783adf6b87ec8e6eeb8566
 %global shortcommit 8fe6775
 
 Name:           dde-launchpad
 Version:        6.3.2
-Release:        1.20261225git%{shortcommit}%{?dist}
+Release:        2.20261225git%{shortcommit}%{?dist}
 Summary:        Application launcher for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/Fedora-Remix-DDE/dde-launchpad-enhanced
 Source0:        %{url}/archive/%{commit}/dde-launchpad-enhanced-%{commit}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  extra-cmake-modules
 BuildRequires:  cmake(Qt6Core)
@@ -62,6 +68,8 @@ launcher applet for DDE.
 %{_datadir}/deepin-log-viewer/deepin-log.conf.d/org.deepin.dde.launchpad.json
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-2.20261225git8fe6775
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1.20261225git8fe6775
 - Update to 6.3.2.
 - Rebase the fullscreen snapshot paging fix from f5becd3 onto upstream
