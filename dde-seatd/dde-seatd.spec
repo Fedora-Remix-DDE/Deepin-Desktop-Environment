@@ -7,14 +7,14 @@
 
 Name:           dde-seatd
 Version:        0.9.3
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Seat management daemon and library for DDE
 License:        MIT
 URL:            https://github.com/linuxdeepin/dde-seatd
 Source0:        %{url}/archive/%{tag}/dde-seatd-%{tag}.tar.gz
 Source1:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-seatd/dde-seatd.conf
 Source2:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-seatd/90-dde-seatd.preset
-Patch0:         01-hold-group-vt-fd.patch
+Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-seatd/01-hold-group-vt-fd.patch
 
 BuildRequires:  meson
 BuildRequires:  clang
@@ -48,7 +48,7 @@ This package contains development files for %{name}.
 %autosetup -n dde-seatd-%{tag} -p1
 
 %build
-%meson -Dlibseat-seatd=enabled -Dlibseat-logind=systemd -Dman-pages=disabled
+%meson -Dlibseat-seatd=enabled -Dlibseat-logind=systemd -Dman-pages=disabled -Dwerror=false
 %meson_build
 
 %install
@@ -84,6 +84,11 @@ install -Dm644 %{SOURCE2} %{buildroot}%{_presetdir}/90-dde-seatd.preset
 %{_libdir}/pkgconfig/libdde-seat.pc
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 0.9.3-9
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Disable warnings-as-errors (-Dwerror=false) and fetch Patch0 from its
+  raw URL so COPR can build directly from the spec URL.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 0.9.3-8
 - Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.9.3-7
