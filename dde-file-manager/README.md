@@ -63,6 +63,21 @@ The address bar keeps keyboard focus even when IME input arrives before
 `lastInputDevice()` is available. The fix is local to DFM's Wayland path;
 X11 keeps its original popup behavior.
 
+### Patch5: [`05-valid-devicepolicy-dropin.patch`](05-valid-devicepolicy-dropin.patch)
+
+`src/services/deepin-service-group@.service.d/dde-file-manage-service-override.conf`
+中的 `DevicePolicy=` 为空。`DevicePolicy` 是枚举型 systemd 配置，只接受
+`auto`、`closed`、`strict`，空值会在 `daemon-reload` 和 RPM 升级触发器中产生
+`Failed to parse DevicePolicy=, ignoring: Invalid argument`，并导致 systemd
+enqueue jobs 失败。补丁改为 `DevicePolicy=auto`，保持开放设备访问的意图。
+
+The file-manager service drop-in set `DevicePolicy=` to an empty value.
+`DevicePolicy` is an enum (`auto`, `closed`, or `strict`), so systemd logs
+`Failed to parse DevicePolicy=, ignoring: Invalid argument` during
+daemon-reload and package upgrade triggers, and job enqueueing fails.
+The patch uses `DevicePolicy=auto`, preserving the intended opened-up
+device access policy.
+
 ### 已并入上游 / Merged upstream in 6.7.0
 
 - `05-map-renamed-efi-icons.patch` 对应上游 `b0bdfa573 fix: map renamed EFI image MIME icons to legacy theme icons`，已在 6.7.0 中，补丁删除。

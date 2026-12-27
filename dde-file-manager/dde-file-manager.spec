@@ -5,7 +5,7 @@
 
 Name:           dde-file-manager
 Version:        6.7.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        File manager for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-file-manager
@@ -16,6 +16,7 @@ Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/02e1bdb0b632479ff9d20479982c5abbba7abf84/dde-file-manager/0001-dpf-centralize-event-converter.patch
 Patch3:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-file-manager/03-install-scripts-as-programs.patch
 Patch4:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-file-manager/04-wayland-non-grabbing-completer-popup.patch
+Patch5:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-file-manager/05-valid-devicepolicy-dropin.patch
 
 BuildRequires:  cmake
 BuildRequires:  clang
@@ -240,6 +241,11 @@ fi
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-trash/
 
 %changelog
+* Mon Dec 28 2026 mozixun <mozixun@fedoraproject.org> - 6.7.0-8
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Fix the systemd drop-in DevicePolicy reset: use DevicePolicy=auto
+  instead of an empty value, which systemd rejects with Invalid argument
+  during daemon-reload/upgrades.
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.0-7
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Qualify AvfsMenuActionId names that collide with dfmbase enumerators under Clang name lookup.
