@@ -5,7 +5,7 @@
 
 Name:           deepin-pdfium
 Version:        1.5.8
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        PDF rendering library based on PDFium
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-pdfium
@@ -42,6 +42,8 @@ This package contains development files for %{name}.
 %prep
 %autosetup -n deepin-pdfium-%{version} -p1
 
+sed -i 's/log2(SYSTEMPAGESIZE) + 2/__builtin_ctz(SYSTEMPAGESIZE) + 2/' src/3rdparty/pdfium/pdfium/base/allocator/partition_allocator/partition_alloc_constants.h
+
 %build
 %cmake -GNinja
 %cmake_build
@@ -61,6 +63,12 @@ This package contains development files for %{name}.
 %{_libdir}/cmake/deepin-pdfium/
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 1.5.8-5
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Replace the non-constant upstream log2(SYSTEMPAGESIZE) partition-page
+  shift with __builtin_ctz(SYSTEMPAGESIZE) so Clang accepts the
+  constexpr initializers.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 1.5.8-4
 - Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 1.5.8-3
