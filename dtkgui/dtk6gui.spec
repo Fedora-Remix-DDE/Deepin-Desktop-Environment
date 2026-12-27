@@ -7,7 +7,7 @@
 
 Name:           dtk6gui
 Version:        6.7.57
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Deepin Toolkit, GUI module for DDE look and feel
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dtkgui
@@ -56,8 +56,8 @@ This package contains development files for %{name}.
 %build
 %cmake -GNinja -DDTK5=OFF \
   -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags} -fopenmp=libgomp -isystem $(gcc -print-file-name=include)" \
-  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags} -fopenmp=libgomp -isystem $(gcc -print-file-name=include)"
+  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags} -fopenmp=libgomp -idirafter $(gcc -print-file-name=include)" \
+  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags} -fopenmp=libgomp -idirafter $(gcc -print-file-name=include)"
 %cmake_build
 
 %install
@@ -77,6 +77,9 @@ This package contains development files for %{name}.
 %{_qt6_archdatadir}/mkspecs/modules/*.pri
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-4
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Append GCC's include directory with -idirafter so omp.h resolves only after Clang's own intrinsic headers.
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-3
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Add GCC's omp.h include directory for the libgomp OpenMP build.

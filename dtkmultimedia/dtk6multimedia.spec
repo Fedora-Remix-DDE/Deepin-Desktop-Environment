@@ -109,8 +109,8 @@ This package contains development files for dtk6tablerecognizer.
   -DBUILD_DOCS=OFF \
   -DBUILD_EXAMPLES=OFF \
   -DBUILD_TESTING=OFF \
-  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags} -fopenmp=libgomp -isystem $(gcc -print-file-name=include)" \
-  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags} -fopenmp=libgomp -isystem $(gcc -print-file-name=include)" \
+  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags} -fopenmp=libgomp -idirafter $(gcc -print-file-name=include)" \
+  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags} -fopenmp=libgomp -idirafter $(gcc -print-file-name=include)" \
   -DOpenMP_C_FLAGS:STRING=-fopenmp=libgomp \
   -DOpenMP_CXX_FLAGS:STRING=-fopenmp=libgomp \
   -DOpenMP_C_LIB_NAMES:STRING=gomp \
