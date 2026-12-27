@@ -5,7 +5,7 @@
 
 Name:           deepin-image-viewer
 Version:        6.1.9
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Image viewer for the Deepin desktop environment
 
 License:        GPL-3.0-or-later AND CC0-1.0 AND CC-BY-4.0
@@ -62,9 +62,8 @@ editing and OCR-based live text.
 sed -i 's/-Wl,--as-need/-Wl,--as-needed/g' src/CMakeLists.txt
 %build
 %cmake -GNinja -DQT_VERSION_MAJOR=6 -DDTK_VERSION_MAJOR=6 \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags} -fopenmp=libgomp" \
-  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags} -fopenmp=libgomp"
+  -DCMAKE_C_FLAGS:STRING="%{build_cflags} -fopenmp=libgomp" \
+  -DCMAKE_CXX_FLAGS:STRING="%{build_cxxflags} -fopenmp=libgomp"
 %cmake_build
 
 %install
@@ -84,6 +83,11 @@ sed -i 's/-Wl,--as-need/-Wl,--as-needed/g' src/CMakeLists.txt
 %{_datadir}/icons/hicolor/scalable/apps/deepin-image-viewer.svg
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.1.9-5
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Use the libgomp runtime for the OpenMP flag inherited from libraw.
+- Keep the default build type so the upstream Release hardening block does
+  not enable -ffile-prefix-map and leave the debugsource package empty.
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.1.9-4
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Use the libgomp runtime for the OpenMP flag inherited from libraw.
