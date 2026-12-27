@@ -1,13 +1,19 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           deepin-deepinid-client
 Version:        7.0.9
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Deepin ID account client
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-deepinid-client
 Source0:        %{url}/archive/%{version}/deepin-deepinid-client-%{version}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  cmake(Qt6Core)
 BuildRequires:  cmake(Qt6DBus)
@@ -46,6 +52,8 @@ the Deepin Control Center and Deepin Home.
 %{_datadir}/icons/hicolor/128x128/apps/deepin-id.png
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 7.0.9-3
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 7.0.9-2
 - Rebuild against Qt 6.12.
 

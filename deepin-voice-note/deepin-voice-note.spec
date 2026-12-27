@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           deepin-voice-note
 Version:        6.6.10
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Voice and text note application for the Deepin desktop
 
 License:        GPL-3.0-or-later
@@ -9,7 +14,8 @@ Source0:        %{url}/archive/%{version}/deepin-voice-note-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-voice-note/01-fedora-build-fixes.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  qt6-linguist
 BuildRequires:  cmake(Qt6Core)
@@ -67,6 +73,8 @@ sed -i '1{/^#!/d}' \
 %{_datadir}/icons/hicolor/scalable/apps/deepin-voice-note.svg
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.6.10-3
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.6.10-2
 - Rebuild against Qt 6.12.
 

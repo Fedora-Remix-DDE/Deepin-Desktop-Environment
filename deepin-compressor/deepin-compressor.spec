@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           deepin-compressor
 Version:        6.5.43
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Archive manager for the Deepin desktop environment
 License:        GPL-3.0-or-later AND GPL-2.0-or-later AND LGPL-2.1-or-later AND MPL-1.1
 URL:            https://github.com/linuxdeepin/deepin-compressor
@@ -10,7 +15,8 @@ Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-compressor/03-fix-plugin-library-path.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  cmake(Qt6Core)
 BuildRequires:  cmake(Qt6Gui)
@@ -72,6 +78,8 @@ sed -i 's|/lib/qt${QT_VERSION_MAJOR}/bin/lrelease|%{_qt6_bindir}/lrelease|' cmak
 %{_datadir}/mime/packages/deepin-compressor.xml
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.5.43-2
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.5.43-1
 - Update to 6.5.43.
 - Upstream fixes password-retry and preliminary-list state resets, removes

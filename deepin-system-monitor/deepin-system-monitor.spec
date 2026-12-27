@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           deepin-system-monitor
 Version:        6.5.53
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        System monitor for the Deepin desktop environment
 
 License:        GPL-3.0-or-later AND MIT AND LGPL-3.0-or-later
@@ -9,7 +14,8 @@ Source0:        %{url}/archive/%{version}/deepin-system-monitor-%{version}.tar.g
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-system-monitor/01-skip-ts-convert.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  qt6-linguist
 BuildRequires:  cmake(Qt6Core)
@@ -55,7 +61,10 @@ system load in the panel.
 %autosetup -n deepin-system-monitor-%{version} -p1
 
 %build
-%cmake -GNinja -DVERSION=%{version} -DDOTEST=OFF
+%cmake -GNinja -DVERSION=%{version} -DDOTEST=OFF \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags}" \
+  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags}"
 %cmake_build
 
 %install
@@ -101,6 +110,9 @@ system load in the panel.
 %{_datadir}/polkit-1/actions/org.deepin.deepin-system-monitor-system-server.policy
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.5.53-2
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Keep the final optimization level at -O3 instead of -O2.
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.5.53-1
 - Update to 6.5.53.
 - Drop 02-system-monitor-tray-carrier.patch.  Upstream now makes the V3

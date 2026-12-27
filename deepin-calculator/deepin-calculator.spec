@@ -1,13 +1,19 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           deepin-calculator
 Version:        6.6.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Calculator for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-calculator
 Source0:        %{url}/archive/%{version}/deepin-calculator-%{version}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  pkgconf-pkg-config
 BuildRequires:  qt6-linguist
@@ -45,7 +51,9 @@ mode.
   -DBUILD_TESTING=OFF \
   -DCMAKE_SAFETYTEST_ARG=CMAKE_SAFETYTEST_ARG_OFF \
   -DVERSION=%{version} \
-  -DCMAKE_INSTALL_SYSCONFDIR=%{_sysconfdir}
+  -DCMAKE_INSTALL_SYSCONFDIR=%{_sysconfdir} \
+  -DCMAKE_C_FLAGS_RELWITHDEBINFO:STRING="-DNDEBUG %{build_cflags} -g" \
+  -DCMAKE_CXX_FLAGS_RELWITHDEBINFO:STRING="-DNDEBUG %{build_cxxflags} -g"
 %cmake_build
 
 %install
@@ -64,5 +72,8 @@ rm -f %{buildroot}%{_datadir}/deepin-manual/manual-assets/application/deepin-cal
 %{_datadir}/dsg/configs/org.deepin.calculator/
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.6.1-2
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Override RelWithDebInfo flags so the final optimization level is -O3.
 * Tue Dec 15 2026 mozixun <mozixun@fedoraproject.org> - 6.6.1-1
 - Initial Fedora package based on the 6.6.1 upstream tag.

@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           deepin-draw
 Version:        6.5.44
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Lightweight drawing tool for the Deepin desktop environment
 
 License:        GPL-3.0-or-later AND CC0-1.0 AND CC-BY-4.0 AND BSD-3-Clause
@@ -8,7 +13,8 @@ URL:            https://github.com/linuxdeepin/deepin-draw
 Source0:        %{url}/archive/%{version}/deepin-draw-%{version}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  qt6-linguist
 BuildRequires:  cmake(Qt6Core)
@@ -63,6 +69,8 @@ edit images with shapes, text, layers and image adjustments.
 %{_datadir}/mime/packages/deepin-draw.xml
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.5.44-3
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.5.44-2
 - Rebuild against Qt 6.12.
 

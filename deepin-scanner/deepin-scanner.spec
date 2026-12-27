@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           deepin-scanner
 Version:        0.1.27
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Document scanner for the Deepin desktop environment
 
 License:        GPL-3.0-or-later AND MIT
@@ -8,7 +13,8 @@ URL:            https://github.com/linuxdeepin/deepin-scanner
 Source0:        %{url}/archive/%{version}/deepin-scanner-%{version}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  qt6-linguist
 BuildRequires:  cmake(Qt6Core)
@@ -62,6 +68,8 @@ sed -i 's|/lib/qt${QT_VERSION_MAJOR}/bin/|%{_qt6_bindir}/|g' \
 %{_datadir}/icons/hicolor/scalable/apps/deepin-scanner.svg
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 0.1.27-3
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.1.27-2
 - Rebuild against Qt 6.12.
 

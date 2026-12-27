@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           deepin-ocr
 Version:        6.6.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        OCR service and viewer for the Deepin desktop environment
 
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0 AND MIT
@@ -9,7 +14,8 @@ Source0:        %{url}/archive/%{version}/deepin-ocr-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/refs/heads/main/deepin-ocr/01-drop-unused-inferenceengine.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  pkgconf-pkg-config
 BuildRequires:  qt6-linguist
@@ -33,10 +39,18 @@ It performs local text recognition through DTK OCR plugins and models.
 %prep
 %autosetup -n deepin-ocr-%{version} -p1
 
+sed -i 's/-Wl,--as-need/-Wl,--as-needed/g' src/CMakeLists.txt
 %build
 %cmake -GNinja \
   -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_INSTALL_PREFIX=%{_prefix}
+  -DCMAKE_INSTALL_PREFIX=%{_prefix} \
+  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags} -fopenmp=libgomp" \
+  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags} -fopenmp=libgomp" \
+  -DOpenMP_C_FLAGS:STRING=-fopenmp=libgomp \
+  -DOpenMP_CXX_FLAGS:STRING=-fopenmp=libgomp \
+  -DOpenMP_C_LIB_NAMES:STRING=gomp \
+  -DOpenMP_CXX_LIB_NAMES:STRING=gomp \
+  -DOpenMP_gomp_LIBRARY:FILEPATH=%{_libdir}/libgomp.so.1
 %cmake_build
 
 %install
@@ -54,5 +68,8 @@ It performs local text recognition through DTK OCR plugins and models.
 %{_datadir}/icons/hicolor/scalable/apps/deepin-ocr.svg
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.6.2-2
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Use the libgomp runtime for OpenMP and normalize the upstream --as-needed linker flag for ld.lld.
 * Tue Dec 22 2026 mozixun <mozixun@fedoraproject.org> - 6.6.2-1
 - Initial Fedora package based on the 6.6.2 upstream tag.

@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           deepin-manual
 Version:        6.5.61
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        User guides for the Deepin desktop environment and applications
 
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0 AND BSD-3-Clause AND MIT
@@ -8,7 +13,8 @@ URL:            https://github.com/linuxdeepin/deepin-manual
 Source0:        %{url}/archive/%{version}/deepin-manual-%{version}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  pkgconf-pkg-config
 BuildRequires:  qt6-linguist
@@ -43,7 +49,9 @@ export CMAKE_POLICY_VERSION_MINIMUM=3.5
 %cmake -GNinja \
   -DCMAKE_BUILD_TYPE=Release \
   -DVERSION=%{version} \
-  -DOPT_BUILD_UT=OFF
+  -DOPT_BUILD_UT=OFF \
+  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags}" \
+  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags}"
 %cmake_build
 
 %install
@@ -64,5 +72,8 @@ export CMAKE_POLICY_VERSION_MINIMUM=3.5
 %{_userunitdir}/deepin-manual.service
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.5.61-2
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Keep the final optimization level at -O3 instead of -O2.
 * Tue Dec 22 2026 mozixun <mozixun@fedoraproject.org> - 6.5.61-1
 - Initial Fedora package based on the 6.5.61 upstream tag.

@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           deepin-reader
 Version:        6.6.7
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Document viewer for the Deepin desktop environment
 
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later
@@ -8,7 +13,8 @@ URL:            https://github.com/linuxdeepin/deepin-reader
 Source0:        %{url}/archive/%{version}/deepin-reader-%{version}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  qt6-linguist
 BuildRequires:  cmake(Qt6Core)
@@ -81,6 +87,8 @@ documents.  PDF rendering is provided by the Deepin PDF library.
 %{_datadir}/mime/packages/xps.xml
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.6.7-2
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.6.7-1
 - Update to 6.6.7.
 - Upstream adds a pt_BR help manual, accessible names for eye-protection
