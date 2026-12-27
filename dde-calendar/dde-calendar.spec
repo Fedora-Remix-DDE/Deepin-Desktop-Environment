@@ -5,7 +5,7 @@
 
 Name:           dde-calendar
 Version:        6.6.13
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Calendar application for the Deepin desktop environment
 
 License:        LGPL-3.0-or-later AND LGPL-2.0-or-later AND GPL-3.0-or-later
@@ -50,9 +50,9 @@ combines a calendar view with events, reminders and a small calendar service.
   -DWITH_AIASSISTANT_PLUGIN=OFF \
   -DBUILD_TESTING=OFF \
   -DCMAKE_INSTALL_SYSCONFDIR=%{_sysconfdir} \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags}" \
-  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags}"
+  -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+  -DCMAKE_C_FLAGS_RELWITHDEBINFO:STRING="-DNDEBUG %{build_cflags} -g" \
+  -DCMAKE_CXX_FLAGS_RELWITHDEBINFO:STRING="-DNDEBUG %{build_cxxflags} -g"
 %cmake_build
 
 %install
@@ -87,6 +87,9 @@ combines a calendar view with events, reminders and a small calendar service.
 %config(noreplace) %{_sysconfdir}/xdg/autostart/dde-calendar-service.desktop
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-3
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Use RelWithDebInfo with explicit release flags instead of the upstream Release block, avoiding -ffile-prefix-map and the empty debugsource package.
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-2
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Keep the final optimization level at -O3 instead of -O2.

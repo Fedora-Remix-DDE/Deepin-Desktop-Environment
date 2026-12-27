@@ -5,7 +5,7 @@
 
 Name:           deepin-system-monitor
 Version:        6.5.53
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        System monitor for the Deepin desktop environment
 
 License:        GPL-3.0-or-later AND MIT AND LGPL-3.0-or-later
@@ -59,6 +59,7 @@ system load in the panel.
 
 %prep
 %autosetup -n deepin-system-monitor-%{version} -p1
+sed -i -e 's/ErrorContext ec = {};/ErrorContext ec;/g' -e 's/ErrorContext ec1 = {};/ErrorContext ec1;/g' -e 's/^\([[:space:]]*\)ec = {};/\1ec = ErrorContext();/g' deepin-system-monitor-main/process/process_db.cpp
 
 %build
 %cmake -GNinja -DVERSION=%{version} -DDOTEST=OFF \
@@ -110,6 +111,9 @@ system load in the panel.
 %{_datadir}/polkit-1/actions/org.deepin.deepin-system-monitor-system-server.policy
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.5.53-3
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Construct and reset ErrorContext without copy-list-initialization so Clang accepts the explicit constructor.
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.5.53-2
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Keep the final optimization level at -O3 instead of -O2.

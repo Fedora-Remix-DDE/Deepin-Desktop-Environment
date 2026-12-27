@@ -5,7 +5,7 @@
 
 Name:           dde-file-manager
 Version:        6.7.0
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        File manager for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-file-manager
@@ -137,6 +137,7 @@ Home desktop entries.
 %prep
 %autosetup -n dde-file-manager-%{version} -p1
 sed -i 's/^    QMutex mutex;/    mutable QMutex mutex;/' include/dfm-base/utils/threadcontainer.h
+sed -i -E 's/(^|[^:[:alnum:]_])(kCopyFilePath|kCopy)([^[:alnum:]_]|$)/\1AvfsMenuActionId::\2\3/g' src/plugins/filemanager/dfmplugin-avfsbrowser/menu/avfsmenuscene.cpp
 
 %build
 %cmake -GNinja \
@@ -239,6 +240,9 @@ fi
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-trash/
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.0-7
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Qualify AvfsMenuActionId names that collide with dfmbase enumerators under Clang name lookup.
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.0-6
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Allow legacy list-initialization narrowing (qsizetype to int) in the
