@@ -1,8 +1,13 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global tag 0.9.3-3
 
 Name:           dde-seatd
 Version:        0.9.3
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Seat management daemon and library for DDE
 License:        MIT
 URL:            https://github.com/linuxdeepin/dde-seatd
@@ -12,7 +17,8 @@ Source2:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Patch0:         01-hold-group-vt-fd.patch
 
 BuildRequires:  meson
-BuildRequires:  gcc
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  pkgconfig(libsystemd)
 BuildRequires:  scdoc
 
@@ -78,6 +84,8 @@ install -Dm644 %{SOURCE2} %{buildroot}%{_presetdir}/90-dde-seatd.preset
 %{_libdir}/pkgconfig/libdde-seat.pc
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 0.9.3-8
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.9.3-7
 - Do not restart dde-seatd during package upgrades.  Restarting the seat
   daemon disconnects Treeland's libseat session and restarts the running

@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           deepin-ocr-plugin-manager
 Version:        1.0.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        OCR plugin manager for the Deepin desktop environment
 
 License:        LGPL-2.1-or-later
@@ -9,7 +14,8 @@ Source0:        %{url}/archive/%{version}/deepin-ocr-plugin-manager-%{version}.t
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-ocr-plugin-manager/01-fedora-deps.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  pkgconfig(ncnn)
 BuildRequires:  pkgconfig(opencv4)
@@ -32,7 +38,14 @@ This package contains development files for %{name}.
 %autosetup -n deepin-ocr-plugin-manager-%{version} -p1
 
 %build
-%cmake -GNinja -DCMAKE_BUILD_TYPE=Release
+%cmake -GNinja -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags} -fopenmp=libgomp" \
+  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags} -fopenmp=libgomp" \
+  -DOpenMP_C_FLAGS:STRING=-fopenmp=libgomp \
+  -DOpenMP_CXX_FLAGS:STRING=-fopenmp=libgomp \
+  -DOpenMP_C_LIB_NAMES:STRING=gomp \
+  -DOpenMP_CXX_LIB_NAMES:STRING=gomp \
+  -DOpenMP_gomp_LIBRARY:FILEPATH=%{_libdir}/libgomp.so.1
 %cmake_build
 
 %install
@@ -50,5 +63,8 @@ This package contains development files for %{name}.
 %{_libdir}/pkgconfig/deepin-ocr-plugin-manager.pc
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 1.0.1-2
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Use the libgomp runtime for OpenMP.
 * Sun Nov 22 2026 mozixun <mozixun@fedoraproject.org> - 1.0.1-1
 - Initial Fedora package.

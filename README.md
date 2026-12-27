@@ -26,6 +26,16 @@ file name follows the Fedora binary/source package name.
   personal fix branches, pinned snapshots) are called out explicitly in the
   package README.
 
+## Compiler flags
+
+Native C/C++ packages build with Fedora's Clang toolchain and explicit `-O3`,
+ThinLTO (`-flto=thin -ffat-lto-objects`) and `ld.lld` (`-fuse-ld=lld`).
+Packages that append `-O2`/`-Ofast` or overwrite compiler flags upstream are
+overridden in the spec with final CMake release flags so the effective
+optimization level stays `-O3`; no extra RPM patches are used for this.
+OpenMP packages use the GCC `libgomp` runtime with `-fopenmp=libgomp`.
+Go packages remain on the Go toolchain.
+
 ## Patch index
 
 **补丁索引：** 下列 35 个包共应用 64 个补丁。每份 README 按 spec 中的 `PatchN`

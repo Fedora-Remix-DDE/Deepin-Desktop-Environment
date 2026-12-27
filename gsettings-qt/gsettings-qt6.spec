@@ -1,8 +1,13 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global srcname gsettings-qt
 
 Name:           gsettings-qt6
 Version:        1.1.1
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Qt 6 wrapper for GSettings
 License:        LGPL-3.0-only
 URL:            https://gitlab.com/ubports/development/core/gsettings-qt
@@ -10,7 +15,8 @@ Source0:        %{url}/-/archive/v%{version}/%{srcname}-v%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/gsettings-qt/01-optional-qml-plugin.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  cmake(Qt6Core)
 BuildRequires:  cmake(Qt6Qml)
@@ -50,6 +56,8 @@ This package contains development files for %{name}.
 %{_libdir}/pkgconfig/gsettings-qt6.pc
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 1.1.1-3
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 1.1.1-2
 - Rebuild against Qt 6.12.
 

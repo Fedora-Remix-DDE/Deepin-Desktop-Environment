@@ -1,8 +1,13 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global debug_package %{nil}
 
 Name:           openssl-compat
 Version:        1.0.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        OpenSSL 3 SM3/SM4 compatibility shims for Fedora
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-file-manager
@@ -13,7 +18,8 @@ Source3:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Source4:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/openssl-compat/LICENSE
 Source5:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/openssl-compat/README.md
 
-BuildRequires:  gcc
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  openssl-devel
 BuildRequires:  make
 
@@ -40,7 +46,7 @@ cp %{SOURCE4} LICENSE
 cp %{SOURCE5} README.md
 
 %build
-gcc -O2 -fPIC -shared -Wl,-soname,libopenssl_compat.so.0 \
+%{__cc} %{build_cflags} -fPIC -shared -Wl,-soname,libopenssl_compat.so.0 \
   -Wl,--version-script=openssl-compat.map \
   -o libopenssl_compat.so.0.0.0 \
   sm3_compat.c sm4_compat.c -lcrypto
@@ -66,6 +72,8 @@ install -m644 openssl-sm3-compat.h %{buildroot}%{_includedir}/openssl-compat/
 %{_libdir}/libopenssl_compat.so
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 1.0.0-3
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Sun Nov 22 2026 mozixun <mozixun@fedoraproject.org> - 1.0.0-2
 - Build from individual raw source URLs instead of a local tarball.
 

@@ -1,15 +1,21 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global srcname dtklog
 
 Name:           dtk6log
 Version:        6.7.57
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Simple, convenient and thread-safe logger for Qt-based C++ apps
 License:        LGPL-2.1-or-later
 URL:            https://github.com/linuxdeepin/dtklog
 Source0:        %{url}/archive/%{version}/%{srcname}-%{version}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  cmake(Qt6Core)
 BuildRequires:  cmake(Qt6CorePrivate)
@@ -49,6 +55,8 @@ This package contains development files for %{name}.
 %{_qt6_archdatadir}/mkspecs/modules/qt_lib_dtklog.pri
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-2
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-1
 - Update to 6.7.57.
 

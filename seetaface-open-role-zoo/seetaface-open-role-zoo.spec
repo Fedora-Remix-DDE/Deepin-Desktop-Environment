@@ -1,3 +1,8 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global debug_package %{nil}
 
 %global repo seetaface-open-role-zoo
@@ -6,14 +11,15 @@
 
 Name:           seetaface-open-role-zoo
 Version:        1.0.0
-Release:        0.2.20251122git%{shortcommit}%{?dist}
+Release:        0.3.20251122git%{shortcommit}%{?dist}
 Summary:        OpenRoleZoo utility library for SeetaFace
 License:        BSD-3-Clause
 URL:            https://github.com/linuxdeepin/%{repo}
 Source0:        %{url}/archive/%{commit}/%{repo}-%{commit}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 
 %description
@@ -66,6 +72,8 @@ fi
 
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 1.0.0-0.3.20251122git52fc4caf
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Nov 27 2026 Fedora DDE Remix <fedora-dde-remix@users.noreply.github.com> - 1.0.0-0.2.20251122git52fc4caf
 - Preserve Fedora C++ build flags and required standard-library includes.
 

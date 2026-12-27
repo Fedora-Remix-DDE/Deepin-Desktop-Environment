@@ -1,13 +1,19 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           gio-qt
 Version:        0.0.16
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        GIO wrapper for Qt
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/gio-qt
 Source0:        %{url}/archive/%{version}/gio-qt-%{version}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  cmake(Qt6Core)
 BuildRequires:  qt5-qtbase-devel
@@ -39,7 +45,10 @@ This package contains development files for %{name}.
 %autosetup -n gio-qt-%{version} -p1
 
 %build
-%cmake -GNinja -DBUILD_TESTS=OFF -DBUILD_UTILS=OFF -DBUILD_DOCS=OFF
+%cmake -GNinja -DBUILD_TESTS=OFF -DBUILD_UTILS=OFF -DBUILD_DOCS=OFF \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags}" \
+  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags}"
 %cmake_build
 
 %install
@@ -61,6 +70,9 @@ This package contains development files for %{name}.
 %{_libdir}/pkgconfig/gio-qt6.pc
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 0.0.16-3
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Restore the distribution compiler flags after upstream's CMAKE_CXX_FLAGS override.
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.0.16-2
 - Rebuild against Qt 6.12.
 

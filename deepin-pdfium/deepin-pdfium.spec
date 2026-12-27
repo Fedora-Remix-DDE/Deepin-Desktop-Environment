@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           deepin-pdfium
 Version:        1.5.8
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        PDF rendering library based on PDFium
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-pdfium
@@ -10,7 +15,8 @@ Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Provides:       bundled(pdfium)
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  cmake(Qt6Core)
 BuildRequires:  cmake(Qt6Gui)
@@ -55,6 +61,8 @@ This package contains development files for %{name}.
 %{_libdir}/cmake/deepin-pdfium/
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 1.5.8-4
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 1.5.8-3
 - Rebuild against Qt 6.12.
 

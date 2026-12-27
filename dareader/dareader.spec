@@ -1,8 +1,13 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           dareader
 %global commit 79892d8d4e223b436b0f9a9bb55a5735b553cc76
 
 Version:        1.0.1
-Release:        3.20260729git79892d8%{?dist}
+Release:        4.20260729git79892d8%{?dist}
 Summary:        Library for reading image/video data from deepin-authentication
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dareader
@@ -10,7 +15,8 @@ Source0:        %{url}/archive/%{commit}/dareader-%{commit}.tar.gz
 
 BuildRequires:  cmake
 BuildRequires:  ninja-build
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 
 %description
 dareader reads image and video data passed by the Deepin authentication
@@ -50,6 +56,8 @@ This package contains development files for %{name}.
 %{_libdir}/pkgconfig/dareader.pc
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 1.0.1-4.20260729git79892d8
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Sun Nov 22 2026 mozixun <mozixun@fedoraproject.org> - 1.0.1-3
 - Require ninja-build for the Ninja CMake generator.
 
