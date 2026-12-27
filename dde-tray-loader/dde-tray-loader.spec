@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           dde-tray-loader
 Version:        6.3.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Tray plugin loader and dock plugins for DDE
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-tray-loader
@@ -8,7 +13,8 @@ Source0:        %{url}/archive/%{version}/dde-tray-loader-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-tray-loader/01-applet-window-translucency.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  extra-cmake-modules
 BuildRequires:  cmake(Qt6Core)
@@ -71,7 +77,10 @@ files.
 %autosetup -n dde-tray-loader-%{version} -p1
 
 %build
-%cmake -GNinja -DDTL_BUILD_WITH_QT6=ON -DBUILD_TESTING=OFF
+%cmake -GNinja -DDTL_BUILD_WITH_QT6=ON -DBUILD_TESTING=OFF \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags}" \
+  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags}"
 %cmake_build
 
 %install
@@ -105,6 +114,9 @@ if [ -d %{buildroot}%{_prefix}/etc/dde-dock ]; then mv %{buildroot}%{_prefix}/et
 %{_libdir}/cmake/DdeDock/
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-2
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Keep the final optimization level at -O3 instead of -Ofast.
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1
 - Update to 6.3.2.
 

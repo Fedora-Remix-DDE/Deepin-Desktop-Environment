@@ -1,10 +1,15 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global commit 48a227602a90b8eb2337794436ff84ab7a11b877
 %global shortcommit 48a2276
 %global debug_package %{nil}
 
 Name:           dde-wlroots
 Version:        0.20.2
-Release:        16.20261225git%{shortcommit}%{?dist}
+Release:        17.20261225git%{shortcommit}%{?dist}
 Summary:        Static wlroots build for Treeland and Waylib
 License:        MIT AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-Remix-DDE/dde-wlroots-enhanced
@@ -13,7 +18,8 @@ Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-wlroots/02-pnpids-no-heredoc.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  pkgconfig
 BuildRequires:  pkgconfig(wayland-server) >= 1.26.0
@@ -87,6 +93,8 @@ build Treeland and Waylib.  There is no dde-wlroots shared library.
 %{_libdir}/pkgconfig/dde-wlroots.pc
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-17.20261225git48a2276
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-16.20261225git48a2276
 - Rebase onto linuxdeepin/dde-wlroots bb17fc4d (0.20.2.3 plus the XWayland
   allowed-actions API): adopt wlr_xwayland_surface_set_allowed_actions,

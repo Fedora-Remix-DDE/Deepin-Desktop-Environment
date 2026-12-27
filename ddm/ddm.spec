@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           ddm
 Version:        0.5.0
-Release:        20%{?dist}
+Release:        21%{?dist}
 Summary:        Deepin Display Manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/linuxdeepin/ddm
@@ -13,7 +18,8 @@ Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/03-restart-treeland-on-logout.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  extra-cmake-modules
 BuildRequires:  cmake(Qt6Core)
@@ -98,6 +104,8 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
 %{_libdir}/cmake/DDM/
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-21
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Dec 18 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-20
 - Provide service(graphical-login) so Anaconda discovers DDM as the
   graphical login manager and sets graphical.target.

@@ -1,13 +1,19 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           dde-session
 Version:        6.3.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        DDE session manager and session targets
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-session
 Source0:        %{url}/archive/%{version}/dde-session-%{version}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  cmake(Qt6Core)
 BuildRequires:  cmake(Qt6DBus)
@@ -86,6 +92,8 @@ helper binaries used during login and logout.
 %systemd_user_postun_with_restart dde-session-manager.service
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-2
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1
 - Update to 6.3.2.
 

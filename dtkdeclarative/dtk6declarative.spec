@@ -1,8 +1,13 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global srcname dtkdeclarative
 
 Name:           dtk6declarative
 Version:        6.7.57
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Deepin widget development toolkit based on QtQuick/QtQml
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dtkdeclarative
@@ -10,7 +15,8 @@ Source0:        %{url}/archive/%{version}/%{srcname}-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dtkdeclarative/01-qt611-palette.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  cmake(Qt6Core)
 BuildRequires:  cmake(Qt6Qml)
@@ -50,7 +56,10 @@ This package contains development files for %{name}.
 %cmake -GNinja -DDTK5=OFF \
   -DINCLUDE_INSTALL_DIR=%{_includedir}/dtk6/DDeclarative \
   -DQCH_INSTALL_DESTINATION=%{_qt6_docdir} \
-  -DDTK_VERSION=%{version}
+  -DDTK_VERSION=%{version} \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags}" \
+  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags}"
 %cmake_build
 
 %install
@@ -77,6 +86,9 @@ This package contains development files for %{name}.
 %{_datadir}/qtcreator/templates/wizards/projects/qml6-app-template/
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-2
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Keep the final optimization level at -O3 instead of -Ofast.
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-1
 - Update to 6.7.57.
 - Keep the Qt 6.11 QML palette fix; the upstream 6.7.57 change is a

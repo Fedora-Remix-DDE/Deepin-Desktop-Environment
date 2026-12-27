@@ -1,6 +1,11 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 Name:           dtk6multimedia
 Version:        6.0.5
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Deepin Toolkit multimedia, OCR and table recognition modules
 
 License:        LGPL-3.0-or-later AND GPL-2.0-or-later AND Apache-2.0 AND BSL-1.0 AND CC0-1.0 AND CC-BY-4.0 AND MIT
@@ -12,7 +17,8 @@ Patch2:         https://raw.githubusercontent.com/Fedora-Remix-DDE/Deepin-Deskto
 Patch3:         https://raw.githubusercontent.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/refs/heads/main/dtkmultimedia/04-mpv-soname.patch
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  pkgconf-pkg-config
 BuildRequires:  qt6-linguist
@@ -102,7 +108,14 @@ This package contains development files for dtk6tablerecognizer.
   -DDTK_VERSION=%{version} \
   -DBUILD_DOCS=OFF \
   -DBUILD_EXAMPLES=OFF \
-  -DBUILD_TESTING=OFF
+  -DBUILD_TESTING=OFF \
+  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags} -fopenmp=libgomp" \
+  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags} -fopenmp=libgomp" \
+  -DOpenMP_C_FLAGS:STRING=-fopenmp=libgomp \
+  -DOpenMP_CXX_FLAGS:STRING=-fopenmp=libgomp \
+  -DOpenMP_C_LIB_NAMES:STRING=gomp \
+  -DOpenMP_CXX_LIB_NAMES:STRING=gomp \
+  -DOpenMP_gomp_LIBRARY:FILEPATH=%{_libdir}/libgomp.so.1
 %cmake_build
 
 %install
@@ -146,6 +159,9 @@ This package contains development files for dtk6tablerecognizer.
 %{_qt6_archdatadir}/mkspecs/modules/qt_lib_dtk6tablerecognizer.pri
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.0.5-2
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Use the libgomp runtime for OpenMP.
 * Tue Dec 22 2026 mozixun <mozixun@fedoraproject.org> - 6.0.5-1
 - Initial Fedora package of dtkmultimedia 6.0.5 with dtk6multimedia,
   dtk6ocr and dtk6tablerecognizer modules.
