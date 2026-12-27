@@ -1,3 +1,8 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global debug_package %{nil}
 
 %global repo seetaface-authorize
@@ -6,14 +11,15 @@
 
 Name:           seetaface-authorize
 Version:        1.0.0
-Release:        0.2.20251122git%{shortcommit}%{?dist}
+Release:        0.3.20251122git%{shortcommit}%{?dist}
 Summary:        SeetaFace model authorization and decryption library
 License:        BSD-3-Clause
 URL:            https://github.com/linuxdeepin/%{repo}
 Source0:        %{url}/archive/%{commit}/%{repo}-%{commit}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  seetaface-open-role-zoo-devel
 %description
@@ -42,7 +48,9 @@ fi
   -DCMAKE_BUILD_TYPE=Release -DPLATFORM=x64 -DCONFIGURATION=Release \
   -DSEETA_INSTALL_PATH=%{_prefix} -DSEETA_AUTHORIZE=ON -DSEETA_MODEL_ENCRYPT=ON \
   -DORZ_ROOT_DIR=%{_prefix} -DCMAKE_MODULE_PATH=%{_prefix}/cmake \
-  -DCMAKE_CXX_FLAGS:STRING="%{build_cxxflags} -include cstdlib -include functional -include memory"
+  -DCMAKE_CXX_FLAGS:STRING="%{build_cxxflags} -include cstdlib -include functional -include memory" \
+  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags}" \
+  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags}"
 %cmake_build
 
 %install
@@ -67,6 +75,9 @@ fi
 
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 1.0.0-0.3.20251122gitaa6b3e98
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Override the upstream non-Debug -O0 with -O3.
 * Fri Nov 27 2026 Fedora DDE Remix <fedora-dde-remix@users.noreply.github.com> - 1.0.0-0.2.20251122gitaa6b3e98
 - Preserve Fedora C++ build flags and required standard-library includes.
 

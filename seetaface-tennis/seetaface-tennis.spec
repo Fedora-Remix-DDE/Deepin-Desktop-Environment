@@ -1,3 +1,8 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global debug_package %{nil}
 
 %global repo seetaface-tennis
@@ -6,14 +11,15 @@
 
 Name:           seetaface-tennis
 Version:        1.0.2
-Release:        0.2.20251122git%{shortcommit}%{?dist}
+Release:        0.3.20251122git%{shortcommit}%{?dist}
 Summary:        TenniS tensor library for SeetaFace
 License:        BSD-3-Clause
 URL:            https://github.com/linuxdeepin/%{repo}
 Source0:        %{url}/archive/%{commit}/%{repo}-%{commit}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  seetaface-open-role-zoo-devel
 %description
@@ -46,7 +52,9 @@ fi
 %ifarch aarch64
   -DTS_ON_ARM=ON -DTS_USE_NEON=ON \
 %endif
-  -DTS_USE_OPENCV=OFF -DTS_BUILD_TEST=OFF -DTS_BUILD_TOOLS=OFF
+  -DTS_USE_OPENCV=OFF -DTS_BUILD_TEST=OFF -DTS_BUILD_TOOLS=OFF \
+  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags} -fopenmp=libgomp" \
+  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags} -fopenmp=libgomp"
 %cmake_build
 
 %install
@@ -70,6 +78,9 @@ fi
 
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 1.0.2-0.3.20251122gitc478b19b
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Use the libgomp runtime for OpenMP.
 * Fri Nov 27 2026 Fedora DDE Remix <fedora-dde-remix@users.noreply.github.com> - 1.0.2-0.2.20251122gitc478b19b
 - Preserve Fedora C++ build flags and required standard-library includes.
 

@@ -1,8 +1,13 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global srcname dtkgui
 
 Name:           dtk6gui
 Version:        6.7.57
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Deepin Toolkit, GUI module for DDE look and feel
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dtkgui
@@ -10,7 +15,8 @@ Source0:        %{url}/archive/%{version}/%{srcname}-%{version}.tar.gz
 
 BuildRequires:  cmake
 BuildRequires:  extra-cmake-modules
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  cmake(Qt6Core)
 BuildRequires:  cmake(Qt6Widgets)
@@ -48,7 +54,10 @@ This package contains development files for %{name}.
 %autosetup -n %{srcname}-%{version} -p1 -C
 
 %build
-%cmake -GNinja -DDTK5=OFF
+%cmake -GNinja -DDTK5=OFF \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags} -fopenmp=libgomp" \
+  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags} -fopenmp=libgomp"
 %cmake_build
 
 %install
@@ -68,6 +77,9 @@ This package contains development files for %{name}.
 %{_qt6_archdatadir}/mkspecs/modules/*.pri
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-2
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Use the libgomp runtime for OpenMP.
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-1
 - Update to 6.7.57 now that upstream has created the missing release tag.
 - Switch the source archive back from the pinned 6.7.56 release commit to

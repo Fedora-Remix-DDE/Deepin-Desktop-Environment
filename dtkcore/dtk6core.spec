@@ -1,15 +1,21 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global srcname dtkcore
 
 Name:           dtk6core
 Version:        6.7.57
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Deepin tool kit core modules
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dtkcore
 Source0:        %{url}/archive/%{version}/%{srcname}-%{version}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  cmake(Qt6Core)
 BuildRequires:  cmake(Qt6DBus)
@@ -68,6 +74,8 @@ sed -i 's|/etc/os-version|/etc/dde-version|' src/dsysinfo.cpp
 %{_qt6_archdatadir}/mkspecs/features/*.prf
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-2
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-1
 - Update to 6.7.57 now that upstream has created the missing release tag.
 - Switch the source archive back from the pinned 6.7.56 release commit to

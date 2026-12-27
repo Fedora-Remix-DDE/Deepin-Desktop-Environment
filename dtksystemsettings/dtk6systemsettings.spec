@@ -1,15 +1,21 @@
+# Build with Clang, -O3, ThinLTO and ld.lld.
+%global toolchain clang
+%global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+
 %global srcname dtksystemsettings
 
 Name:           dtk6systemsettings
 Version:        6.6.22
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Deepin Tool Kit system settings library
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dtksystemsettings
 Source0:        %{url}/archive/%{version}/%{srcname}-%{version}.tar.gz
 
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  clang
+BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  cmake(Qt6Core)
 BuildRequires:  cmake(Qt6DBus)
@@ -49,6 +55,8 @@ This package contains development files for %{name}.
 %{_libdir}/qt6/qt_lib_dtk6systemsettings.pri
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.6.22-3
+- Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.6.22-2
 - Rebuild against Qt 6.12.
 
