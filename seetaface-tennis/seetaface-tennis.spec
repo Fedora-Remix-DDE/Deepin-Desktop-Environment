@@ -11,7 +11,7 @@
 
 Name:           seetaface-tennis
 Version:        1.0.2
-Release:        0.3.20251122git%{shortcommit}%{?dist}
+Release:        0.4.20251122git%{shortcommit}%{?dist}
 Summary:        TenniS tensor library for SeetaFace
 License:        BSD-3-Clause
 URL:            https://github.com/linuxdeepin/%{repo}
@@ -53,8 +53,8 @@ fi
   -DTS_ON_ARM=ON -DTS_USE_NEON=ON \
 %endif
   -DTS_USE_OPENCV=OFF -DTS_BUILD_TEST=OFF -DTS_BUILD_TOOLS=OFF \
-  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags} -fopenmp=libgomp" \
-  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags} -fopenmp=libgomp"
+  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags} -fopenmp=libgomp -isystem $(gcc -print-file-name=include)" \
+  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags} -fopenmp=libgomp -isystem $(gcc -print-file-name=include)"
 %cmake_build
 
 %install
@@ -78,6 +78,9 @@ fi
 
 
 %changelog
+* Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 1.0.2-0.4.20251122gitc478b19b
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Add GCC's omp.h include directory for the libgomp OpenMP build.
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 1.0.2-0.3.20251122gitc478b19b
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Use the libgomp runtime for OpenMP.

@@ -44,8 +44,8 @@ sed -i 's/-Wl,--as-need/-Wl,--as-needed/g' src/CMakeLists.txt
 %cmake -GNinja \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_INSTALL_PREFIX=%{_prefix} \
-  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags} -fopenmp=libgomp" \
-  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags} -fopenmp=libgomp" \
+  -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags} -fopenmp=libgomp -isystem $(gcc -print-file-name=include)" \
+  -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags} -fopenmp=libgomp -isystem $(gcc -print-file-name=include)" \
   -DOpenMP_C_FLAGS:STRING=-fopenmp=libgomp \
   -DOpenMP_CXX_FLAGS:STRING=-fopenmp=libgomp \
   -DOpenMP_C_LIB_NAMES:STRING=gomp \
