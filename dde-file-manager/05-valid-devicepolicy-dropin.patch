@@ -1,11 +1,10 @@
 diff --git a/src/services/deepin-service-group@.service.d/dde-file-manage-service-override.conf b/src/services/deepin-service-group@.service.d/dde-file-manage-service-override.conf
 --- a/src/services/deepin-service-group@.service.d/dde-file-manage-service-override.conf
 +++ b/src/services/deepin-service-group@.service.d/dde-file-manage-service-override.conf
-@@ -1,6 +1,6 @@
+@@ -1,6 +1,5 @@
  # 开放下列安全加固选项给文件管理服务
  [Service]
 -DevicePolicy=
-+DevicePolicy=auto
  PrivateDevices=no
  PrivateNetwork=no
  RestrictAddressFamilies=

@@ -67,16 +67,24 @@ X11 keeps its original popup behavior.
 
 `src/services/deepin-service-group@.service.d/dde-file-manage-service-override.conf`
 中的 `DevicePolicy=` 为空。`DevicePolicy` 是枚举型 systemd 配置，只接受
-`auto`、`closed`、`strict`，空值会在 `daemon-reload` 和 RPM 升级触发器中产生
-`Failed to parse DevicePolicy=, ignoring: Invalid argument`，并导致 systemd
-enqueue jobs 失败。补丁改为 `DevicePolicy=auto`，保持开放设备访问的意图。
+`auto`、`closed`、`strict`，空值不是合法的重置操作；systemd 会记录
+`Failed to parse DevicePolicy=, ignoring: Invalid argument` 后忽略该行，实际
+效果等同于不写这项配置。补丁直接删除这一行，消除解析错误，同时不覆盖其他
+drop-in 或全局加固配置里设置的 `DevicePolicy`。该文件位于模板级
+`deepin-service-group@.service.d/`，会作用于所有实例，因此不在这里强制写
+`DevicePolicy=auto`；没有其他配置设置该项时，systemd 默认值就是 `auto`。
 
 The file-manager service drop-in set `DevicePolicy=` to an empty value.
-`DevicePolicy` is an enum (`auto`, `closed`, or `strict`), so systemd logs
-`Failed to parse DevicePolicy=, ignoring: Invalid argument` during
-daemon-reload and package upgrade triggers, and job enqueueing fails.
-The patch uses `DevicePolicy=auto`, preserving the intended opened-up
-device access policy.
+`DevicePolicy` is an enum (`auto`, `closed`, or `strict`), and an empty
+value is not a valid reset: systemd logs
+`Failed to parse DevicePolicy=, ignoring: Invalid argument` and ignores the
+line, so its effective behavior was the same as omitting the setting. The
+patch removes the line to eliminate the parse error without overriding
+`DevicePolicy` settings from other drop-ins or system-wide hardening. Since
+this file lives in the template-wide `deepin-service-group@.service.d/`
+directory and applies to every instance, it should not force
+`DevicePolicy=auto`; systemd already defaults to `auto` when no other
+configuration sets it.
 
 ### 已并入上游 / Merged upstream in 6.7.0
 
