@@ -5,7 +5,7 @@
 
 Name:           deepin-system-monitor
 Version:        6.5.53
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        System monitor for the Deepin desktop environment
 
 License:        GPL-3.0-or-later AND MIT AND LGPL-3.0-or-later
@@ -59,7 +59,7 @@ system load in the panel.
 
 %prep
 %autosetup -n deepin-system-monitor-%{version} -p1
-sed -i -e 's/ErrorContext ec = {};/ErrorContext ec;/g' -e 's/ErrorContext ec1 = {};/ErrorContext ec1;/g' -e 's/^\([[:space:]]*\)ec = {};/\1ec = ErrorContext();/g' deepin-system-monitor-main/process/process_db.cpp
+sed -i -e 's/ErrorContext ec = {};/ErrorContext ec;/g' -e 's/ErrorContext ec1 = {};/ErrorContext ec1;/g' -e 's/^\([[:space:]]*\)ec = {};/\1ec = ErrorContext();/g' deepin-system-monitor-main/process/process_db.cpp deepin-system-monitor-plugin-popup/process/process_db.cpp
 
 %build
 %cmake -GNinja -DVERSION=%{version} -DDOTEST=OFF \
@@ -111,6 +111,10 @@ sed -i -e 's/ErrorContext ec = {};/ErrorContext ec;/g' -e 's/ErrorContext ec1 = 
 %{_datadir}/polkit-1/actions/org.deepin.deepin-system-monitor-system-server.policy
 
 %changelog
+* Mon Dec 28 2026 mozixun <mozixun@fedoraproject.org> - 6.5.53-4
+- Build with Clang, -O3, ThinLTO and ld.lld.
+- Apply the ErrorContext explicit-constructor fix to both the main and
+  popup-plugin copies of process_db.cpp.
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.5.53-3
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Construct and reset ErrorContext without copy-list-initialization so Clang accepts the explicit constructor.
