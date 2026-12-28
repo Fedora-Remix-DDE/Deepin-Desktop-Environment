@@ -1,6 +1,6 @@
 Name:           dde-desktop-comps
 Version:        6.2.1
-Release:        18%{?dist}
+Release:        19%{?dist}
 Summary:        Group metadata for the Deepin Desktop Environment
 License:        MIT
 URL:            https://github.com/Fedora-DDE-Remix/Deepin-Desktop-Environment
@@ -33,6 +33,10 @@ install -Dm644 %{SOURCE1} %{buildroot}%{_sysconfdir}/yum.repos.d/dde-desktop-com
 %config(noreplace) %{_sysconfdir}/yum.repos.d/dde-desktop-comps.repo
 
 %changelog
+* Mon Dec 28 2026 mozixun <mozixun@fedoraproject.org> - 6.2.1-19
+- Add deepin-power-control to the dde-desktop group so groupinstall
+  always installs the power mode control helper.
+
 * Tue Dec 22 2026 mozixun <mozixun@fedoraproject.org> - 6.2.1-18
 - Add dtk6multimedia and dtk6ocr to the dde-desktop group.
 

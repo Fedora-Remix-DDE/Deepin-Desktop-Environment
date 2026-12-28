@@ -7,8 +7,8 @@ complete DDE Wayland desktop from the
 The group includes:
 
 - Treeland, DDM, the DDE session manager and dde-shell;
-- dde-daemon, dde-api, dde-application-manager, dde-tray-loader and the
-  DDE services;
+- dde-daemon, dde-api, dde-application-manager, dde-tray-loader,
+  deepin-power-control and the DDE services;
 - the Deepin control center, file manager, launcher, clipboard, appearance
   and polkit agent;
 - the Deepin terminal, editor, archive manager, image viewer, drawing tool,

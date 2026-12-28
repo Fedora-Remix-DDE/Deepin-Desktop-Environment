@@ -2,11 +2,11 @@
 
 Upstream: local Fedora DDE packaging (no upstream source repository)  
 Source used by this spec: this repository's `dde-desktop-comps/` directory  
-Spec: `dde-desktop-comps.spec` — packaged as `dde-desktop-comps 6.2.1-18`
+Spec: `dde-desktop-comps.spec` — packaged as `dde-desktop-comps 6.2.1-19`
 
 This package is not a Deepin upstream component. It ships:
 
-- the `dde-desktop` comps group XML;
+- the `dde-desktop` comps group XML, including `deepin-power-control`;
 - a tiny local DNF repository containing that comps metadata;
 - a `.repo` file that enables the local metadata repository.
 

@@ -471,7 +471,8 @@ See `UPSTREAM-ISSUES.md` for the corresponding upstream fixes.
 - `dde-daemon` and `dde-services` require `deepin-power-control`
   (`>= 2.0.1` and `>= 2.0.6`, respectively), matching their upstream Debian
   packaging. `deepin-power-control` uses TLP when active and otherwise falls
-  back to the standard power-profiles-daemon D-Bus interface.
+  back to the standard power-profiles-daemon D-Bus interface. It is also a
+  mandatory member of the `dde-desktop` comps group.
 - `treeland` bundles waylib but builds against `dde-wlroots-devel`.
   The pixman and PNP ID generator patches belong to `dde-wlroots`.
 - OpenSSL 4 removed the legacy SM3/SM4 helper symbols.  `openssl-compat`

@@ -47,6 +47,7 @@
       <packagereq type="mandatory">deepin-manual</packagereq>
       <packagereq type="mandatory">deepin-music</packagereq>
       <packagereq type="mandatory">deepin-ocr</packagereq>
+      <packagereq type="mandatory">deepin-power-control</packagereq>
       <packagereq type="mandatory">deepin-qt6integration</packagereq>
       <packagereq type="mandatory">deepin-reader</packagereq>
       <packagereq type="mandatory">deepin-scanner</packagereq>
