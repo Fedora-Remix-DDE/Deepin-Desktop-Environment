@@ -35,6 +35,8 @@ trigger, and preserving a trigger owned by another live session.
 
 ## Build notes
 
+The spec requires `deepin-power-control >= 2.0.6` to match the upstream Debian dependency.
+
 The package provides DDE session services and the `DdeShortcutI18n` CMake
 module. The source is the pinned Fedora Remix fork commit on top of upstream
 master `98ba3a6` (6.3.2); the package carries no local patches.

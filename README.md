@@ -7,7 +7,7 @@ file name follows the Fedora binary/source package name.
 ## Conventions
 
 - Target: Fedora 45, x86_64 and aarch64, COPR (`mozixun/Fedora-DDE-Remix`).
-- 96 source packages in total, plus the dde-desktop comps group, including
+- 97 source packages in total, plus the dde-desktop comps group, including
   the SeetaFace stack used by `deepin-face`, the OCR engine and the Deepin
   applications.  Runtime packages from Fedora (for example `cryfs`, `fuse`
   and `vlc`) are listed in the comps group instead of being rebuilt here.
@@ -50,7 +50,7 @@ English. Follow `PatchN` rather than the historical filename prefix.
 |---|---|
 | 会话与合成器 / Sessions and compositor | [ddm](ddm/README.md), [dde-seatd](dde-seatd/README.md), [treeland](treeland/README.md), [dde-wlroots](dde-wlroots/README.md) |
 | 桌面与设置 / Desktop and settings | [dde-shell](dde-shell/README.md), [dde-tray-loader](dde-tray-loader/README.md), [dde-appearance](dde-appearance/README.md), [dde-control-center](dde-control-center/README.md), [dde-network-core](dde-network-core/README.md), [deepin-fcitx5configtool-plugin](deepin-fcitx5configtool-plugin/README.md) |
-| 系统服务与配置 / Services and configuration | [dde-api](dde-api/README.md), [dde-daemon](dde-daemon/README.md), [deepin-desktop-schemas](deepin-desktop-schemas/README.md), [deepin-pw-check](deepin-pw-check/README.md) |
+| 系统服务与配置 / Services and configuration | [dde-api](dde-api/README.md), [dde-daemon](dde-daemon/README.md), [deepin-power-control](deepin-power-control/README.md), [deepin-desktop-schemas](deepin-desktop-schemas/README.md), [deepin-pw-check](deepin-pw-check/README.md) |
 | 文件、搜索与压缩 / Files, search and archives | [dde-file-manager](dde-file-manager/README.md), [util-dfm](util-dfm/README.md), [dde-grand-search](dde-grand-search/README.md), [deepin-compressor](deepin-compressor/README.md), [deepin-font-manager](deepin-font-manager/README.md) |
 | 工具包与主题 / Toolkits and themes | [deepin-qt6integration](dde-qtintegration/README.md), [dtk6declarative](dtkdeclarative/README.md), [dtk6multimedia](dtkmultimedia/README.md), [gsettings-qt6](gsettings-qt/README.md), [deepin-gtk-theme](deepin-gtk-theme/README.md), [deepin-icon-theme](deepin-icon-theme/README.md) |
 | 应用与多媒体 / Applications and media | [deepin-image-viewer](deepin-image-viewer/README.md), [deepin-music](deepin-music/README.md), [deepin-screen-recorder](deepin-screen-recorder/README.md), [deepin-system-monitor](deepin-system-monitor/README.md), [deepin-voice-note](deepin-voice-note/README.md) |
@@ -73,6 +73,7 @@ deliberately different and their package README states this explicitly:
 |---|---|---|
 | `treeland` | `Fedora-Remix-DDE/treeland-enhanced` | Fedora/Treeland integration fork |
 | `dde-wlroots` | `Fedora-DDE-Remix/dde-wlroots-enhanced` | Fedora wlroots fork used by Treeland |
+| `deepin-power-control` | `Fedora-Remix-DDE/deepin-power-control` commit `6467ac1` | fork of upstream `2.0.9` adding the power-profiles-daemon fallback when TLP is inactive |
 | `xdg-desktop-portal-dde` | `Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced` | Fedora/Treeland portal fork |
 | `dde-clipboard` | `LFRon/dde-clipboard-fix` | personal fix branch for large screenshot payloads |
 | `dde-services` | `Fedora-Remix-DDE/dde-services` branch `fedora-remix/portal-shortcut-stale-id` commit `ff9326c` | fork of upstream `6.3.1` with the GlobalShortcuts duplicate-trigger fix |
@@ -170,13 +171,13 @@ available.  Submitting every SRPM at once is the usual cause of
 
 ### 3. Batch order
 
-This is the order that was validated for all 96 source packages on Fedora 45
+This is the order that was validated for all 97 source packages on Fedora 45
 aarch64.  Batches may be parallel internally; do not cross a batch boundary
 before publication.
 
 | Batch | Packages | Why this batch |
 |---|---|---|
-| 0 | `dtkcommon`, `dtk6log`, `treeland-protocols`, `deepin-wayland-protocols`, `gsettings-qt6`, `gio-qt`, `openssl-compat`, `dareader`, `dde-api`, `dde-seatd`, `dde-daemon`, the SELinux policy packages, `deepin-desktop-base`, `deepin-desktop-schemas`, icon/theme/wallpaper packages, `deepin-pdfium`, `deepin-ocr-plugin-manager`, `seetaface-open-role-zoo`, `seetaface-models`, `dde-desktop-comps` | No DDE build dependencies; data, policy and compatibility shims |
+| 0 | `dtkcommon`, `dtk6log`, `treeland-protocols`, `deepin-wayland-protocols`, `gsettings-qt6`, `gio-qt`, `openssl-compat`, `dareader`, `dde-api`, `dde-seatd`, `deepin-power-control`, `dde-daemon`, the SELinux policy packages, `deepin-desktop-base`, `deepin-desktop-schemas`, icon/theme/wallpaper packages, `deepin-pdfium`, `deepin-ocr-plugin-manager`, `seetaface-open-role-zoo`, `seetaface-models`, `dde-desktop-comps` | No DDE build dependencies; data, policy and compatibility shims |
 | 1 | `dtk6core`, `dtk6gui`, `dtk6systemsettings`, `deepin-pw-check`, `seetaface-tennis`, `seetaface-authorize` | DTK core stack, PAM/polkit base and SeetaFace bottom layer |
 | 2 | `dtk6widget`, `dtk6declarative`, `dde-application-manager`, `deepin-service-manager`, `ddm`, `dde-session`, `util-dfm`, `dde-tray-loader`, `dde-wlroots` | Widget/QML stack, session services and Treeland's build dependency |
 | 3 | `dde-shell` first; then `dde-control-center`, `dde-launchpad`, `dde-file-manager`, `dde-grand-search`, `dde-polkit-agent`, `dde-clipboard`; plus `dde-app-services`, `dde-services`, `treeland`, `dde-appearance`, `deepin-music`, `deepin-image-viewer`, `xdg-desktop-portal-dde`, `deepin-screen-recorder` | `dde-shell` must publish `dde-shell-devel` before its consumers; `treeland` needs `dde-wlroots-devel`; `dde-app-services`/`dde-services` can run in parallel with `dde-shell` after batch 2 |
@@ -265,6 +266,7 @@ gio-qt
 openssl-compat
 dareader
 deepin-pw-check
+deepin-power-control
 dde-seatd
 dde-daemon
 dde-daemon-selinux
@@ -466,6 +468,10 @@ See `UPSTREAM-ISSUES.md` for the corresponding upstream fixes.
 - `dde-daemon` skips policy regeneration and updates the Go module pin for
   the new Wayland bindings. The spec also installs the upstream tmpfiles
   configuration for wallpaper and avatar caches.
+- `dde-daemon` and `dde-services` require `deepin-power-control`
+  (`>= 2.0.1` and `>= 2.0.6`, respectively), matching their upstream Debian
+  packaging. `deepin-power-control` uses TLP when active and otherwise falls
+  back to the standard power-profiles-daemon D-Bus interface.
 - `treeland` bundles waylib but builds against `dde-wlroots-devel`.
   The pixman and PNP ID generator patches belong to `dde-wlroots`.
 - OpenSSL 4 removed the legacy SM3/SM4 helper symbols.  `openssl-compat`

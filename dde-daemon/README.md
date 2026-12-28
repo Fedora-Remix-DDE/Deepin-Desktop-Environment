@@ -65,6 +65,8 @@ switching.
 
 ## Build notes
 
+The spec requires `deepin-power-control >= 2.0.1` to match the upstream Debian dependency.
+
 **打包修复 / RPM integration:** 从 6.3.0-2 起，spec 安装上游 `debian/dde-daemon.tmpfiles`，
 在服务启动前创建壁纸和头像缓存目录，解决 `ProtectSystem=strict` 下无法保存自定义图片的问题。
 

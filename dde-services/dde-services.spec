@@ -8,7 +8,7 @@
 
 Name:           dde-services
 Version:        6.3.2
-Release:        0.2.20261225git%{shortcommit}%{?dist}
+Release:        0.3.20261225git%{shortcommit}%{?dist}
 Summary:        DDE system and session service plugins
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT
 URL:            https://github.com/Fedora-Remix-DDE/dde-services
@@ -61,6 +61,7 @@ BuildRequires:  libpcap-devel
 BuildRequires:  polkit-devel
 
 Requires:       deepin-service-manager
+Requires:       deepin-power-control >= 2.0.6
 Requires:       dde-daemon
 
 %description
@@ -111,6 +112,11 @@ This package contains the DdeShortcutI18n CMake module.
 %{_prefix}/lib/cmake/DdeShortcutI18n/
 
 %changelog
+* Mon Dec 28 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-0.3.20261225gitfa9f2bf
+- Require deepin-power-control >= 2.0.6, matching upstream Debian
+  packaging, so the power plugin can manage modes through TLP or the
+  power-profiles-daemon fallback.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-0.2.20261225gitfa9f2bf
 - Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-0.1.20261225gitfa9f2bf
