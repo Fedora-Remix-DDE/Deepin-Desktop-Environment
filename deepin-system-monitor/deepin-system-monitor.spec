@@ -5,13 +5,14 @@
 
 Name:           deepin-system-monitor
 Version:        6.5.53
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        System monitor for the Deepin desktop environment
 
 License:        GPL-3.0-or-later AND MIT AND LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-system-monitor
 Source0:        %{url}/archive/%{version}/deepin-system-monitor-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-system-monitor/01-skip-ts-convert.patch
+Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-system-monitor/02-security-memory-safety.patch
 
 BuildRequires:  cmake
 BuildRequires:  clang
@@ -60,9 +61,10 @@ system load in the panel.
 %prep
 %autosetup -n deepin-system-monitor-%{version} -p1
 sed -i -e 's/ErrorContext ec = {};/ErrorContext ec;/g' -e 's/ErrorContext ec1 = {};/ErrorContext ec1;/g' -e 's/^\([[:space:]]*\)ec = {};/\1ec = ErrorContext();/g' deepin-system-monitor-main/process/process_db.cpp deepin-system-monitor-plugin-popup/process/process_db.cpp
+sed -i -e 's/^CapabilityBoundingSet=.*/CapabilityBoundingSet=/' -e 's/^AmbientCapabilities=.*/AmbientCapabilities=/' deepin-system-monitor-system-server/misc/deepin-system-monitor-system-server.service
 
 %build
-%cmake -GNinja -DVERSION=%{version} -DDOTEST=OFF \
+%cmake -GNinja -DVERSION=%{version} -DDOTEST=OFF -DENABLE_DKAPTURE=OFF \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_C_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cflags}" \
   -DCMAKE_CXX_FLAGS_RELEASE:STRING="-DNDEBUG %{build_cxxflags}"
@@ -111,6 +113,18 @@ sed -i -e 's/ErrorContext ec = {};/ErrorContext ec;/g' -e 's/ErrorContext ec1 = 
 %{_datadir}/polkit-1/actions/org.deepin.deepin-system-monitor-system-server.policy
 
 %changelog
+* Tue Dec 29 2026 mozixun <mozixun@fedoraproject.org> - 6.5.53-5
+- Backport security and memory-safety fixes from
+  Fedora-Remix-DDE/deepin-system-monitor PR #829: use the kernel UAPI
+  ethtool_cmd (fixes the stack-smashing crash/restart loop), bound X11
+  property/icon parsing, validate Flatpak and /proc stat/environ input,
+  and harden the root system-server (DKapture payload bounds, polkit
+  check before systemctl, exact unit matching).
+- Disable DKapture: libdkapture.so is not available on Fedora. Drop the
+  unused CAP_SYS_PTRACE/CAP_KILL/CAP_BPF/CAP_PERFMON/CAP_SYS_ADMIN from
+  the system-server unit.
+- Keep the Clang -O3 ThinLTO + ld.lld build flags.
+
 * Mon Dec 28 2026 mozixun <mozixun@fedoraproject.org> - 6.5.53-4
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Apply the ErrorContext explicit-constructor fix to both the main and

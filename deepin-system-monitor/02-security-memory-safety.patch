@@ -1,0 +1,1053 @@
+diff --git a/deepin-system-monitor-main/CMakeLists.txt b/deepin-system-monitor-main/CMakeLists.txt
+index 1ebe14f..c52d421 100644
+--- a/deepin-system-monitor-main/CMakeLists.txt
++++ b/deepin-system-monitor-main/CMakeLists.txt
+@@ -411,6 +411,7 @@ set(HPP_WM
+     wm/wm_atom.h
+     wm/wm_connection.h
+     wm/wm_info.h
++    wm/wm_property.h
+     wm/wm_window_list.h
+     wm/wm_window_tree.h
+ )
+diff --git a/deepin-system-monitor-main/gui/process_table_view.cpp b/deepin-system-monitor-main/gui/process_table_view.cpp
+index 7ec2006..a7435a7 100644
+--- a/deepin-system-monitor-main/gui/process_table_view.cpp
++++ b/deepin-system-monitor-main/gui/process_table_view.cpp
+@@ -334,7 +334,16 @@ void ProcessTableView::openExecDirWithFM()
+                     whichProcess.waitForFinished();
+                     QString output(whichProcess.readAllStandardOutput());
+ 
+-                    QDir flatpakRootDir(output.split("Location:")[1].split("\n")[0].simplified());
++                    const QStringList locationParts = output.split("Location:");
++                    if (locationParts.size() < 2) {
++                        qCWarning(app) << "Failed to parse flatpak info output for" << flatpakAppidEnv;
++                        return;
++                    }
++                    const QStringList locationLines = locationParts.at(1).split('\n');
++                    if (locationLines.isEmpty()) {
++                        return;
++                    }
++                    QDir flatpakRootDir(locationLines.first().simplified());
+                     if (flatpakRootDir.cd("files") && flatpakRootDir.cd("bin")) {
+                         // Need split full path to get last filename.
+                         const QString &path = QString(flatpakRootDir.absoluteFilePath(cmdline.split("/").last())).trimmed();
+diff --git a/deepin-system-monitor-main/process/process.cpp b/deepin-system-monitor-main/process/process.cpp
+index 7703984..2c496be 100644
+--- a/deepin-system-monitor-main/process/process.cpp
++++ b/deepin-system-monitor-main/process/process.cpp
+@@ -305,14 +305,26 @@ bool Process::readStat()
+         print_errno(errno, QString("read %1 failed").arg(path));
+         return !ok;
+     }
++    if (sz == 0) {
++        qCWarning(app) << "Empty stat file for process" << d->pid;
++        return !ok;
++    }
+     buf.data()[sz] = '\0';
+ 
+     // get process name between (...)
+     begin = strchr(buf.data(), '(');
++    if (!begin) {
++        qCWarning(app) << "Invalid stat file format for process" << d->pid;
++        return !ok;
++    }
+     begin += 1;
+ 
+     pos = strrchr(buf.data(), ')');
+-    if (!pos) {
++    if (!pos || pos < begin) {
++        qCWarning(app) << "Invalid stat file format for process" << d->pid;
++        return !ok;
++    }
++    if (pos + 1 >= buf.data() + sz) {
+         qCWarning(app) << "Invalid stat file format for process" << d->pid;
+         return !ok;
+     }
+@@ -418,6 +430,7 @@ void Process::readEnviron()
+ {
+     qCDebug(app) << "Reading environ for pid" << d->pid;
+     const size_t sz = 1024;
++    const size_t maxEnvironSize = 64 * 1024;
+     char path[128] {};
+     ssize_t nb;
+     QByteArray sbuf {};
+@@ -440,8 +453,14 @@ void Process::readEnviron()
+     }
+ 
+     while ((nb = read(fd, buf, sz)) > 0) {
+-        buf[nb] = '\0';
+-        sbuf.append(buf, int(nb));
++        if (static_cast<size_t>(sbuf.size()) >= maxEnvironSize)
++            break;
++        const size_t remaining = maxEnvironSize - static_cast<size_t>(sbuf.size());
++        const size_t toAppend = static_cast<size_t>(nb) < remaining ? static_cast<size_t>(nb) : remaining;
++        buf[static_cast<size_t>(nb)] = '\0';
++        sbuf.append(buf, int(toAppend));
++        if (toAppend < static_cast<size_t>(nb))
++            break;
+     }
+     close(fd);
+ 
+diff --git a/deepin-system-monitor-main/system/netif.cpp b/deepin-system-monitor-main/system/netif.cpp
+index a6c7887..103ffcb 100644
+--- a/deepin-system-monitor-main/system/netif.cpp
++++ b/deepin-system-monitor-main/system/netif.cpp
+@@ -15,6 +15,7 @@
+ #include <QRegularExpression>
+ #include <QRegularExpressionMatch>
+ 
++#include <linux/ethtool.h>
+ #include <linux/sockios.h>
+ #include <netlink/addr.h>
+ #include <netlink/route/link.h>
+@@ -128,17 +129,24 @@ void NetifInfo::updateWirelessInfo() {
+ 
+ void NetifInfo::updateBrandInfo() {
+   qCDebug(app) << "Updating brand info for" << d->ifname;
+-  struct ifreq ifr;
+-  struct ethtool_cmd ecmd;
++  struct ifreq ifr {};
++  if (static_cast<size_t>(d->ifname.size()) >= sizeof(ifr.ifr_name)) {
++    qCWarning(app) << "Interface name too long for ethtool:" << d->ifname;
++    return;
++  }
+ 
+-  ecmd.cmd = 0x00000001;
+-  memset(&ifr, 0, sizeof(ifr));
+-  strcpy(ifr.ifr_name, d->ifname);
++  struct ethtool_cmd ecmd {};
++  ecmd.cmd = ETHTOOL_GSET;
+ 
++  strncpy(ifr.ifr_name, d->ifname.constData(), sizeof(ifr.ifr_name) - 1);
+   ifr.ifr_data = reinterpret_cast<caddr_t>(&ecmd);
+   int fd = socket(PF_INET, SOCK_DGRAM, 0);
++  if (fd < 0) {
++    qCWarning(app) << "Failed to open socket for ethtool";
++    return;
++  }
+   if (ioctl(fd, SIOCETHTOOL, &ifr) == 0) {
+-    d->speed = ecmd.speed;
++    d->speed = (static_cast<uint32_t>(ecmd.speed_hi) << 16) | ecmd.speed;
+     qCDebug(app) << "Got speed via ioctl:" << d->speed;
+   }
+   close(fd);
+diff --git a/deepin-system-monitor-main/system/netif.h b/deepin-system-monitor-main/system/netif.h
+index 50c805a..1fa0cf2 100644
+--- a/deepin-system-monitor-main/system/netif.h
++++ b/deepin-system-monitor-main/system/netif.h
+@@ -32,49 +32,6 @@ struct inet_addr6_t : public inet_addr_t {
+     int scope;
+ };
+ 
+-#ifdef __sw_64__
+-struct ethtool_cmd {
+-        uint32_t   cmd;
+-        uint32_t   supported;
+-        uint32_t   advertising;
+-        uint16_t   speed;
+-        uint8_t    duplex;
+-        uint8_t    port;
+-        uint8_t    phy_address;
+-        uint8_t    transceiver;
+-        uint8_t    autoneg;
+-        uint8_t    mdio_support;
+-        uint32_t   maxtxpkt;
+-        uint32_t   maxrxpkt;
+-        uint16_t   speed_hi;
+-        uint8_t    eth_tp_mdix;
+-        uint8_t    eth_tp_mdix_ctrl;
+-        uint32_t   lp_advertising;
+-        uint16_t reserved[4];
+-};
+-#else
+-struct ethtool_cmd {
+-    uint32_t cmd;
+-    uint32_t supported;                                  /* Features this interface supports */
+-    uint32_t advertising;                                /* Features this interface advertises */
+-    uint16_t speed;                                      /* The forced speed, 10Mb, 100Mb, gigabit */
+-    uint8_t duplex;                                      /* Duplex, half or full */
+-    uint8_t port;                                        /* Which connector port */
+-    uint8_t phy_address;
+-    uint8_t transceiver;                                 /* Which tranceiver to use */
+-    uint8_t autoneg;                                     /* Enable or disable autonegotiation */
+-    uint16_t maxtxpkt;                                   /* Tx pkts before generating tx int */
+-    uint16_t maxrxpkt;                                   /* Rx pkts before generating rx int */
+-    uint16_t reserved[4];
+-};
+-#endif
+-
+-/* The forced speed, 10Mb, 100Mb, gigabit, 10GbE. */
+-#define SPEED_10                10
+-#define SPEED_100               100
+-#define SPEED_1000              1000
+-#define SPEED_10000             10000
+-
+ using INetAddr = std::shared_ptr<struct inet_addr_t>;
+ using INet4Addr = std::shared_ptr<struct inet_addr4_t>;
+ using INet6Addr = std::shared_ptr<struct inet_addr6_t>;
+diff --git a/deepin-system-monitor-main/wm/wm_info.cpp b/deepin-system-monitor-main/wm/wm_info.cpp
+index 270362a..b4a9226 100644
+--- a/deepin-system-monitor-main/wm/wm_info.cpp
++++ b/deepin-system-monitor-main/wm/wm_info.cpp
+@@ -4,6 +4,7 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ 
+ #include "wm_info.h"
++#include "wm_property.h"
+ #include "ddlog.h"
+ #include <QDebug>
+ 
+@@ -155,7 +156,10 @@ std::list<WMWindowArea> WMInfo::selectWindow(const QPoint &pos) const
+     std::function<void(const struct wm_window_ext_t *)> scan_tree;
+     scan_tree = [&](const struct wm_window_ext_t *parent) {
+         for (auto &childWindowId : parent->children) {
+-            auto &child = m_tree->cache[childWindowId];
++            auto cacheIt = m_tree->cache.find(childWindowId);
++            if (cacheIt == m_tree->cache.end() || !cacheIt->second)
++                continue;
++            auto &child = cacheIt->second;
+ 
+             // check child first (top => bottom)
+             if (child->children.length() > 0)
+@@ -260,7 +264,10 @@ std::list<WMWindowArea> WMInfo::getHoveredByWindowList(WMWId wid, QRect &area) c
+                 return;
+             }
+ 
+-            auto &child = m_tree->cache[childWindowId];
++            auto cacheIt = m_tree->cache.find(childWindowId);
++            if (cacheIt == m_tree->cache.end() || !cacheIt->second)
++                continue;
++            auto &child = cacheIt->second;
+ 
+             // check child first (top => bottom)
+             if (child->children.length() > 0)
+@@ -365,12 +372,15 @@ void WMInfo::buildWindowTreeSchema()
+ 
+     std::function<void(xcb_window_t)> build_tree;
+     build_tree = [&](xcb_window_t parent) {
+-        if (m_tree->cache.find(parent) == m_tree->cache.end())
++        auto parentIt = m_tree->cache.find(parent);
++        if (parentIt == m_tree->cache.end() || !parentIt->second)
+             return;
+ 
+-        auto &clist = m_tree->cache[parent]->children;
++        auto &clist = parentIt->second->children;
+         for (auto &child : clist) {
+             auto winfo = requestWindowExtInfo(conn, child);
++            if (!winfo)
++                continue;
+             m_tree->cache[child] = std::move(winfo);
+             build_tree(child);
+         }
+@@ -387,7 +397,10 @@ void WMInfo::findDockWindows()
+     std::function<void(const struct wm_window_ext_t *)> scan_tree;
+     scan_tree = [&](const struct wm_window_ext_t *parent) {
+         for (auto &childWindowId : parent->children) {
+-            auto &child = m_tree->cache[childWindowId];
++            auto cacheIt = m_tree->cache.find(childWindowId);
++            if (cacheIt == m_tree->cache.end() || !cacheIt->second)
++                continue;
++            auto &child = cacheIt->second;
+ 
+             // check child first (top => bottom)
+             if (child->children.length() > 0)
+@@ -660,12 +673,12 @@ WMWindowExt WMInfo::requestWindowExtInfo(xcb_connection_t *conn, xcb_window_t wi
+     winfo->windowId = window;
+     // desktop
+     XGetPropertyReply desktopReply(xcb_get_property_reply(conn, desktopCookie, nullptr));
++    winfo->desktop = -1;
+     if (desktopReply && desktopReply->type != XCB_NONE) {
+-        auto *desktop = reinterpret_cast<uint *>(xcb_get_property_value(desktopReply.get()));
+-        Q_ASSERT(desktop != nullptr);
+-        winfo->desktop = int(*desktop);
+-    } else {
+-        winfo->desktop = -1;
++        uint32_t desktop = 0;
++        if (readProperty32(desktopReply.get(), 0, &desktop)) {
++            winfo->desktop = static_cast<int>(desktop);
++        }
+     }
+     // window attributes
+     XGetWindowAttributeReply attrReply(xcb_get_window_attributes_reply(conn, attrCookie, nullptr));
+@@ -714,11 +727,15 @@ WMWindowExt WMInfo::requestWindowExtInfo(xcb_connection_t *conn, xcb_window_t wi
+     }
+     // window type
+     XGetPropertyReply windowTypeReply(xcb_get_property_reply(conn, windowTypeCookie, nullptr));
+-    if (windowTypeReply && windowTypeReply->type != XCB_NONE && windowTypeReply->value_len > 0) {
+-        auto *atoms = reinterpret_cast<xcb_atom_t *>(xcb_get_property_value(windowTypeReply.get()));
+-        Q_ASSERT(atoms != nullptr);
+-        for (uint32_t i = 0; i < windowTypeReply->value_len; ++i) {
+-            auto atomName = getAtomName(conn, atoms[i]);
++    if (windowTypeReply && windowTypeReply->type != XCB_NONE
++            && propertyHas32BitItems(windowTypeReply.get(), 1)) {
++        const uint32_t count = qMin(windowTypeReply->value_len, kMaxWindowPropertyAtoms);
++        for (uint32_t i = 0; i < count; ++i) {
++            uint32_t atom = 0;
++            if (!readProperty32(windowTypeReply.get(), i, &atom)) {
++                break;
++            }
++            auto atomName = getAtomName(conn, atom);
+             if (atomName == "_NET_WM_WINDOW_TYPE_NORMAL") {
+                 winfo->types << kNormalWindowType;
+             } else if (atomName == "_NET_WM_WINDOW_TYPE_DESKTOP") {
+@@ -754,11 +771,15 @@ WMWindowExt WMInfo::requestWindowExtInfo(xcb_connection_t *conn, xcb_window_t wi
+     }
+     // state
+     XGetPropertyReply stateReply(xcb_get_property_reply(conn, stateCookie, nullptr));
+-    if (stateReply && stateReply->type != XCB_NONE && stateReply->value_len > 0) {
+-        auto *atoms = reinterpret_cast<xcb_atom_t *>(xcb_get_property_value(stateReply.get()));
+-        Q_ASSERT(atoms != nullptr);
+-        for (uint32_t i = 0; i < stateReply->value_len; ++i) {
+-            auto atomName = getAtomName(conn, atoms[i]);
++    if (stateReply && stateReply->type != XCB_NONE
++            && propertyHas32BitItems(stateReply.get(), 1)) {
++        const uint32_t count = qMin(stateReply->value_len, kMaxWindowPropertyAtoms);
++        for (uint32_t i = 0; i < count; ++i) {
++            uint32_t atom = 0;
++            if (!readProperty32(stateReply.get(), i, &atom)) {
++                break;
++            }
++            auto atomName = getAtomName(conn, atom);
+             if (atomName == "_NET_WM_STATE_MODAL") {
+                 winfo->states << kModalState;
+             } else if (atomName == "_NET_WM_STATE_STICKY") {
+@@ -790,20 +811,31 @@ WMWindowExt WMInfo::requestWindowExtInfo(xcb_connection_t *conn, xcb_window_t wi
+     }
+     // PID
+     XGetPropertyReply pidReply(xcb_get_property_reply(conn, pidCookie, nullptr));
++    winfo->pid = -1;
+     if (pidReply && pidReply->type == XCB_ATOM_CARDINAL) {
+-        auto *pid = reinterpret_cast<pid_t *>(xcb_get_property_value(pidReply.get()));
+-        winfo->pid = *pid;
+-    } else {
+-        winfo->pid = -1;
++        uint32_t pid = 0;
++        if (readProperty32(pidReply.get(), 0, &pid)) {
++            winfo->pid = static_cast<pid_t>(pid);
++        }
+     }
+     // frame extends
+     XGetPropertyReply frameExtentsReply(xcb_get_property_reply(conn, frameExtentsCookie, nullptr));
+-    if (frameExtentsReply && frameExtentsReply->type == XCB_ATOM_CARDINAL && frameExtentsReply->value_len == 4) {
+-        auto *frameExtents = reinterpret_cast<uint *>(xcb_get_property_value(frameExtentsReply.get()));
+-        winfo->extents.left = frameExtents[0];
+-        winfo->extents.right = frameExtents[1];
+-        winfo->extents.top = frameExtents[2];
+-        winfo->extents.bottom = frameExtents[3];
++    if (frameExtentsReply && frameExtentsReply->type == XCB_ATOM_CARDINAL
++            && propertyHas32BitItems(frameExtentsReply.get(), 4)
++            && frameExtentsReply->value_len == 4) {
++        uint32_t frameExtents[4] = {};
++        bool valid = true;
++        for (uint32_t i = 0; i < 4; ++i) {
++            valid = valid && readProperty32(frameExtentsReply.get(), i, &frameExtents[i]);
++        }
++        if (valid) {
++            winfo->extents.left = frameExtents[0];
++            winfo->extents.right = frameExtents[1];
++            winfo->extents.top = frameExtents[2];
++            winfo->extents.bottom = frameExtents[3];
++        } else {
++            winfo->extents = {};
++        }
+     } else {
+         winfo->extents = {};
+     }
+diff --git a/deepin-system-monitor-main/wm/wm_property.h b/deepin-system-monitor-main/wm/wm_property.h
+new file mode 100644
+index 0000000..05da465
+--- /dev/null
++++ b/deepin-system-monitor-main/wm/wm_property.h
+@@ -0,0 +1,58 @@
++// SPDX-FileCopyrightText: 2026 UnionTech Software Technology Co., Ltd.
++//
++// SPDX-License-Identifier: GPL-3.0-or-later
++
++#ifndef WM_PROPERTY_H
++#define WM_PROPERTY_H
++
++#include <xcb/xcb.h>
++
++#include <cstddef>
++#include <cstdint>
++#include <cstring>
++
++namespace core {
++namespace wm {
++
++constexpr uint32_t kMaxWindowPropertyAtoms = 64;
++
++/**
++ * @brief Check that an X11 property reply uses 32-bit items and has at least
++ *        \a minItems complete items in its value buffer.
++ */
++inline bool propertyHas32BitItems(const xcb_get_property_reply_t *reply, uint32_t minItems = 0)
++{
++    if (!reply || reply->format != 32 || reply->value_len < minItems)
++        return false;
++
++    const int valueBytes = xcb_get_property_value_length(reply);
++    return valueBytes >= 0
++            && static_cast<uint64_t>(valueBytes) >= static_cast<uint64_t>(reply->value_len) * sizeof(uint32_t);
++}
++
++/**
++ * @brief Read item \a index from a validated 32-bit X11 property reply.
++ *        Uses memcpy so callers never rely on the reply buffer alignment.
++ */
++inline bool readProperty32(const xcb_get_property_reply_t *reply, size_t index, uint32_t *value)
++{
++    if (!value || !reply || reply->format != 32 || index >= reply->value_len)
++        return false;
++
++    const int valueBytes = xcb_get_property_value_length(reply);
++    if (valueBytes < 0
++            || static_cast<uint64_t>(valueBytes) < (static_cast<uint64_t>(index) + 1) * sizeof(uint32_t))
++        return false;
++
++    const auto *data = static_cast<const uint8_t *>(xcb_get_property_value(reply));
++    if (!data)
++        return false;
++
++    std::memcpy(value, data + index * sizeof(uint32_t), sizeof(uint32_t));
++    return true;
++}
++
++} // namespace wm
++} // namespace core
++
++#endif // WM_PROPERTY_H
+diff --git a/deepin-system-monitor-main/wm/wm_window_list.cpp b/deepin-system-monitor-main/wm/wm_window_list.cpp
+index 15c94ad..5ba3523 100644
+--- a/deepin-system-monitor-main/wm/wm_window_list.cpp
++++ b/deepin-system-monitor-main/wm/wm_window_list.cpp
+@@ -5,6 +5,7 @@
+ 
+ #include "wm_window_list.h"
+ #include "wm_atom.h"
++#include "wm_property.h"
+ #include "common/thread_manager.h"
+ #include "system/system_monitor.h"
+ #include "system/system_monitor_thread.h"
+@@ -208,30 +209,33 @@ QImage WMWindowList::getWindowIcon(pid_t pid) const
+     XGetPropertyReply reply(xcb_get_property_reply(conn, cookie, nullptr));
+ 
+     if (reply) {
+-        int len = xcb_get_property_value_length(reply.get());
+-        if (len < 2) {
++        if (!propertyHas32BitItems(reply.get(), offsetImagePointerWH + 1)) {
+             qCDebug(app) << "No valid icon data found for pid:" << pid;
+             return {};
+         }
+ 
+-        uint *data = reinterpret_cast<uint *>(xcb_get_property_value(reply.get()));
++        const auto *data = reinterpret_cast<const uint32_t *>(xcb_get_property_value(reply.get()));
+         if (data) {
++            const auto *data_end = data + reply->value_len;
+             //get the maximum image from data
+-            int max_w = 0;
+-            int max_h = 0;
++            uint32_t max_w = 0;
++            uint32_t max_h = 0;
+ 
+-            uint *max_icon = nullptr;
+-            uint *data_end = reinterpret_cast<uint *>(xcb_get_property_value_end(reply.get()).data);
++            const uint32_t *max_icon = nullptr;
+ 
+-            while ((data + offsetImagePointerWH) < data_end) {
+-
+-                int w = static_cast<int>(data[0]);
+-                int h = static_cast<int>(data[1]);
+-                int size = w * h;
++            while (static_cast<size_t>(data_end - data) >= static_cast<size_t>(offsetImagePointerWH)) {
++                const uint32_t w = data[0];
++                const uint32_t h = data[1];
+ 
+                 data += offsetImagePointerWH;
+ 
+-                if (size <= 0 || w > maxImageW || h > maxImageH) {
++                if (w == 0 || h == 0 || w > static_cast<uint32_t>(maxImageW)
++                        || h > static_cast<uint32_t>(maxImageH)) {
++                    break;
++                }
++
++                const size_t size = static_cast<size_t>(w) * h;
++                if (size > static_cast<size_t>(data_end - data)) {
+                     break;
+                 }
+ 
+@@ -245,21 +249,21 @@ QImage WMWindowList::getWindowIcon(pid_t pid) const
+             }
+ 
+             if (max_icon != nullptr) {
+-                if (max_w > maxImageW || max_h > maxImageH) {
+-                    return QImage();
++                QImage img(static_cast<int>(max_w), static_cast<int>(max_h), QImage::Format_ARGB32);
++                if (img.isNull()) {
++                    return {};
+                 }
+ 
+-                QImage img(max_w, max_h, QImage::Format_ARGB32);
++                const size_t byteCount = static_cast<size_t>(max_w) * max_h;
+ #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+-                int byteCount = img.byteCount() / 4;
++                if (byteCount != static_cast<size_t>(img.byteCount() / 4)) {
+ #else
+-                int byteCount = img.sizeInBytes() / 4;
++                if (byteCount != static_cast<size_t>(img.sizeInBytes() / 4)) {
+ #endif
+-
+-                for (int i = 0; i < byteCount; ++i) {
+-                    //Save covert uchar* to uint*
+-                    (reinterpret_cast<uint *>(img.bits()))[i] = max_icon[i];
++                    return {};
+                 }
++
++                std::memcpy(img.bits(), max_icon, byteCount * sizeof(uint32_t));
+                 return img;
+             }
+         }
+@@ -330,11 +334,17 @@ void WMWindowList::updateWindowListCache()
+ 
+     m_guiAppcache.clear();
+     const xcb_get_property_reply_t *R = reply.get();
+-    xcb_window_t *clientList = reinterpret_cast<xcb_window_t *>(xcb_get_property_value(R));
+-    int len = xcb_get_property_value_length(R);
++    if (!propertyHas32BitItems(R)) {
++        qCWarning(app) << "Invalid _NET_CLIENT_LIST_STACKING property format";
++        return;
++    }
+ 
+-    for (int i = 0, index = 0; index < len; i++, index += sizeof(xcb_window_t)) {
+-        auto wid = clientList[i];
++    for (uint32_t i = 0; i < R->value_len; ++i) {
++        uint32_t rawWid = 0;
++        if (!readProperty32(R, i, &rawWid)) {
++            break;
++        }
++        auto wid = static_cast<WMWId>(rawWid);
+         auto winfo = getWindowInfo(wid);
+         const QStringList &windowtype = getWindowType(wid);
+         if (winfo && (windowtype.contains("_NET_WM_WINDOW_TYPE_NORMAL") || windowtype.contains("_NET_WM_WINDOW_TYPE_DIALOG"))) {
+@@ -360,10 +370,12 @@ pid_t WMWindowList::getWindowPid(WMWId winId) const
+ 
+     XGetPropertyReply pidReply(xcb_get_property_reply(conn, pidCookie, nullptr));
+     if (pidReply && pidReply->type == XCB_ATOM_CARDINAL) {
+-        auto *pid = reinterpret_cast<pid_t *>(xcb_get_property_value(pidReply.get()));
+-        return *pid;
+-    } else
+-        return -1;
++        uint32_t pid = 0;
++        if (readProperty32(pidReply.get(), 0, &pid)) {
++            return static_cast<pid_t>(pid);
++        }
++    }
++    return -1;
+ }
+ 
+ QByteArray WMWindowList::getAtomName(xcb_connection_t *conn, xcb_atom_t atom) const
+@@ -391,11 +403,14 @@ QStringList WMWindowList::getWindowType(WMWId winId) const
+     auto windowTypeCookie = xcb_get_property(conn, 0, winId, m_conn.atom(WMAtom::_NET_WM_WINDOW_TYPE), XCB_ATOM_ATOM, 0, BUFSIZ);
+ 
+     XGetPropertyReply windowTypeReply(xcb_get_property_reply(conn, windowTypeCookie, nullptr));
+-    if (windowTypeReply && windowTypeReply->type != XCB_NONE && windowTypeReply->value_len > 0) {
+-        auto *atoms = reinterpret_cast<xcb_atom_t *>(xcb_get_property_value(windowTypeReply.get()));
+-        Q_ASSERT(atoms != nullptr);
+-        for (uint32_t i = 0; i < windowTypeReply->value_len; ++i) {
+-            windowType << getAtomName(conn, atoms[i]);
++    if (windowTypeReply && windowTypeReply->type != XCB_NONE && propertyHas32BitItems(windowTypeReply.get(), 1)) {
++        const uint32_t count = qMin(windowTypeReply->value_len, kMaxWindowPropertyAtoms);
++        for (uint32_t i = 0; i < count; ++i) {
++            uint32_t atom = 0;
++            if (!readProperty32(windowTypeReply.get(), i, &atom)) {
++                break;
++            }
++            windowType << getAtomName(conn, atom);
+         } // !for
+     }
+     return windowType;
+@@ -416,11 +431,13 @@ WMWindow WMWindowList::getWindowInfo(WMWId winId)
+     xcb_flush(conn);
+ 
+     XGetPropertyReply pidReply(xcb_get_property_reply(conn, pidCookie, nullptr));
++    window->pid = -1;
+     if (pidReply && pidReply->type == XCB_ATOM_CARDINAL) {
+-        auto *pid = reinterpret_cast<pid_t *>(xcb_get_property_value(pidReply.get()));
+-        window->pid = *pid;
+-    } else
+-        window->pid = -1;
++        uint32_t pid = 0;
++        if (readProperty32(pidReply.get(), 0, &pid)) {
++            window->pid = static_cast<pid_t>(pid);
++        }
++    }
+ 
+     const char *name {};
+     int len {};
+@@ -441,7 +458,7 @@ WMWindow WMWindowList::getWindowInfo(WMWId winId)
+         }
+     }
+ 
+-    if (len != 0) {
++    if (len > 0 && name != nullptr) {
+         qCDebug(app) << "Window name:" << QByteArray::fromRawData(name, len) << "Length:" << len << "Encoding:" << encoding;
+         if (encoding == XCB_ATOM_STRING) {
+             window->title = QString::fromLocal8Bit(name, len);
+diff --git a/deepin-system-monitor-plugin-popup/process/process.cpp b/deepin-system-monitor-plugin-popup/process/process.cpp
+index efa354b..41eb1ab 100644
+--- a/deepin-system-monitor-plugin-popup/process/process.cpp
++++ b/deepin-system-monitor-plugin-popup/process/process.cpp
+@@ -220,17 +220,29 @@ bool Process::readStat()
+         qCWarning(app) << "Failed to read" << path << ":" << strerror(errno);
+         return !ok;
+     }
++    if (sz == 0) {
++        qCWarning(app) << "Empty stat file" << path;
++        return !ok;
++    }
+     buf.data()[sz] = '\0';
+ 
+     // get process name between (...)
+     begin = strchr(buf.data(), '(');
++    if (!begin) {
++        qCWarning(app) << "Failed to find process name in stat file";
++        return !ok;
++    }
+     begin += 1;
+ 
+     pos = strrchr(buf.data(), ')');
+-    if (!pos) {
++    if (!pos || pos < begin) {
+         qCWarning(app) << "Failed to find process name in stat file";
+         return !ok;
+     }
++    if (pos + 1 >= buf.data() + sz) {
++        qCWarning(app) << "Invalid stat file format";
++        return !ok;
++    }
+ 
+     *pos = '\0';
+     // process name (may be truncated by kernel if it's too long)
+@@ -323,6 +335,7 @@ bool Process::readCmdline()
+ void Process::readEnviron()
+ {
+     const size_t sz = 1024;
++    const size_t maxEnvironSize = 64 * 1024;
+     char path[128] {};
+     ssize_t nb;
+     QByteArray sbuf {};
+@@ -340,8 +353,14 @@ void Process::readEnviron()
+     }
+ 
+     while ((nb = read(fd, buf, sz)) > 0) {
+-        buf[nb] = '\0';
+-        sbuf.append(buf, int(nb));
++        if (static_cast<size_t>(sbuf.size()) >= maxEnvironSize)
++            break;
++        const size_t remaining = maxEnvironSize - static_cast<size_t>(sbuf.size());
++        const size_t toAppend = static_cast<size_t>(nb) < remaining ? static_cast<size_t>(nb) : remaining;
++        buf[static_cast<size_t>(nb)] = '\0';
++        sbuf.append(buf, int(toAppend));
++        if (toAppend < static_cast<size_t>(nb))
++            break;
+     }
+     close(fd);
+ 
+diff --git a/deepin-system-monitor-system-server/src/systemdbusserver.cpp b/deepin-system-monitor-system-server/src/systemdbusserver.cpp
+index 352cede..6ee53da 100644
+--- a/deepin-system-monitor-system-server/src/systemdbusserver.cpp
++++ b/deepin-system-monitor-system-server/src/systemdbusserver.cpp
+@@ -21,6 +21,7 @@
+ 
+ #include <sys/sysinfo.h>
+ #include <unistd.h>
++#include <cstddef>
+ #include <QStringList>
+ #include <QDebug>
+ #include <QRegularExpression>
+@@ -124,34 +125,51 @@ QString SystemDBusServer::setServiceEnableImpl(const QString &serviceName, bool
+ {
+     qCDebug(app) << "setServiceEnableImpl called for service:" << serviceName << "enable:" << enable;
+ 
+-    // 不允许包含';' ' '字符，服务名称长度同样限制
++    // 不允许包含空白、';'、'/'，拒绝以 '-' 开头的参数名，服务名称长度同样限制
+ #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+-    if (serviceName.isEmpty() || (serviceName.size() > SHRT_MAX) || serviceName.contains(QRegExp("[; ]"))) {
++    if (serviceName.isEmpty() || (serviceName.size() > SHRT_MAX)
++            || serviceName.startsWith('-')
++            || serviceName.contains(QRegExp("[;\\s/]"))) {
+ #else
+-    if (serviceName.isEmpty() || (serviceName.size() > SHRT_MAX) || serviceName.contains(QRegularExpression("[; ]"))) {
++    if (serviceName.isEmpty() || (serviceName.size() > SHRT_MAX)
++            || serviceName.startsWith('-')
++            || serviceName.contains(QRegularExpression("[;\\s/]"))) {
+ #endif
+         qCWarning(app) << "Invalid service name:" << serviceName;
+         return QString(strerror(EINVAL));
+     }
+ 
+-    // 判断服务是否存在
++    // 鉴权必须早于任何 root 子进程启动，避免未认证调用触发 systemctl
++    if (!checkAuthorization(message().service(), s_PolkitActionSet)) {
++        qCWarning(app) << "Polkit authorization failed for service:" << serviceName;
++        return QString(strerror(EPERM));
++    }
++
++    // 判断服务是否存在（精确匹配 unit 名，避免子串匹配误判）
+     QProcess listPorcess;
+     listPorcess.start("systemctl", { "list-unit-files", "--type=service", "--no-pager" });
+     listPorcess.waitForFinished();
+-    QByteArray serviceList = listPorcess.readAll();
++    const QByteArray serviceList = listPorcess.readAll();
+     qCDebug(app) << "Checking for service existence...";
+-    if (!serviceList.contains(serviceName.toUtf8())) {
++    bool serviceExists = false;
++    const QByteArray targetService = serviceName.toUtf8();
++    const QList<QByteArray> serviceLines = serviceList.split('\n');
++    for (const QByteArray &line : serviceLines) {
++        const QByteArray trimmed = line.trimmed();
++        if (trimmed.isEmpty())
++            continue;
++        const QByteArray unitName = trimmed.split(' ').first();
++        if (unitName == targetService) {
++            serviceExists = true;
++            break;
++        }
++    }
++    if (!serviceExists) {
+         qCWarning(app) << "Service does not exist:" << serviceName;
+         return QString(strerror(EINVAL));
+     }
+     qCDebug(app) << "Service" << serviceName << "exists.";
+ 
+-    // 鉴权处理
+-    if (!checkAuthorization(message().service(), s_PolkitActionSet)) {
+-        qCWarning(app) << "Polkit authorization failed for service:" << serviceName;
+-        return QString(strerror(EPERM));
+-    }
+-
+     // 执行设置
+     QProcess process;
+     qCDebug(app) << "Executing 'systemctl" << (enable ? "enable" : "disable") << serviceName << "'";
+@@ -293,9 +311,40 @@ QVariantMap SystemDBusServer::getProcessInfoBatch(const QList<int> &pids)
+             context.server = this;
+             
+             // 设置回调函数来处理 DKapture 数据
+-            auto callback = [](void *ctx, const void *data, size_t /*data_sz*/) -> int {
++            auto callback = [](void *ctx, const void *data, size_t data_sz) -> int {
++                if (!ctx || !data)
++                    return -1;
++
+                 DKaptureContext *context = static_cast<DKaptureContext *>(ctx);
++                const size_t hdrSize = offsetof(DKapture::DataHdr, data);
++                if (data_sz < hdrSize)
++                    return -1;
++
+                 const DKapture::DataHdr *hdr = static_cast<const DKapture::DataHdr *>(data);
++                size_t payloadSize = 0;
++                switch (hdr->type) {
++                    case DKapture::PROC_PID_STAT:
++                        payloadSize = sizeof(ProcPidStat);
++                        break;
++                    case DKapture::PROC_PID_IO:
++                        payloadSize = sizeof(ProcPidIo);
++                        break;
++                    case DKapture::PROC_PID_STATM:
++                        payloadSize = sizeof(ProcPidStatm);
++                        break;
++                    case DKapture::PROC_PID_STATUS:
++                        payloadSize = sizeof(ProcPidStatus);
++                        break;
++                    case DKapture::PROC_PID_SCHEDSTAT:
++                        payloadSize = sizeof(ProcPidSchedstat);
++                        break;
++                    default:
++                        break;
++                }
++                if (payloadSize > 0
++                        && (hdr->dsz < payloadSize || data_sz < hdrSize + payloadSize)) {
++                    return -1;
++                }
+                 
+                 // qCDebug(app) << "SystemServer: DKapture callback called for PID" << hdr->pid << "type" << hdr->type;
+                 
+diff --git a/tests/deepin-system-monitor-main/gui/ut_process_table_view.cpp b/tests/deepin-system-monitor-main/gui/ut_process_table_view.cpp
+index 19be1e6..c0bd3fc 100644
+--- a/tests/deepin-system-monitor-main/gui/ut_process_table_view.cpp
++++ b/tests/deepin-system-monitor-main/gui/ut_process_table_view.cpp
+@@ -451,6 +451,11 @@ static QByteArray ut_stub_qprocess_readAll_flatpak()
+     return QString("Location: %1\n").arg(s_flatpakLocation).toLocal8Bit();
+ }
+ 
++static QByteArray ut_stub_qprocess_readAll_flatpak_invalid()
++{
++    return QByteArray("error: no such ref\n");
++}
++
+ // ---------- 其他 ----------
+ static Toolbar *ut_toolbarTarget = nullptr;
+ static bool ut_stub_toolbar_search_not_empty(void *)
+@@ -919,6 +924,26 @@ TEST_F(UT_ProcessTableView, OpenExecDirWithFM_FlatpakAppId_OpensFlatpakBinPath)
+     EXPECT_EQ(s_openFilePathItemPath, dir.path() + "/files/bin/ut-game");
+ }
+ 
++// openExecDirWithFM：flatpak info 输出缺少 Location 时安全返回，不越界访问 split 结果
++TEST_F(UT_ProcessTableView, OpenExecDirWithFM_FlatpakInfoWithoutLocation_DoesNotOpen)
++{
++    // Arrange
++    typedef void (QProcess::*start_t)(const QString &, const QStringList &, QIODevice::OpenMode);
++    Stub stub;
++    stub.set(static_cast<start_t>(&QProcess::start), ut_stub_qprocess_start);
++    stub.set(ADDR(QProcess, readAllStandardOutput), ut_stub_qprocess_readAll_flatpak_invalid);
++    stub.set(ADDR(Process, cmdlineString), ut_stub_process_cmdline_flatpak);
++    stub.set(ADDR(Process, environ), ut_stub_process_environ_flatpak);
++    stub.set(common::openFilePathItem, ut_stub_openFilePathItem);
++    m_tester->m_selectedPID = QVariant(pid_t(100000000));
++
++    // Act
++    m_tester->openExecDirWithFM();
++
++    // Assert
++    EXPECT_EQ(s_openFilePathItemCalls, 0);
++}
++
+ // showProperties：无选中时不弹属性对话框
+ TEST_F(UT_ProcessTableView, ShowProperties_NoSelection_NoDialog)
+ {
+diff --git a/tests/deepin-system-monitor-main/process/ut_process.cpp b/tests/deepin-system-monitor-main/process/ut_process.cpp
+index 7b65ac5..199b2bc 100644
+--- a/tests/deepin-system-monitor-main/process/ut_process.cpp
++++ b/tests/deepin-system-monitor-main/process/ut_process.cpp
+@@ -126,6 +126,14 @@ ssize_t stub_readStat_read_nostat(int, void *buf, size_t)
+     m_Sresult = "read";
+     return 8;
+ }
++// 注入缺少左括号的非法 stat 内容（readStat 空指针防御分支）
++ssize_t stub_readStat_read_noleftparen(int, void *buf, size_t)
++{
++    const char *line = "1234 ut-process) S 1 1";
++    strcpy(static_cast<char *>(buf), line);
++    m_Sresult = "read";
++    return static_cast<ssize_t>(strlen(line));
++}
+ // 注入合法 stat 行（44 字段布局，与 Process::readStat 的 sscanf 位置一致）
+ ssize_t stub_readStat_read_valid(int, void *buf, size_t)
+ {
+@@ -997,6 +1005,25 @@ TEST_F(UT_Process, ReadStat_MalformedContent_ReturnsFalse)
+     EXPECT_EQ(m_tester->name(), QString());
+ }
+ 
++TEST_F(UT_Process, ReadStat_MissingLeftParen_ReturnsFalse)
++{
++    // Arrange：注入缺少左括号的非法内容
++    Stub b1;
++    b1.set(open, stub_readStat_open1);
++    Stub b2;
++    b2.set(read, stub_readStat_read_noleftparen);
++    Stub b3;
++    b3.set(close, stub_readStat_close);
++
++    // Act
++    const bool ok = m_tester->readStat();
++
++    // Assert
++    EXPECT_FALSE(ok);
++    EXPECT_EQ(m_Sresult, QString("read"));
++    EXPECT_EQ(m_tester->name(), QString());
++}
++
+ TEST_F(UT_Process, ReadStat_ValidLine_FieldsParsed)
+ {
+     // Arrange：注入合法 44 字段 stat 行
+diff --git a/tests/deepin-system-monitor-main/system/ut_netif.cpp b/tests/deepin-system-monitor-main/system/ut_netif.cpp
+index ae78ae6..fe0ba90 100644
+--- a/tests/deepin-system-monitor-main/system/ut_netif.cpp
++++ b/tests/deepin-system-monitor-main/system/ut_netif.cpp
+@@ -18,6 +18,7 @@
+ #include <QSharedDataPointer>
+ 
+ //system
++#include <linux/ethtool.h>
+ #include <linux/sockios.h>
+ #include <linux/if_arp.h>
+ #include <net/if.h>
+@@ -82,7 +83,7 @@ static int g_stub_ioctl_ret = -1;
+ static int g_stub_ioctl_request = 0;   // 需要注入数据的请求码
+ static int g_stub_family = 0;          // SIOCGIFHWADDR 注入的 sa_family
+ static unsigned char g_stub_mac[6] = {0};
+-static int g_stub_ethtool_speed = 0;   // SIOCETHTOOL 注入的速率
++static uint32_t g_stub_ethtool_speed = 0;   // SIOCETHTOOL 注入的速率
+ 
+ static int stub_socket(int domain, int type, int protocol)
+ {
+@@ -110,7 +111,8 @@ static int stub_ioctl_inject(int fd, unsigned long request, ...)
+         memcpy(ifr->ifr_hwaddr.sa_data, g_stub_mac, sizeof(g_stub_mac));
+     } else if (request == SIOCETHTOOL && ifr->ifr_data) {
+         struct ethtool_cmd *ecmd = reinterpret_cast<struct ethtool_cmd *>(ifr->ifr_data);
+-        ecmd->speed = static_cast<decltype(ecmd->speed)>(g_stub_ethtool_speed);
++        ecmd->speed = static_cast<decltype(ecmd->speed)>(g_stub_ethtool_speed & 0xffff);
++        ecmd->speed_hi = static_cast<decltype(ecmd->speed_hi)>(g_stub_ethtool_speed >> 16);
+     }
+     return g_stub_ioctl_ret;
+ }
+@@ -331,6 +333,26 @@ TEST_F(UT_NetifInfo, UpdateBrandInfo_EthtoolOk_SetsSpeed)
+     EXPECT_EQ(m_tester->speed(), 1000u);
+ }
+ 
++// 品牌速率更新：高速网卡需组合 speed_hi 与 speed，避免只读取低 16 位
++TEST_F(UT_NetifInfo, UpdateBrandInfo_EthtoolHighSpeed_CombinesSpeedHi)
++{
++    // Arrange
++    Stub stub;
++    stub.set(socket, stub_socket);
++    stub.set(ioctl, stub_ioctl_inject);
++    g_stub_socket_fd = 99;
++    g_stub_ioctl_request = SIOCETHTOOL;
++    g_stub_ioctl_ret = 0;
++    g_stub_ethtool_speed = 100000;   // 100GbE，需要 speed_hi
++
++    // Act
++    m_tester->updateBrandInfo();
++
++    // Assert
++    EXPECT_EQ(m_tester->d->speed, 100000u);
++    EXPECT_EQ(m_tester->speed(), 100000u);
++}
++
+ // 品牌速率更新：ioctl 失败时保持速率不变
+ TEST_F(UT_NetifInfo, UpdateBrandInfo_EthtoolFails_KeepsSpeed)
+ {
+diff --git a/tests/deepin-system-monitor-main/wm/ut_wm_window_list.cpp b/tests/deepin-system-monitor-main/wm/ut_wm_window_list.cpp
+index 441d6d3..85f3cb8 100644
+--- a/tests/deepin-system-monitor-main/wm/ut_wm_window_list.cpp
++++ b/tests/deepin-system-monitor-main/wm/ut_wm_window_list.cpp
+@@ -466,6 +466,24 @@ TEST_F(UT_WMWindowList, GetWindowIcon_InvalidDimensions_BreaksParseLoop)
+     EXPECT_EQ(icon.width(), 0);
+ }
+ 
++TEST_F(UT_WMWindowList, GetWindowIcon_TruncatedPixelData_ReturnsNullImage)
++{
++    // Arrange：声明 1024x1024 图标但属性只有 w/h 和一个像素，不能越界读取
++    FakeX::instance().trayWindows = { 0x201 };
++    stub.set((fptr_tray)&WMWindowList::getTrayWindows, stub_getTrayWindows);
++    FakeX::instance().windows[0x101].iconData = { 1024, 1024, 0 };
++    WMWindowList wm;
++    wm.updateWindowListCache();
++
++    // Act
++    const QImage icon = wm.getWindowIcon(3001);
++
++    // Assert
++    EXPECT_TRUE(icon.isNull());
++    EXPECT_EQ(icon.width(), 0);
++    EXPECT_EQ(icon.height(), 0);
++}
++
+ TEST_F(UT_WMWindowList, GetWindowIcon_PidNotInCache_QueriesSentinelWindow)
+ {
+     // Arrange：pid 不在缓存 → winId=UINT32_MAX，属性缺失
+diff --git a/tests/deepin-system-monitor-system-server/test_systemdbusserver.cpp b/tests/deepin-system-monitor-system-server/test_systemdbusserver.cpp
+index 1ca4b6d..40597ff 100644
+--- a/tests/deepin-system-monitor-system-server/test_systemdbusserver.cpp
++++ b/tests/deepin-system-monitor-system-server/test_systemdbusserver.cpp
+@@ -11,7 +11,7 @@
+ // | SystemDBusServer      | mid   | -                             | 1   | 1      |
+ // | exitDBusServer        | low   | -                             | 1   | 1      |
+ // | resetExitTimer        | mid   | -                             | 1   | 1      |
+-// | setServiceEnable      | high  | 空/超长/非法字符/未找到/拒绝/成功/失败 | 7   | 11     |
++// | setServiceEnable      | high  | 空/超长/非法字符/未找到/拒绝/成功/失败 | 7   | 14     |
+ // | isDKaptureAvailable   | mid   | 未初始化/可用                 | 2   | 2      |
+ // | getProcessInfoBatch   | high  | 不可用/STAT字段/PID过滤/多类型合并/ |  |   |        |
+ // |                       |       | 读失败/空列表/CPU溢出保护/traffic跳过| 8   | 8      |
+@@ -425,29 +425,57 @@ TEST_F(SystemDBusServerTest, SetServiceEnable_TooLongName_ReturnsEINVAL)
+     EXPECT_EQ(g_sysctl.allCalls.size(), 0);
+ }
+ 
++TEST_F(SystemDBusServerTest, SetServiceEnable_NameWithLeadingDash_ReturnsEINVAL)
++{
++    // Arrange: 参数样式服务名必须在鉴权和 systemctl 之前被拒绝
++    g_sysctl.polkitAllow = true;
++    ASSERT_TRUE(g_sysctl.allCalls.isEmpty());
++    // Act
++    QString ret = server->setServiceEnable("-fake.service", true);
++    // Assert
++    EXPECT_EQ(ret.toStdString(), strerror(EINVAL));
++    EXPECT_EQ(g_sysctl.polkitCalls, 0);
++    EXPECT_EQ(g_sysctl.allCalls.size(), 0);
++}
++
+ TEST_F(SystemDBusServerTest, SetServiceEnable_ServiceNotFound_ReturnsEINVAL)
+ {
+-    // Arrange: list-unit-files 输出不含目标服务
++    // Arrange: 鉴权通过但 list-unit-files 输出不含目标服务
++    g_sysctl.polkitAllow = true;
+     g_sysctl.listUnitFilesOut = "other.service ...";
+     // Act
+     QString ret = server->setServiceEnable("fake.service", true);
+-    // Assert: 未鉴权、未执行 enable
++    // Assert: 鉴权后仅查询列表、未执行 enable
+     EXPECT_EQ(ret.toStdString(), strerror(EINVAL));
+-    EXPECT_EQ(g_sysctl.polkitCalls, 0);
++    EXPECT_EQ(g_sysctl.polkitCalls, 1);
++    ASSERT_EQ(g_sysctl.allCalls.size(), 1);
++    EXPECT_EQ(g_sysctl.allCalls.at(0).first(), "list-unit-files");
++}
++
++TEST_F(SystemDBusServerTest, SetServiceEnable_SubstringUnitName_ReturnsEINVAL)
++{
++    // Arrange: 仅作为其他 unit 名子串出现，不能通过存在性检查
++    g_sysctl.polkitAllow = true;
++    g_sysctl.listUnitFilesOut = "fake.service.extra enabled\n";
++    // Act
++    QString ret = server->setServiceEnable("fake.service", true);
++    // Assert
++    EXPECT_EQ(ret.toStdString(), strerror(EINVAL));
++    EXPECT_EQ(g_sysctl.polkitCalls, 1);
+     ASSERT_EQ(g_sysctl.allCalls.size(), 1);
+     EXPECT_EQ(g_sysctl.allCalls.at(0).first(), "list-unit-files");
+ }
+ 
+ TEST_F(SystemDBusServerTest, SetServiceEnable_PolkitDenied_ReturnsEPERM)
+ {
+-    // Arrange: 服务存在但鉴权失败
++    // Arrange: 鉴权失败时必须在启动 root systemctl 子进程前返回
+     g_sysctl.polkitAllow = false;
+     // Act
+     QString ret = server->setServiceEnable("fake.service", true);
+     // Assert
+     EXPECT_EQ(ret.toStdString(), strerror(EPERM));
+     EXPECT_EQ(g_sysctl.polkitCalls, 1);
+-    EXPECT_EQ(g_sysctl.allCalls.size(), 1);   // 未执行 enable
++    EXPECT_EQ(g_sysctl.allCalls.size(), 0);
+ }
+ 
+ TEST_F(SystemDBusServerTest, SetServiceEnable_EnableSuccess_ReturnsEmpty)
+@@ -493,6 +521,27 @@ TEST_F(SystemDBusServerTest, SetServiceEnable_StatusMismatch_ReturnsCommandOutpu
+ 
+ // ═══════════════════ getProcessInfoBatch ═══════════════════
+ 
++TEST_F(SystemDBusServerTest, GetProcessInfoBatch_TruncatedRecord_IgnoredWithoutCrash)
++{
++    // Arrange: STAT 记录只有头部和不足的 payload
++    makeDkaptureAvailable();
++    const size_t hdrSize = offsetof(DKapture::DataHdr, data);
++    std::vector<char> truncated(hdrSize + sizeof(ProcPidStat) - 1, 0);
++    auto *hdr = reinterpret_cast<DKapture::DataHdr *>(truncated.data());
++    hdr->type = DKapture::PROC_PID_STAT;
++    hdr->dsz = static_cast<unsigned int>(sizeof(ProcPidStat));
++    hdr->pid = 100;
++    hdr->tgid = 100;
++    fake.records.push_back(truncated);
++
++    // Act
++    QVariantMap result = server->getProcessInfoBatch({ 100 });
++
++    // Assert: 截断记录不进入结果，回调不越界读取 payload
++    EXPECT_TRUE(result["success"].toBool());
++    EXPECT_TRUE(result["data"].toMap().isEmpty());
++}
++
+ TEST_F(SystemDBusServerTest, GetProcessInfoBatch_NotAvailable_ReturnsError)
+ {
+     // Arrange: 未初始化 DKapture
