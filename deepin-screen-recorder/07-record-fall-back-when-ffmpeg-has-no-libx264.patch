@@ -1,0 +1,293 @@
+From: aurora-silicon-dde <noreply@invalid>
+Date: Sat, 26 Dec 2026 09:14:04 -0300
+Subject: [PATCH] record: fall back to another encoder when FFmpeg has no
+ libx264
+
+The Treeland frame pump always passes "-c:v libx264" to FFmpeg. FFmpeg
+builds without that encoder, such as Fedora's ffmpeg-free, exit with
+"Unknown encoder 'libx264'" as soon as a recording starts, so the
+recording fails and no file is written.
+
+Ask FFmpeg for its encoder list once. When libx264 is listed nothing
+changes. Otherwise try libopenh264 and then the built-in mpeg4 encoder,
+and use the first one that encodes a single frame with the real frame
+size and filter chain. Being listed is not enough to be usable:
+libopenh264 is listed even when only a stub OpenH264 library is
+installed, and it rejects frames above its size limit, which a selection
+spanning two outputs exceeds. MPEG-4 part 2 is valid in both MP4 and
+Matroska, so the container chosen by the user is kept.
+
+libopenh264 has no constant-quality mode, so its target bitrate is
+derived from the pixel rate instead of FFmpeg's 200 kbit/s default.
+
+When libx264 is missing the selection costs about 0.2 to 0.4 s per new
+capture geometry, on the frame pump thread, and is cached afterwards.
+---
+ src/ext-image-capture/framepumpworker.cpp | 186 ++++++++++++++++++++--
+ src/ext-image-capture/framepumpworker.h   |  18 ++-
+ 2 files changed, 192 insertions(+), 12 deletions(-)
+
+diff --git a/src/ext-image-capture/framepumpworker.cpp b/src/ext-image-capture/framepumpworker.cpp
+index d5f99c4..ee81133 100644
+--- a/src/ext-image-capture/framepumpworker.cpp
++++ b/src/ext-image-capture/framepumpworker.cpp
+@@ -3,9 +3,98 @@
+ #include "../utils/log.h"
+ 
+ #include <QDebug>
++#include <QHash>
++#include <QMutexLocker>
+ #include <QProcess>
+ #include <QTimer>
+ 
++namespace {
++
++const char kDefaultVideoEncoder[] = "libx264";
++
++// Tried in this order when the FFmpeg build has no libx264, which is the
++// case for distributions that ship FFmpeg without GPL/patent-encumbered
++// encoders (Fedora's ffmpeg-free, for instance). MPEG-4 part 2 is built
++// into FFmpeg itself and is valid in both MP4 and Matroska, so it is the
++// last resort that keeps recording usable.
++const char *const kFallbackVideoEncoders[] = {"libopenh264", "mpeg4"};
++
++const int kFfmpegProbeTimeoutMs = 4000;
++
++QString videoFilterFor(const QString &cropFilter)
++{
++    QStringList filters;
++    if (!cropFilter.isEmpty())
++        filters << cropFilter;
++    filters << QStringLiteral("scale=trunc(iw/2)*2:trunc(ih/2)*2");
++    return filters.join(',');
++}
++
++// Runs FFmpeg to completion, feeding `input` to its stdin.
++bool runFfmpeg(const QStringList &arguments, const QByteArray &input, QByteArray *standardOutput)
++{
++    QProcess ffmpeg;
++    ffmpeg.start(QStringLiteral("ffmpeg"), arguments);
++    if (!ffmpeg.waitForStarted(kFfmpegProbeTimeoutMs))
++        return false;
++    if (!input.isEmpty())
++        ffmpeg.write(input);
++    ffmpeg.closeWriteChannel();
++    if (!ffmpeg.waitForFinished(kFfmpegProbeTimeoutMs)) {
++        ffmpeg.kill();
++        ffmpeg.waitForFinished(1000);
++        return false;
++    }
++    if (standardOutput)
++        *standardOutput = ffmpeg.readAllStandardOutput();
++    return ffmpeg.exitStatus() == QProcess::NormalExit && ffmpeg.exitCode() == 0;
++}
++
++// Names of the video encoders compiled into the installed FFmpeg.
++QStringList listedVideoEncoders()
++{
++    QByteArray output;
++    if (!runFfmpeg({QStringLiteral("-hide_banner"), QStringLiteral("-encoders")}, QByteArray(), &output))
++        return {};
++
++    QStringList encoders;
++    const QList<QByteArray> lines = output.split('\n');
++    for (const QByteArray &line : lines) {
++        // " V....D libx264              libx264 H.264 / AVC ..."
++        const QList<QByteArray> fields = line.simplified().split(' ');
++        if (fields.size() >= 2 && fields.at(0).size() == 6 && fields.at(0).startsWith('V'))
++            encoders << QString::fromLatin1(fields.at(1));
++    }
++    return encoders;
++}
++
++// Being listed is not enough: libopenh264 is listed even when only a stub
++// OpenH264 library is installed, hardware encoders can be refused by the
++// driver, and every encoder has its own frame size limits. Encode one frame
++// with the real geometry and filter chain instead.
++bool canEncodeFrame(const QString &encoder, int width, int height, int frameRate,
++                    const QString &cropFilter)
++{
++    QStringList arguments;
++    arguments << "-hide_banner"
++              << "-loglevel" << "error"
++              << "-f" << "rawvideo"
++              << "-pix_fmt" << "rgba"
++              << "-s" << QStringLiteral("%1x%2").arg(width).arg(height)
++              << "-i" << "-"
++              << "-vf" << videoFilterFor(cropFilter)
++              << "-frames:v" << "1";
++    arguments << FramePumpWorker::videoEncoderArguments(encoder, width, height, frameRate);
++    arguments << "-pix_fmt" << "yuv420p"
++              << "-r" << QString::number(qMax(1, frameRate))
++              << "-f" << "null" << "-";
++
++    const QByteArray frame(static_cast<qsizetype>(width) * height * 4, '\0');
++    return runFfmpeg(arguments, frame, nullptr);
++}
++
++} // namespace
++
+ void LatestFrameStore::set(const CaptureFrameSnapshotPtr &frame)
+ {
+     QMutexLocker locker(&m_mutex);
+@@ -167,7 +256,8 @@ QStringList FramePumpWorker::buildFfmpegArguments(int width,
+                                                   int frameRate,
+                                                   const QString &cropFilter,
+                                                   const AudioCaptureOptions &audio,
+-                                                  const QString &outputPath)
++                                                  const QString &outputPath,
++                                                  const QString &videoEncoder)
+ {
+     QStringList arguments;
+     arguments << "-hide_banner"
+@@ -205,11 +295,7 @@ QStringList FramePumpWorker::buildFfmpegArguments(int width,
+               << "-s" << QStringLiteral("%1x%2").arg(width).arg(height)
+               << "-i" << "-";
+ 
+-    QStringList filters;
+-    if (!cropFilter.isEmpty())
+-        filters << cropFilter;
+-    filters << QStringLiteral("scale=trunc(iw/2)*2:trunc(ih/2)*2");
+-    const QString videoFilter = filters.join(',');
++    const QString videoFilter = videoFilterFor(cropFilter);
+     if (systemAudioIndex >= 0 && microphoneIndex >= 0) {
+         const QString audioFilter = QStringLiteral(
+                 "[%1:a][%2:a]amerge=inputs=2,"
+@@ -236,16 +322,92 @@ QStringList FramePumpWorker::buildFfmpegArguments(int width,
+         arguments << "-shortest";
+     }
+ 
+-    arguments << "-c:v" << "libx264"
+-              << "-preset" << "ultrafast"
+-              << "-crf" << "23"
+-              << "-pix_fmt" << "yuv420p"
++    arguments << videoEncoderArguments(videoEncoder, width, height, frameRate);
++    arguments << "-pix_fmt" << "yuv420p"
+               << "-r" << QString::number(qMax(1, frameRate))
+               << "-fps_mode" << "cfr"
+               << "-y" << outputPath;
+     return arguments;
+ }
+ 
++QStringList FramePumpWorker::videoEncoderArguments(const QString &videoEncoder,
++                                                   int width,
++                                                   int height,
++                                                   int frameRate)
++{
++    const QString encoder = videoEncoder.isEmpty()
++            ? QString::fromLatin1(kDefaultVideoEncoder)
++            : videoEncoder;
++
++    QStringList arguments;
++    arguments << "-c:v" << encoder;
++    if (encoder == QLatin1String("libopenh264")) {
++        // OpenH264 is driven by a target bitrate and FFmpeg's 200 kbit/s
++        // default is far too low for screen content, so scale the target
++        // with the pixel rate: about 12 Mbit/s for 1080p at 60 fps.
++        const qint64 pixelRate = static_cast<qint64>(width) * height * qMax(1, frameRate);
++        const qint64 bitrate = qBound(static_cast<qint64>(1000000), pixelRate / 10,
++                                      static_cast<qint64>(40000000));
++        arguments << "-b:v" << QString::number(bitrate);
++    } else if (encoder == QLatin1String("mpeg4")) {
++        arguments << "-q:v" << "5";
++    } else {
++        arguments << "-preset" << "ultrafast"
++                  << "-crf" << "23";
++    }
++    return arguments;
++}
++
++QString FramePumpWorker::selectVideoEncoder(int width,
++                                            int height,
++                                            int frameRate,
++                                            const QString &cropFilter)
++{
++    static QMutex mutex;
++    static QStringList listed;
++    static bool listedKnown = false;
++    static QHash<QString, QString> selections;
++
++    const QString defaultEncoder = QString::fromLatin1(kDefaultVideoEncoder);
++    QMutexLocker locker(&mutex);
++    if (!listedKnown) {
++        listed = listedVideoEncoders();
++        listedKnown = true;
++    }
++    // Keep the stock behavior when libx264 is there, and also when FFmpeg
++    // could not be queried: the recording then fails as it always did.
++    if (listed.isEmpty() || listed.contains(defaultEncoder))
++        return defaultEncoder;
++
++    const QString key = QStringLiteral("%1x%2@%3|%4")
++            .arg(width).arg(height).arg(frameRate).arg(cropFilter);
++    const auto cached = selections.constFind(key);
++    if (cached != selections.constEnd())
++        return cached.value();
++
++    QString selected = defaultEncoder;
++    for (const char *name : kFallbackVideoEncoders) {
++        const QString candidate = QString::fromLatin1(name);
++        if (!listed.contains(candidate))
++            continue;
++        if (canEncodeFrame(candidate, width, height, frameRate, cropFilter)) {
++            selected = candidate;
++            break;
++        }
++        qCWarning(dsrApp) << "FramePump: video encoder" << candidate
++                          << "cannot encode" << width << "x" << height << "frames, skipped";
++    }
++    if (selected == defaultEncoder) {
++        qCWarning(dsrApp) << "FramePump: this FFmpeg has no" << defaultEncoder
++                          << "and no usable fallback video encoder";
++    } else {
++        qCWarning(dsrApp) << "FramePump: this FFmpeg has no" << defaultEncoder
++                          << "- recording with" << selected;
++    }
++    selections.insert(key, selected);
++    return selected;
++}
++
+ bool FramePumpWorker::startFfmpeg()
+ {
+     if (m_audio.hasSystemAudio() && m_audio.systemDevice.trimmed().isEmpty()) {
+@@ -270,8 +432,10 @@ bool FramePumpWorker::startFfmpeg()
+         }
+     });
+ 
++    const QString videoEncoder = selectVideoEncoder(m_width, m_height, m_frameRate, m_cropFilter);
+     const QStringList arguments = buildFfmpegArguments(m_width, m_height, m_frameRate,
+-                                                       m_cropFilter, m_audio, m_outputPath);
++                                                       m_cropFilter, m_audio, m_outputPath,
++                                                       videoEncoder);
+     qCWarning(dsrApp) << "FramePump ffmpeg:" << arguments.join(' ');
+     m_ffmpeg->start(QStringLiteral("ffmpeg"), arguments);
+     if (!m_ffmpeg->waitForStarted(5000)) {
+diff --git a/src/ext-image-capture/framepumpworker.h b/src/ext-image-capture/framepumpworker.h
+index 1b5a95f..d6f92a0 100644
+--- a/src/ext-image-capture/framepumpworker.h
++++ b/src/ext-image-capture/framepumpworker.h
+@@ -87,7 +87,23 @@ public:
+                                             int frameRate,
+                                             const QString &cropFilter,
+                                             const AudioCaptureOptions &audio,
+-                                            const QString &outputPath);
++                                            const QString &outputPath,
++                                            const QString &videoEncoder = QString());
++
++    // "-c:v" and the rate control options for one encoder. An empty name
++    // means libx264, the encoder this recorder was written for.
++    static QStringList videoEncoderArguments(const QString &videoEncoder,
++                                             int width,
++                                             int height,
++                                             int frameRate);
++
++    // libx264 when the installed FFmpeg has it, otherwise the first fallback
++    // encoder that can encode a frame of this geometry. Blocks while FFmpeg
++    // is probed; the answer is cached for the lifetime of the process.
++    static QString selectVideoEncoder(int width,
++                                      int height,
++                                      int frameRate,
++                                      const QString &cropFilter);
+ 
+ public slots:
+     void start(int width, int height, int stride);
