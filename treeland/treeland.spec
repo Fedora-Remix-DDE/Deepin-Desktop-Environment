@@ -10,12 +10,13 @@
 
 Name:           treeland
 Version:        0.12.6
-Release:        5.20261226git%{shortcommit}%{?dist}
+Release:        6.20261226git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
 Source0:        %{url}/archive/%{commit}/treeland-enhanced-%{commit}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/treeland/03-fix-logo-resource-url.patch
+Patch1:         https://raw.githubusercontent.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/refs/heads/main/treeland/04-lockscreen-remix-branding.patch
 
 Provides:       bundled(waylib) = 0.6.13
 
@@ -204,6 +205,10 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Tue Dec 29 2026 jhenrique09 <22119113+jhenrique09@users.noreply.github.com> - 0.12.6-6.20261226gitd8e57fe
+- Show the name and logo of a Fedora remix from os-release on the login and
+  lock screens.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-5.20261226gitd8e57fe
 - Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 26 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-4.20261226gitd8e57fe

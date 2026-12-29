@@ -1,0 +1,162 @@
+Subject: [PATCH] lockscreen: show the name and logo of a Fedora remix
+
+When os-release renames the system, show NAME with VERSION_ID and the LOGO
+icon, looked up in hicolor and pixmaps, in place of "45 fedora" and the
+fallback logo. A bitmap logo is loaded larger and scaled down, because Qt
+does not render it for the scale of the output as it does an SVG.
+
+Without a LOGO that can be found the logo stays the one from before. On
+Fedora itself nothing changes.
+
+Specific to Fedora remixes, so not proposed to linuxdeepin/treeland.
+---
+ src/plugins/lockscreen/logoprovider.cpp | 102 ++++++++++++++++++++++++++++++++
+ src/plugins/lockscreen/qml/LockView.qml |   6 ++
+ 2 files changed, 108 insertions(+)
+
+diff --git a/src/plugins/lockscreen/logoprovider.cpp b/src/plugins/lockscreen/logoprovider.cpp
+index 5db71b0..04f7aed 100644
+--- a/src/plugins/lockscreen/logoprovider.cpp
++++ b/src/plugins/lockscreen/logoprovider.cpp
+@@ -6,12 +6,111 @@
+ 
+ #include <DSysInfo>
+ 
++#include <QFile>
++#include <QHash>
++#include <QRegularExpression>
++#include <QStandardPaths>
+ #include <QUrl>
+ 
+ DCORE_USE_NAMESPACE
+ 
++namespace {
++
++// What a Fedora remix says about itself in os-release(5). Both are empty on
++// Fedora itself, and on a remix that kept the name of Fedora.
++struct RemixBranding
++{
++    QString name; // NAME and VERSION_ID
++    QString logo; // LOGO, resolved to a file
++};
++
++QHash<QString, QString> readOsRelease()
++{
++    QHash<QString, QString> values;
++    for (const QString &path :
++         { QStringLiteral("/etc/os-release"), QStringLiteral("/usr/lib/os-release") }) {
++        QFile file(path);
++        if (!file.open(QIODevice::ReadOnly))
++            continue;
++        const QStringList lines = QString::fromUtf8(file.readAll()).split(QLatin1Char('\n'));
++        for (const QString &rawLine : lines) {
++            const QString line = rawLine.trimmed();
++            const auto equals = line.indexOf(QLatin1Char('='));
++            if (equals <= 0 || line.startsWith(QLatin1Char('#')))
++                continue;
++            QString value = line.mid(equals + 1);
++            const QChar quote = value.isEmpty() ? QChar() : value.at(0);
++            if (value.size() >= 2 && (quote == QLatin1Char('"') || quote == QLatin1Char('\''))
++                && value.endsWith(quote)) {
++                value = value.mid(1, value.size() - 2);
++                // Inside double quotes the shell escapes are \" \$ \` and \\.
++                if (quote == QLatin1Char('"'))
++                    value.replace(QRegularExpression(QStringLiteral("\\\\([\"$`\\\\])")),
++                                  QStringLiteral("\\1"));
++            }
++            values.insert(line.left(equals), value);
++        }
++        break;
++    }
++    return values;
++}
++
++// LOGO is an icon name. Look for the largest file in hicolor, where the logo of
++// a distribution is installed, and then in pixmaps.
++QString findLogoFile(const QString &iconName)
++{
++    if (iconName.isEmpty() || iconName.contains(QLatin1Char('/')))
++        return {};
++
++    QStringList candidates;
++    for (const char *size : { "scalable", "512x512", "256x256", "192x192", "128x128", "96x96",
++                              "72x72", "64x64", "48x48", "36x36", "32x32", "24x24", "22x22",
++                              "16x16" }) {
++        for (const char *suffix : { "svg", "png", "xpm" })
++            candidates << QStringLiteral("icons/hicolor/%1/apps/%2.%3")
++                              .arg(QLatin1String(size), iconName, QLatin1String(suffix));
++    }
++    for (const char *suffix : { "svg", "png", "xpm" })
++        candidates << QStringLiteral("pixmaps/%1.%2").arg(iconName, QLatin1String(suffix));
++
++    for (const QString &candidate : std::as_const(candidates)) {
++        const QString file =
++            QStandardPaths::locate(QStandardPaths::GenericDataLocation, candidate);
++        if (!file.isEmpty())
++            return file;
++    }
++    return {};
++}
++
++const RemixBranding &remixBranding()
++{
++    static const RemixBranding branding = [] {
++        RemixBranding result;
++        if (DSysInfo::productType() != DSysInfo::Fedora)
++            return result;
++
++        const QHash<QString, QString> osRelease = readOsRelease();
++        const QString name = osRelease.value(QStringLiteral("NAME"));
++        // A remix has to rename the system. Fedora calls itself "Fedora Linux".
++        if (name.isEmpty() || name == QLatin1String("Fedora Linux")
++            || name == QLatin1String("Fedora"))
++            return result;
++
++        const QString version = osRelease.value(QStringLiteral("VERSION_ID"));
++        result.name = QStringLiteral("%1 %2").arg(name, version).trimmed();
++        result.logo = findLogoFile(osRelease.value(QStringLiteral("LOGO")));
++        return result;
++    }();
++    return branding;
++}
++
++} // namespace
++
+ [[nodiscard]] QString LogoProvider::logo() noexcept
+ {
++    if (!remixBranding().logo.isEmpty())
++        return QUrl::fromLocalFile(remixBranding().logo).toString();
++
+     auto url = QUrl::fromUserInput(DSysInfo::distributionOrgLogo(DSysInfo::Distribution,
+                                                                  DSysInfo::Transparent,
+                                                                  "qrc:/dsg/icons/logo.svg"));
+@@ -20,6 +119,9 @@ DCORE_USE_NAMESPACE
+ 
+ [[nodiscard]] QString LogoProvider::version() const noexcept
+ {
++    if (!remixBranding().name.isEmpty())
++        return remixBranding().name;
++
+     if (DSysInfo::uosEditionType() == DSysInfo::UosEdition::UosEducation) {
+         return {};
+     }
+diff --git a/src/plugins/lockscreen/qml/LockView.qml b/src/plugins/lockscreen/qml/LockView.qml
+index 67ec177..f7c8521 100644
+--- a/src/plugins/lockscreen/qml/LockView.qml
++++ b/src/plugins/lockscreen/qml/LockView.qml
+@@ -139,7 +139,13 @@ FocusScope {
+ 
+         Image {
+             id: logoPic
++            // Qt renders an SVG for the scale of the output by itself. A bitmap
++            // is loaded at four times its size, enough for any scale, and
++            // scaled down from there.
++            readonly property bool isBitmap: !source.toString().toLowerCase().endsWith(".svg")
+             source: logoProvider.logo
++            sourceSize: isBitmap ? Qt.size(0, 4 * height) : undefined
++            mipmap: isBitmap
+             height: 32
+             fillMode: Image.PreserveAspectFit
+         }
+-- 
+2.52.0
