@@ -22,7 +22,8 @@ The fork is rebased onto [`linuxdeepin/treeland` master (`5cdc6ef05`)](https://g
 
 启动器独立缓存壁纸模糊，翻页时可复用；壁纸、尺寸或效果参数改变时刷新。窗口背景模糊
 仅在采样内容和映射可确认不变时复用快照；背景损伤、未知渲染范围、重采样或输出恢复时重新抓取。
-RPM 另行应用的补丁仅修正锁屏标志的备用资源地址。
+RPM 另行应用两个补丁：修正锁屏标志的备用资源地址；在登录和锁屏界面显示 os-release 中
+Fedora 衍生版的名称与标志。
 
 The fork carries the Fedora/Treeland work that upstream does not have:
 
