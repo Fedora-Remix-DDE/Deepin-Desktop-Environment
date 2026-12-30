@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           deepin-pw-check
-Version:        6.1.0
+Version:        6.1.1
 Release:        1%{?dist}
 Summary:        Password validation library and service for DDE
 License:        GPL-2.0-only
@@ -92,6 +92,10 @@ mv %{buildroot}%{_prefix}/lib/libdeepin_pw_check* %{buildroot}%{_libdir}/
 %{_libdir}/pkgconfig/libdeepin_pw_check.pc
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.1.1-1
+- Update to 6.1.1: keep passwords out of debug logs.
+- Both local patches still apply.
+
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.1.0-1
 - Update to 6.1.0.
 - Keep both Fedora patches; upstream only bumps the version.

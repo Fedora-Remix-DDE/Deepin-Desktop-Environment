@@ -4,8 +4,8 @@
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
 Name:           deepin-scanner
-Version:        0.1.27
-Release:        3%{?dist}
+Version:        0.1.28
+Release:        1%{?dist}
 Summary:        Document scanner for the Deepin desktop environment
 
 License:        GPL-3.0-or-later AND MIT
@@ -68,6 +68,10 @@ sed -i 's|/lib/qt${QT_VERSION_MAJOR}/bin/|%{_qt6_bindir}/|g' \
 %{_datadir}/icons/hicolor/scalable/apps/deepin-scanner.svg
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 0.1.28-1
+- Update to 0.1.28: use QTemporaryDir for OFD temporary paths to prevent
+  symlink following, plus translation and Qt compatibility fixes.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 0.1.27-3
 - Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.1.27-2

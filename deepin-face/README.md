@@ -1,7 +1,7 @@
 # deepin-face packaging notes
 
 Upstream: https://github.com/linuxdeepin/deepin-face  
-Source used by this spec: direct linuxdeepin upstream (2.0.18)  
+Source used by this spec: direct linuxdeepin upstream (2.0.19)  
 Spec: `deepin-face.spec`
 
 ## 补丁说明 / Patches

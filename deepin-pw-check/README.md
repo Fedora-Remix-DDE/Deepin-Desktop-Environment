@@ -1,7 +1,7 @@
 # deepin-pw-check packaging notes
 
 Upstream: https://github.com/linuxdeepin/deepin-pw-check  
-Source used by this spec: direct linuxdeepin upstream (6.1.0)  
+Source used by this spec: direct linuxdeepin upstream (6.1.1)  
 Spec: `deepin-pw-check.spec`
 
 ## 补丁说明 / Patches

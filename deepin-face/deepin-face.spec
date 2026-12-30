@@ -4,8 +4,8 @@
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
 Name:           deepin-face
-Version:        2.0.18
-Release:        3%{?dist}
+Version:        2.0.19
+Release:        1%{?dist}
 Summary:        Face recognition service for Deepin authentication
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-face
@@ -83,6 +83,11 @@ install -Dm644 debian/tmpfiles %{buildroot}%{_tmpfilesdir}/deepin-face.conf
 %ghost %{_localstatedir}/log/deepin-face.log
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 2.0.19-1
+- Update to 2.0.19: validate face feature array size before loading to
+  prevent a heap buffer overflow.
+- 01-fedora-paths.patch still applies.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 2.0.18-3
 - Build with Clang, -O3, ThinLTO and ld.lld using the linux-clang qmake mkspec.
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 2.0.18-2
