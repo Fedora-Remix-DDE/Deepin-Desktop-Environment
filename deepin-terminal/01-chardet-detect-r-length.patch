@@ -1,0 +1,19 @@
+--- a/src/terminalwidget/dencodingdetector.cpp
++++ b/src/terminalwidget/dencodingdetector.cpp
+@@ -16,6 +16,7 @@
+ #include <iconv.h>
+ 
+ #include <cstdio>
++#include <cstring>
+ 
+ // GB18030 → UTF-8 转换时的特殊码点保护
+ namespace {
+@@ -61,7 +62,7 @@
+ #ifndef CHARDET_BINARY_SAFE
+     const int ret = detect(data, &object);
+ #else
+-    const int ret = detect_r(data, &object);
++    const int ret = detect_r(data, strlen(data), &object);
+ #endif
+ 
+     if (ret == CHARDET_SUCCESS) {
