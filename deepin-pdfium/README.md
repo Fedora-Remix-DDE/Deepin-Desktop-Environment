@@ -1,25 +1,18 @@
 # deepin-pdfium packaging notes
 
 Upstream: https://github.com/linuxdeepin/deepin-pdfium  
-Source used by this spec: direct linuxdeepin upstream (1.5.8)  
+Source used by this spec: direct linuxdeepin upstream (1.6.0)  
 Spec: `deepin-pdfium.spec`
 
-## 补丁说明 / Patches
+## 上游 1.6.0 重写 / Upstream 1.6.0 engine rewrite
 
-### Patch0: [`01-backport-reader-api.patch`](01-backport-reader-api.patch)
+1.6.0 replaces the bundled PDFium source tree with a self-developed C++17 PDF
+engine (`src/engine/`).  The public headers still provide
+`DPdfDoc::fileIdentifier()` and `DPdfPage::imageObjectRects()` (used by
+deepin-reader), so the former `01-backport-reader-api.patch` and the
+`src/3rdparty/pdfium` Clang workaround are no longer needed and were removed.
+The library still has SOVERSION 1.  New build dependencies from upstream's
+CMake are fontconfig and OpenSSL; the spec adds `pkgconfig(fontconfig)` and
+`pkgconfig(openssl)` and passes `-DVERSION=%{version}`.
 
-把阅读器内置版本的两个接口移植到系统 `deepin-pdfium` 1.5.8：
-`DPdfDoc::fileIdentifier()` 以十六进制返回 PDF 永久标识，
-`DPdfPage::imageObjectRects()` 返回已按页面旋转和输出尺寸换算的图片像素边界。
-这样 `deepin-reader` 6.6 可以直接使用系统库，不必再构建一份私有副本。
-
-`deepin-reader` 6.6 calls `DPdfDoc::fileIdentifier()` and
-`DPdfPage::imageObjectRects()`, which exist in the copy of deepin-pdfium
-bundled with the reader but not in the 1.5.8 release. The patch backports both
-APIs (the permanent PDF trailer ID in hex and image bounds in rotated,
-scaled output pixels) so the system library can replace the bundled copy.
-
-## Build notes
-
-The package builds the bundled PDFium engine. The backport is API-only and
-does not change rendering behaviour.
+The package carries no local patches.

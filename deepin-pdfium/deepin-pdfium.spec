@@ -4,15 +4,12 @@
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
 Name:           deepin-pdfium
-Version:        1.5.8
-Release:        5%{?dist}
+Version:        1.6.0
+Release:        1%{?dist}
 Summary:        PDF rendering library based on PDFium
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-pdfium
 Source0:        %{url}/archive/%{version}/deepin-pdfium-%{version}.tar.gz
-Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-pdfium/01-backport-reader-api.patch
-
-Provides:       bundled(pdfium)
 
 BuildRequires:  cmake
 BuildRequires:  clang
@@ -27,6 +24,8 @@ BuildRequires:  pkgconfig(libopenjp2)
 BuildRequires:  pkgconfig(zlib)
 BuildRequires:  pkgconfig(libpng)
 BuildRequires:  pkgconfig(libjpeg)
+BuildRequires:  pkgconfig(fontconfig)
+BuildRequires:  pkgconfig(openssl)
 
 %description
 deepin-pdfium is a PDF rendering library based on the bundled PDFium engine,
@@ -42,10 +41,8 @@ This package contains development files for %{name}.
 %prep
 %autosetup -n deepin-pdfium-%{version} -p1
 
-sed -i 's/log2(SYSTEMPAGESIZE) + 2/__builtin_ctz(SYSTEMPAGESIZE) + 2/' src/3rdparty/pdfium/pdfium/base/allocator/partition_allocator/partition_alloc_constants.h
-
 %build
-%cmake -GNinja
+%cmake -GNinja -DVERSION=%{version}
 %cmake_build
 
 %install
@@ -63,6 +60,13 @@ sed -i 's/log2(SYSTEMPAGESIZE) + 2/__builtin_ctz(SYSTEMPAGESIZE) + 2/' src/3rdpa
 %{_libdir}/cmake/deepin-pdfium/
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 1.6.0-1
+- Update to 1.6.0: self-developed C++17 PDF engine replaces the bundled
+  PDFium source tree. Drop the old Clang partition-allocator sed and the
+  fileIdentifier/imageObjectRects backport patch, which are now provided
+  by the upstream engine.
+- Add fontconfig and OpenSSL build dependencies from the new CMake checks.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 1.5.8-5
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Replace the non-constant upstream log2(SYSTEMPAGESIZE) partition-page
