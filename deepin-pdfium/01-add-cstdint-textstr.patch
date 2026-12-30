@@ -1,0 +1,11 @@
+--- a/src/engine/base/textstr.cpp
++++ b/src/engine/base/textstr.cpp
+@@ -4,6 +4,8 @@
+ 
+ #include "textstr.h"
+ 
++#include <cstdint>
++
+ namespace dpeng {
+ 
+ namespace {

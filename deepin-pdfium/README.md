@@ -15,4 +15,13 @@ The library still has SOVERSION 1.  New build dependencies from upstream's
 CMake are fontconfig and OpenSSL; the spec adds `pkgconfig(fontconfig)` and
 `pkgconfig(openssl)` and passes `-DVERSION=%{version}`.
 
-The package carries no local patches.
+### Patch0: [`01-add-cstdint-textstr.patch`](01-add-cstdint-textstr.patch)
+
+`src/engine/base/textstr.cpp` uses `uint32_t` but only includes
+`textstr.h`/`<string>`; GCC happened to provide the integer typedefs
+transitively, while Clang on Fedora reports `unknown type name 'uint32_t'`.
+The patch adds `#include <cstdint>`.
+
+`src/engine/base/textstr.cpp` uses `uint32_t` without including a header that
+defines it. GCC compiles it through transitive includes, but Clang on Fedora
+fails; add `<cstdint>`.

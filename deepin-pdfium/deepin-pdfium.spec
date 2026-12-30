@@ -10,6 +10,7 @@ Summary:        PDF rendering library based on PDFium
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-pdfium
 Source0:        %{url}/archive/%{version}/deepin-pdfium-%{version}.tar.gz
+Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-pdfium/01-add-cstdint-textstr.patch
 
 BuildRequires:  cmake
 BuildRequires:  clang
@@ -66,6 +67,8 @@ This package contains development files for %{name}.
   fileIdentifier/imageObjectRects backport patch, which are now provided
   by the upstream engine.
 - Add fontconfig and OpenSSL build dependencies from the new CMake checks.
+- Add 01-add-cstdint-textstr.patch: include <cstdint> in the new
+  textstr.cpp so Clang finds uint32_t (GCC pulled it in transitively).
 
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 1.5.8-5
 - Build with Clang, -O3, ThinLTO and ld.lld.

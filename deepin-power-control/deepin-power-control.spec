@@ -6,7 +6,7 @@ Name:           deepin-power-control
 Version:        2.0.11
 Release:        0.1.20261230git%{shortcommit}%{?dist}
 Summary:        Deepin power mode management with power-profiles-daemon fallback
-License:        GPL-3.0-or-later AND Apache-2.0 AND BSD-2-Clause
+License:        GPL-3.0-or-later AND GPL-2.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-power-control
 Source0:        https://github.com/Fedora-Remix-DDE/deepin-power-control/archive/%{commit}/%{name}-%{commit}.tar.gz
 
@@ -45,7 +45,7 @@ export GOCACHE=%{_builddir}/gocache
 go test ./...
 
 %files
-%license LICENSES/GPL-3.0-or-later.txt LICENSES/GPL-2.0-or-later.txt LICENSES/Apache-2.0.txt
+%license LICENSES/GPL-3.0-or-later.txt LICENSES/GPL-2.0-or-later.txt
 %doc README.md README.zh_CN.md docs/runtime-dependencies.md docs/third-party.md
 %{_bindir}/deepin-power-control
 %{_datadir}/deepin-power-control/
@@ -56,7 +56,8 @@ go test ./...
 * Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 2.0.11-0.1.20261230git92b5168
 - Rebase the power-profiles-daemon fallback onto upstream 2.0.11
   (ded47e96); include the restored device-idle configs and AMDI0010
-  runtime PM fix.
+  runtime PM fix. Update the license file list to the files shipped by
+  2.0.11.
 
 * Mon Dec 28 2026 mozixun <mozixun@fedoraproject.org> - 2.0.9-0.1.20261228git6467ac1
 - Initial Fedora package.
