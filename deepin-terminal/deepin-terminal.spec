@@ -4,8 +4,8 @@
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
 Name:           deepin-terminal
-Version:        6.5.43
-Release:        3%{?dist}
+Version:        6.6.0
+Release:        1%{?dist}
 Summary:        Terminal emulator for the Deepin desktop environment
 License:        GPL-3.0-or-later AND BSD-3-Clause
 URL:            https://github.com/linuxdeepin/deepin-terminal
@@ -48,8 +48,6 @@ remote management and quake mode support.
 
 %prep
 %autosetup -n deepin-terminal-%{version} -p1
-sed -i 's|SHARED|STATIC|' 3rdparty/terminalwidget/CMakeLists.txt
-sed -i 's|/lib|%{_libdir}|' cmake/translation-generate.cmake
 sed -i 's|DDE;||' src/deepin-terminal.desktop
 
 %build
@@ -62,11 +60,6 @@ export CMAKE_POLICY_VERSION_MINIMUM=3.5
 
 %install
 %cmake_install
-rm -r %{buildroot}%{_includedir}/terminalwidget6/ \
-      %{buildroot}%{_libdir}/libterminalwidget6.a \
-      %{buildroot}%{_libdir}/cmake/terminalwidget6/ \
-      %{buildroot}%{_libdir}/pkgconfig/terminalwidget6.pc \
-      %{buildroot}%{_datadir}/terminalwidget6/
 
 %files
 %license LICENSE
@@ -81,6 +74,11 @@ rm -r %{buildroot}%{_includedir}/terminalwidget6/ \
 %{_datadir}/icons/hicolor/scalable/apps/deepin-terminal.svg
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.6.0-1
+- Update to 6.6.0: the terminal widget is now self-developed and compiled
+  directly into the main binary, removing the 3rdparty library install.
+  Drop the obsolete prep sed and install cleanup commands.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.5.43-3
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Keep the final optimization level at -O3 instead of -O2.
