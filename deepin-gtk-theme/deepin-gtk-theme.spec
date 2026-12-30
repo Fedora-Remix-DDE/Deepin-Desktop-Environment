@@ -1,14 +1,12 @@
 Name:           deepin-gtk-theme
-Version:        25.3.7
-Release:        4%{?dist}
+Version:        26.12.30
+Release:        1%{?dist}
 Summary:        Deepin GTK themes
 
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-gtk-theme
 Source0:        %{url}/archive/%{version}/deepin-gtk-theme-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/refs/heads/main/deepin-gtk-theme/01-fsf-address.patch
-Patch1:         https://raw.githubusercontent.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/refs/heads/main/deepin-gtk-theme/02-headerbar-default-decoration.patch
-Patch2:         https://raw.githubusercontent.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/refs/heads/main/deepin-gtk-theme/03-maximized-restore-button.patch
 BuildArch:      noarch
 
 BuildRequires:  make
@@ -35,6 +33,12 @@ applications and GTK applications on the DDE desktop.
 %{_datadir}/themes/deepin-dark/
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 26.12.30-1
+- Update to 26.12.30. Upstream includes the GTK3 default title bar
+  button sizing and maximized restore-icon fixes from PR #169, so
+  02-headerbar-default-decoration.patch and
+  03-maximized-restore-button.patch are dropped. Keep 01-fsf-address.patch.
+
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 25.3.7-4
 - Show the restore icon on maximized GTK 3 windows in both light and dark themes.
 

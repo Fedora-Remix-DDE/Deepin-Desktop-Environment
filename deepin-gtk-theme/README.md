@@ -1,7 +1,7 @@
 # deepin-gtk-theme packaging notes
 
 Upstream: https://github.com/linuxdeepin/deepin-gtk-theme  
-Source used by this spec: direct linuxdeepin upstream (25.3.7)  
+Source used by this spec: direct linuxdeepin upstream (26.12.30)  
 Spec: `deepin-gtk-theme.spec`
 
 ## 补丁说明 / Patches
@@ -15,38 +15,16 @@ Both GNOME Shell stylesheets now point to the GNU licenses URL instead
 of the old FSF postal address. This clears the rpmlint warning without
 changing the license terms or the rendered theme.
 
-### Patch1: [`02-headerbar-default-decoration.patch`](02-headerbar-default-decoration.patch)
+### 已并入上游 / Merged upstream
 
-GTK 3 自动生成的标题栏把窗口按钮压得过小，关闭按钮还可能被右边缘裁切。
-补丁删除 `.default-decoration` 对按钮最小尺寸和间距的覆盖，只把这类标题栏右侧按钮组的
-负边距归零。应用自定义标题栏仍使用原来的间距。
+- `02-headerbar-default-decoration.patch` 和 `03-maximized-restore-button.patch`
+  对应上游 PR [linuxdeepin/deepin-gtk-theme#169](https://github.com/linuxdeepin/deepin-gtk-theme/pull/169)
+  （`f393972`、`4efc31e`），已包含在 26.12.30 标签中，补丁文件已删除。
 
-GTK 3's automatically generated titlebars had undersized buttons and
-could clip the close button. The patch removes the compact button overrides
-and resets the right button group's negative margin only under
-`.default-decoration`. Application-defined headerbars keep their spacing.
-
-### Patch2: [`03-maximized-restore-button.patch`](03-maximized-restore-button.patch)
-
-GTK 3 在窗口最大化后仍保留 `.titlebutton.maximize` 类，而主题隐藏了 GTK 自带的符号图标，
-导致按钮一直显示“最大化”。补丁在四份明暗样式表中根据窗口的 `.maximized` 状态，
-为正常、失焦、悬停、按下四种状态选用已有的“还原”图片，并覆盖 1× 和 2× 资源。
-
-GTK 3 keeps `.titlebutton.maximize` when the window is maximized. The theme
-hides GTK's symbolic icon, so the patch uses the window's `.maximized` class
-to select the existing 1× and 2× restore images for normal, backdrop, hover
-and pressed states in all four GTK 3 stylesheets.
-
-**上游已合并 / Merged upstream:** Patch1 和 Patch2 已作为两个独立提交合并到上游
-master（`f393972`、`4efc31e`，见
-[linuxdeepin/deepin-gtk-theme#169](https://github.com/linuxdeepin/deepin-gtk-theme/pull/169)）。
-上游尚未发布新 tag，因此当前 25.3.7 源码包仍需要这两个补丁；下次更新 tag 后可移除。
-
-Both GTK 3 fixes were merged as separate commits on upstream master
-(`f393972`, `4efc31e`) in
-[linuxdeepin/deepin-gtk-theme#169](https://github.com/linuxdeepin/deepin-gtk-theme/pull/169).
-No newer release tag exists yet, so the package still applies both patches
-to 25.3.7; drop them after the next upstream tag.
+The former `02-headerbar-default-decoration.patch` and
+`03-maximized-restore-button.patch` correspond to the two commits merged in
+[linuxdeepin/deepin-gtk-theme#169](https://github.com/linuxdeepin/deepin-gtk-theme/pull/169)
+and are included in the 26.12.30 tag; the patch files were removed.
 
 ## Build notes
 
