@@ -1,7 +1,7 @@
 # dde-daemon packaging notes
 
 - Upstream: https://github.com/linuxdeepin/dde-daemon
-- Source used by this spec: direct linuxdeepin upstream (6.3.2)
+- Source used by this spec: direct linuxdeepin upstream (6.3.3)
 - Spec: `dde-daemon.spec`
 
 ## 补丁说明 / Patches
@@ -33,7 +33,7 @@ two `go.sum` lines.
 
 ### Patch2: [`03-bluetooth-headset-input.patch`](03-bluetooth-headset-input.patch)
 
-上游 PR：<https://github.com/linuxdeepin/dde-daemon/pull/1365>（分支已 rebase 到上游 master `9efba109`，即 6.3.2）
+上游 PR：<https://github.com/linuxdeepin/dde-daemon/pull/1365>（分支已 rebase 到上游 6.3.3 标签 `108b881e`）
 
 WirePlumber 0.5 通过 `bluez_input.<device>` loopback 虚拟源暴露蓝牙耳机麦克风，
 但 PipeWire-Pulse 不会给该虚拟源上报端口，而 dde-daemon 的输入切换、ready 判断和

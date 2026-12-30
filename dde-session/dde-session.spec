@@ -4,8 +4,8 @@
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
 Name:           dde-session
-Version:        6.3.2
-Release:        2%{?dist}
+Version:        6.3.3
+Release:        1%{?dist}
 Summary:        DDE session manager and session targets
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-session
@@ -92,6 +92,9 @@ helper binaries used during login and logout.
 %systemd_user_postun_with_restart dde-session-manager.service
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-1
+- Update to 6.3.3.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-2
 - Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1

@@ -4,8 +4,8 @@
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
 Name:           dde-application-manager
-Version:        6.3.2
-Release:        2%{?dist}
+Version:        6.3.3
+Release:        1%{?dist}
 Summary:        Application manager for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-application-manager
@@ -89,6 +89,10 @@ rm -f  %{buildroot}%{_datadir}/deepin/dde-application-manager/hooks.d/2-debFix.j
 %{_libdir}/cmake/DDEApplicationManager/
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-1
+- Update to 6.3.3: register the ObjectInterfaceMap D-Bus alias name
+  for Qt 6 so Identify no longer returns UnknownMethod.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-2
 - Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1

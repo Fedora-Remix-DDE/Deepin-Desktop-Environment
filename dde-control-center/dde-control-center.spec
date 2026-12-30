@@ -4,8 +4,8 @@
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
 Name:           dde-control-center
-Version:        6.3.2
-Release:        3%{?dist}
+Version:        6.3.3
+Release:        1%{?dist}
 Summary:        Control center for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-control-center
@@ -139,6 +139,11 @@ install -Dm644 %{SOURCE1} %{buildroot}%{_datadir}/dde-control-center/logo/fedora
 %{_libdir}/cmake/DdeControlCenter/
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-1
+- Update to 6.3.3: stabilize Treeland display mode switching/layout,
+  recognize AVI wallpaper previews, and refresh Deepin ID sync warnings.
+- All three local patches still apply cleanly.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-3
 - Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-2

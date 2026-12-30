@@ -4,8 +4,8 @@
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
 Name:           dde-tray-loader
-Version:        6.3.2
-Release:        2%{?dist}
+Version:        6.3.3
+Release:        1%{?dist}
 Summary:        Tray plugin loader and dock plugins for DDE
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-tray-loader
@@ -114,6 +114,9 @@ if [ -d %{buildroot}%{_prefix}/etc/dde-dock ]; then mv %{buildroot}%{_prefix}/et
 %{_libdir}/cmake/DdeDock/
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-1
+- Update to 6.3.3: refresh SNI tray icons when IconThemePath changes.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-2
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Keep the final optimization level at -O3 instead of -Ofast.

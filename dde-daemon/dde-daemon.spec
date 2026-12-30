@@ -1,8 +1,8 @@
 %global debug_package %{nil}
 
 Name:           dde-daemon
-Version:        6.3.2
-Release:        2%{?dist}
+Version:        6.3.3
+Release:        1%{?dist}
 Summary:        Daemon handling the DDE session settings
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-daemon
@@ -144,6 +144,11 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-1
+- Update to 6.3.3 (version/changelog only upstream).
+- Rebase the Bluetooth headset input patch onto 6.3.3; all local
+  patches still apply cleanly.
+
 * Mon Dec 28 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-2
 - Require deepin-power-control >= 2.0.1, matching upstream Debian
   packaging, for the power mode control component.

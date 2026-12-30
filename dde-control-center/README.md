@@ -1,7 +1,7 @@
 # dde-control-center packaging notes
 
 - Upstream: https://github.com/linuxdeepin/dde-control-center
-- Source used by this spec: direct linuxdeepin upstream (6.3.2)
+- Source used by this spec: direct linuxdeepin upstream (6.3.3)
 - Spec: `dde-control-center.spec`
 
 ## 补丁说明 / Patches
@@ -59,3 +59,8 @@ service uses `Qt6::Qml`; the existing `cmake(Qt6Qml)` and
 6.3.2 installs the shared `libdisplay-wayland-client.so` library used by the
 display and dock plugins to share one Wayland output-manager binding; it is
 packaged in the main `dde-control-center` package.
+
+6.3.3 stabilizes Treeland display mode switching and layout (including
+deferred UI updates during transitions and stale Monitor cleanup), adds AVI
+video wallpaper previews, and refreshes the Deepin ID sync warning tooltips.
+All three local patches still apply.
