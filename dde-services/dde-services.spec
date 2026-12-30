@@ -3,12 +3,12 @@
 %global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
-%global commit fa9f2bfd1bb6a31b0cb0c558323711ef427a3bcd
-%global shortcommit fa9f2bf
+%global commit dac6ab56aacb9facf2618fdbd16cfb9eca5c8990
+%global shortcommit dac6ab5
 
 Name:           dde-services
-Version:        6.3.2
-Release:        0.3.20261225git%{shortcommit}%{?dist}
+Version:        6.3.3
+Release:        0.1.20261230git%{shortcommit}%{?dist}
 Summary:        DDE system and session service plugins
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT
 URL:            https://github.com/Fedora-Remix-DDE/dde-services
@@ -33,7 +33,7 @@ BuildRequires:  cmake(Dtk6Core)
 BuildRequires:  cmake(Dtk6Gui)
 BuildRequires:  cmake(Dtk6Widget)
 BuildRequires:  cmake(Dtk6DConfig)
-BuildRequires:  cmake(TreelandProtocols) >= 0.7.0
+BuildRequires:  cmake(TreelandProtocols) >= 0.8.0
 BuildRequires:  pkgconfig(treeland-protocols)
 BuildRequires:  cmake(deepin-qdbus-service)
 BuildRequires:  dbus-daemon
@@ -112,6 +112,12 @@ This package contains the DdeShortcutI18n CMake module.
 %{_prefix}/lib/cmake/DdeShortcutI18n/
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-0.1.20261230gitdac6ab5
+- Update to 6.3.3 and rebase the GlobalShortcuts duplicate-trigger fix
+  onto upstream 6.3.3 (e3b3ccc); pin dac6ab5.
+- Require TreelandProtocols >= 0.8.0 for the output-manager-v2
+  brightness migration.
+
 * Mon Dec 28 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-0.3.20261225gitfa9f2bf
 - Require deepin-power-control >= 2.0.6, matching upstream Debian
   packaging, so the power plugin can manage modes through TLP or the
