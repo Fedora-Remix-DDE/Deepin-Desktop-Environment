@@ -1,7 +1,7 @@
 # ddm packaging notes
 
 Upstream: https://github.com/linuxdeepin/ddm  
-Source used by this spec: direct linuxdeepin upstream (0.5.0)  
+Source used by this spec: direct linuxdeepin upstream (0.5.1)  
 Spec: `ddm.spec`
 
 ## 补丁说明 / Patches
@@ -100,3 +100,13 @@ The package declares `Provides: service(graphical-login)` so Anaconda's
 `ConfigureSystemdDefaultTargetTask` discovers DDM as the graphical login
 manager and selects `graphical.target` for the installed system. The package
 was rebuilt for Fedora 45 x86_64 and aarch64 as `ddm-0.5.0-20.fc45`.
+
+## 0.5.1 notes
+
+Upstream 0.5.1 adds an asynchronous dde-seatd control-socket reconnect, pidfd
+session signaling, helper shutdown/SIGHUP cleanup, and `Before=treeland.service`.
+`01-fedora-kmscon-conflict.patch` was refreshed for the new unit context. The
+session lifecycle patches (02 and 03) still apply and build against 0.5.1;
+the package build disables upstream tests with `-DBUILD_TESTING=OFF`.  The
+patches overlap with the new upstream async reconnect/pidfd code and should be
+reviewed before any upstream submission.

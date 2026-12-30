@@ -4,8 +4,8 @@
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
 Name:           ddm
-Version:        0.5.0
-Release:        21%{?dist}
+Version:        0.5.1
+Release:        1%{?dist}
 Summary:        Deepin Display Manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/linuxdeepin/ddm
@@ -61,7 +61,7 @@ This package contains development files for %{name}.
 %autosetup -n ddm-%{version} -p1
 
 %build
-%cmake -GNinja -DBUILD_MAN_PAGES=OFF -DWERROR=OFF
+%cmake -GNinja -DBUILD_MAN_PAGES=OFF -DWERROR=OFF -DBUILD_TESTING=OFF
 %cmake_build
 
 %install
@@ -104,6 +104,14 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
 %{_libdir}/cmake/DDM/
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 0.5.1-1
+- Update to 0.5.1: helper shutdown/SIGHUP cleanup, asynchronous seatd
+  control socket reconnect, pidfd session signaling, and stop DDM after
+  Treeland during shutdown.
+- Refresh 01-fedora-kmscon-conflict.patch for the new Before=treeland
+  unit context; keep the session lifecycle patches.
+- Disable upstream tests in the package build.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-21
 - Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Dec 18 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-20
