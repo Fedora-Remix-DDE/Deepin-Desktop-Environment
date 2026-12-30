@@ -5,13 +5,14 @@
 
 Name:           dde-network-core
 Version:        6.3.3
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        DDE network library, service and desktop plugins
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-network-core
 Source0:        %{url}/archive/%{version}/dde-network-core-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-network-core/01-skip-dss-plugin.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-network-core/02-has-secret-polkit-fallback.patch
+Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/46405368e3abd64cfdb65f8b4bc6081982788cd8/dde-network-core/03-initialize-network-active.patch
 
 BuildRequires:  cmake
 BuildRequires:  clang
@@ -143,6 +144,12 @@ The network tray plugin for the DDE dock.
 %{_datadir}/dde-dock/icons/dcc-setting/dcc-network.dci
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-2
+- Add 03-initialize-network-active.patch (upstream PR #700): initialize
+  NetStatus::m_networkActive and m_hoverType.  The uninitialized bool could
+  be turned into an invalid QPalette::ColorRole when the quick panel was
+  created, crashing dock-network-plugin inside dde-tray-loader.
+
 * Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-1
 - Update to 6.3.3: on-demand secret fetching, hasSecret D-Bus API,
   showPasswordRevealButton default enabled, and NetworkManager keyfile
