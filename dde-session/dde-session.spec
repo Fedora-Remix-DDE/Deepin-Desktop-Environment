@@ -5,7 +5,7 @@
 
 Name:           dde-session
 Version:        6.3.3
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        DDE session manager and session targets
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-session
@@ -88,10 +88,15 @@ helper binaries used during login and logout.
 %preun
 %systemd_user_preun dde-session-manager.service
 
-%postun
-%systemd_user_postun_with_restart dde-session-manager.service
-
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-2
+- Do not mark dde-session-manager.service for restart on upgrade.
+  The unit sets RefuseManualStart=yes/RefuseManualStop=yes, so systemd
+  rejected the marked restart job during enqueue-marked and logged
+  "Failed to enqueue some jobs ... Invalid argument". The unit is
+  static and dependency-started; let the systemd file trigger reload
+  its definition without enqueuing a restart job.
+
 * Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-1
 - Update to 6.3.3.
 
