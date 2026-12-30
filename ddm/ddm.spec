@@ -15,7 +15,7 @@ Source2:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Source3:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/ddm-autologin.pam
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/01-fedora-kmscon-conflict.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/02-ddm-session-lifecycle.patch
-Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/03-restart-treeland-on-logout.patch
+Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/99632e3cf5270ab5441a1b37c6d6fe02f30c5a00/ddm/03-restart-treeland-on-logout.patch
 
 BuildRequires:  cmake
 BuildRequires:  clang
