@@ -175,6 +175,20 @@ version that includes the fix naturally supersedes it.
   `com.deepin.dde.network.has-secret` (active local sessions allowed,
   inactive/any denied), mirroring dde-daemon's security-loader fallback.
 - Upstream PR: https://github.com/linuxdeepin/dde-network-core/pull/699.
+- `NetStatus` left `m_networkActive` (and `m_hoverType`) uninitialized since
+  before 6.3.3. `doUpdateStatus()` emits `hasDeviceChanged` before
+  `updateQuick()` assigns `m_networkActive`, and `NetworkPlugin::itemWidget()`
+  synchronously creates the quick panel and reads the bool. Clang's bool
+  optimization in `setActive(bool)` turned the garbage byte (`0x73` in the
+  core) into an invalid `QPalette::ColorRole` (`0x46`), so
+  `QPalette::brush()` read out of bounds and `dock-network-plugin` crashed in
+  `QuickButton::initStyleOption()` while `dde-tray-loader` showed
+  "plugin is crashed". Local source:
+  `03-initialize-network-active.patch` initializes both members in the
+  `NetStatus` constructor. Upstream PR:
+  https://github.com/linuxdeepin/dde-network-core/pull/700. Both upstream
+  fixes are also fused on the user fork's `master`
+  (`LFRon/dde-network-core` `d7efcff`).
 - 6.3.3 also installs `/etc/NetworkManager/conf.d/20-keyfile-crypto-dbus.conf`
   for Deepin's patched NetworkManager; stock Fedora NetworkManager ignores
   the `crypto-dbus-*` keys.  The config is packaged to stay close to upstream

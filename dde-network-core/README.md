@@ -36,6 +36,29 @@ action `com.deepin.dde.network.has-secret` (active local sessions allowed,
 inactive/any denied), mirroring the dde-daemon security-loader fallback.
 Upstream PR: <https://github.com/linuxdeepin/dde-network-core/pull/699>.
 
+### Patch2: [`03-initialize-network-active.patch`](03-initialize-network-active.patch)
+
+`NetStatus` 构造函数漏初始化 `m_networkActive` 与 `m_hoverType`。启动时
+`doUpdateStatus()` 在 `updateQuick()` 赋值前发出 `hasDeviceChanged`，
+`NetworkPlugin::itemWidget()` 同步创建快捷面板并读取未初始化的
+`m_networkActive`。Clang 把 `setActive(bool)` 优化为 `7 + 5 * active`，
+垃圾字节被算成非法 `QPalette::ColorRole`，导致 `QPalette::brush()` 越界并让
+`dock-network-plugin` 在 `QuickButton::initStyleOption()` 中崩溃。补丁在
+构造函数初始化列表中将 `m_networkActive` 设为 `false`、`m_hoverType` 设为
+`HoverType::Network`。上游 PR 见
+<https://github.com/linuxdeepin/dde-network-core/pull/700>。
+
+`NetStatus` left `m_networkActive` and `m_hoverType` uninitialized. On tray
+startup `doUpdateStatus()` emitted `hasDeviceChanged` before `updateQuick()`
+assigned `m_networkActive`, and `NetworkPlugin::itemWidget()` synchronously
+created the quick panel and read the uninitialized bool. Clang compiles
+`setActive(bool)` as `7 + 5 * active`; a garbage byte produced an invalid
+`QPalette::ColorRole` and `QPalette::brush()` read out of bounds, crashing
+`dock-network-plugin` in `QuickButton::initStyleOption()`. The patch
+initializes `m_networkActive(false)` and `m_hoverType(HoverType::Network)` in
+the constructor initializer list. Upstream PR:
+<https://github.com/linuxdeepin/dde-network-core/pull/700>.
+
 ## Build notes
 
 6.3.3 installs two new files: `/etc/NetworkManager/conf.d/20-keyfile-crypto-dbus.conf`
