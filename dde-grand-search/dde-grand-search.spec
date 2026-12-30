@@ -10,8 +10,8 @@ Summary:        Global search service for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-grand-search
 Source0:        %{url}/archive/%{version}/dde-grand-search-%{version}.tar.gz
-Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-grand-search/01-fedora-libdir.patch
-Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-grand-search/02-readme-content.patch
+Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/ee63886cb24a0a8c3f4b072657a49abd3fcde9a3/dde-grand-search/01-fedora-libdir.patch
+Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/ee63886cb24a0a8c3f4b072657a49abd3fcde9a3/dde-grand-search/02-readme-content.patch
 
 BuildRequires:  cmake
 BuildRequires:  clang
