@@ -38,11 +38,11 @@ Go packages remain on the Go toolchain.
 
 ## Patch index
 
-**补丁索引：** 下列 35 个包共应用 65 个补丁。每份 README 按 spec 中的 `PatchN`
+**补丁索引：** 下列 34 个包共应用 58 个补丁。每份 README 按 spec 中的 `PatchN`
 顺序链接到补丁文件，用中英文说明改动、所解决的问题及适用范围。文件名前缀是历史编号，
 例如录屏工具的 `Patch1` 对应 `03-use-system-libs.patch`。增删或刷新补丁时请同步更新说明。
 
-These 35 packages apply 65 patches. Each README links to the patch files
+These 34 packages apply 58 patches. Each README links to the patch files
 in spec order and explains the change, problem and scope in Chinese and
 English. Follow `PatchN` rather than the historical filename prefix.
 
@@ -73,11 +73,12 @@ deliberately different and their package README states this explicitly:
 |---|---|---|
 | `treeland` | `Fedora-Remix-DDE/treeland-enhanced` | Fedora/Treeland integration fork |
 | `dde-wlroots` | `Fedora-DDE-Remix/dde-wlroots-enhanced` | Fedora wlroots fork used by Treeland |
-| `deepin-power-control` | `Fedora-Remix-DDE/deepin-power-control` commit `6467ac1` | fork of upstream `2.0.9` adding the power-profiles-daemon fallback when TLP is inactive |
+| `deepin-power-control` | `Fedora-Remix-DDE/deepin-power-control` commit `92b5168` | fork of upstream `2.0.11` adding the power-profiles-daemon fallback when TLP is inactive |
 | `xdg-desktop-portal-dde` | `Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced` | Fedora/Treeland portal fork |
-| `dde-clipboard` | `LFRon/dde-clipboard-fix` | personal fix branch for large screenshot payloads |
-| `dde-services` | `Fedora-Remix-DDE/dde-services` branch `fedora-remix/portal-shortcut-stale-id` commit `ff9326c` | fork of upstream `6.3.1` with the GlobalShortcuts duplicate-trigger fix |
-| `dde-shell` | `Fedora-Remix-DDE/dde-shell` branch `fix/crash` commit `bc45065f` | fork of upstream `6.3.1` (`8cc3f58a`) with the tray-popup teardown and taskbar app-menu fixes |
+| `dde-clipboard` | `LFRon/dde-clipboard-fix` commit `f213fe0` | personal fix branch for large screenshot payloads, based on upstream `6.2.1` |
+| `dde-services` | `Fedora-Remix-DDE/dde-services` branch `fedora-remix/portal-shortcut-stale-id` commit `dac6ab5` | fork of upstream `6.3.3` with the GlobalShortcuts duplicate-trigger fix |
+| `dde-shell` | `Fedora-Remix-DDE/dde-shell` branch `fix/crash` commit `c99ca96a` | fork of upstream `6.3.3` (`c08935e5`) with the tray-popup teardown and taskbar app-menu fixes |
+| `dde-launchpad` | `Fedora-Remix-DDE/dde-launchpad-enhanced` commit `d9f245e` | fork of upstream `6.3.3` (`778b3b20`) with the fullscreen snapshot paging fix |
 | `dde-desktop-comps` | local packaging | comps metadata is not an upstream RPM |
 | `openssl-compat`, `deepin-authenticate-compat` | local packaging | Fedora-only OpenSSL 3/4 shims |
 | `*-selinux` | local packaging | Fedora SELinux policy modules |

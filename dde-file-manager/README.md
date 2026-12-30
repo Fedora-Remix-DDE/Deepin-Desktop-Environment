@@ -74,6 +74,11 @@ drop-in 或全局加固配置里设置的 `DevicePolicy`。该文件位于模板
 `deepin-service-group@.service.d/`，会作用于所有实例，因此不在这里强制写
 `DevicePolicy=auto`；没有其他配置设置该项时，systemd 默认值就是 `auto`。
 
+This fix was merged upstream in
+[linuxdeepin/dde-file-manager#4958](https://github.com/linuxdeepin/dde-file-manager/pull/4958)
+after the 6.7.0 tag was cut (`a9bad777`, 2026-12-28), so 6.7.0 still needs
+this patch; drop it when the next upstream tag includes the merge.
+
 The file-manager service drop-in set `DevicePolicy=` to an empty value.
 `DevicePolicy` is an enum (`auto`, `closed`, or `strict`), and an empty
 value is not a valid reset: systemd logs

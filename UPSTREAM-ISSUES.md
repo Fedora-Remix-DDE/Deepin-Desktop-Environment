@@ -20,14 +20,21 @@ The packaging now follows these maintained forks:
   branch `master`, pinned at `9deff60`.
 - `dde-services`: `https://github.com/Fedora-Remix-DDE/dde-services.git`,
   branch `fedora-remix/portal-shortcut-stale-id`, based on the upstream
-  `6.3.1` tag and pinned at `ff9326c`.
+  `6.3.3` tag (`e3b3ccc`) and pinned at `dac6ab5`.
 - `dde-shell`: `https://github.com/Fedora-Remix-DDE/dde-shell.git`,
-  branch `fix/crash`, based on upstream tag `6.3.1` (`8cc3f58a`) and
-  pinned at `bc45065f` for the tray-popup teardown and taskbar app-menu
+  branch `fix/crash`, based on upstream tag `6.3.3` (`c08935e5`) and
+  pinned at `c99ca96a` for the tray-popup teardown and taskbar app-menu
   fixes.
+- `dde-launchpad`: `https://github.com/Fedora-Remix-DDE/dde-launchpad-enhanced.git`,
+  branch `master`, based on upstream `6.3.3` (`778b3b20`) and pinned at
+  `d9f245e` for the fullscreen snapshot paging fix.
+- `deepin-power-control`: `https://github.com/Fedora-Remix-DDE/deepin-power-control.git`,
+  branch `feat/power-profiles-daemon-fallback`, rebased on upstream
+  `2.0.11` (`ded47e96`) and pinned at `92b5168` for the
+  power-profiles-daemon fallback.
 - `dde-clipboard`: `https://github.com/LFRon/dde-clipboard-fix.git`, branch
-  `fix/screenshot-copy`, rebased on upstream `6.2.0` and pinned at commit
-  `ebb8ed3571a4f25b6e8361089e2fff1084d77ce1` (2026-12-16).
+  `fix/screenshot-copy`, rebased on upstream `6.2.1` and pinned at commit
+  `f213fe0020b514ae9719faf378ff043004a3bcc8`.
 
 `xdg-desktop-portal-dde` is the DDE backend for the distro-provided
 `xdg-desktop-portal` and is a mandatory package in the `dde-desktop` group.
@@ -36,15 +43,12 @@ The packaging now follows these maintained forks:
 
 `dde-services` is pinned to the Fedora Remix branch
 `fedora-remix/portal-shortcut-stale-id`, now rebased onto the upstream
-`6.3.1` tag.  Upstream 6.3.1 includes the `treeland_compositor_action_v1`
-shortcut migration, the GlobalShortcuts portal provider chain required by
-`xdg-desktop-portal-dde`, and the released power/shortcut updates; it does
+`6.3.3` tag (`e3b3ccc`).  Upstream 6.3.3 ports the brightness keys and
+power-saving brightness control to `treeland_output_manager_v2`, and does
 not include the duplicate-trigger Bind fix.  The single fork commit
-`ff9326c` keeps that fix on top of the release.  The package uses the
-pre-release version `6.3.1-0.1.20261217gitff9326c` so the next released
-version that includes the fix naturally supersedes it.  At that point,
-restore the normal release tarball URL, keep the duplicate-trigger fix
-checked against upstream, and drop the snapshot release.
+`dac6ab5` keeps that fix on top of the release.  The package uses the
+pre-release version `6.3.3-0.1.20261230gitdac6ab5` so the next upstream
+version that includes the fix naturally supersedes it.
 
 ## xdg-desktop-portal-dde / GlobalShortcuts ListShortcuts
 
@@ -73,8 +77,8 @@ checked against upstream, and drop the snapshot release.
   request: prefer the ID declared by the current Bind when the historical ID
   has no live session, persist the stale record as disabled, and leave a
   trigger owned by another live session untouched.
-- Local source: `Fedora-Remix-DDE/dde-services` commit `ff9326c`, based on
-  upstream `6.3.1`.
+- Local source: `Fedora-Remix-DDE/dde-services` commit `dac6ab5`, based on
+  upstream `6.3.3` (PR #242).
 
 ## dde-clipboard / Xwayland screenshot copy
 
@@ -159,6 +163,22 @@ checked against upstream, and drop the snapshot release.
   Reapply errors, uses the correct D-Bus service name and hook path, avoids
   pre-filling `RequestNew` secrets, and uses a regular Wayland dialog
   window.
+
+### 6.3.3 hasSecret without deepin-security-loader
+
+- Upstream 6.3.3 added `hasSecret()` and accepts only callers registered
+  through `SetAllowCaller` by the closed-source `deepin-security-loader`.
+  Fedora cannot ship that loader, so unprivileged callers were rejected and
+  `VPNParametersChecker` treated saved VPN connections as incomplete.
+- Local source: `02-has-secret-polkit-fallback.patch` in the spec keeps the
+  allow-caller registry as the fast path and falls back to Polkit action
+  `com.deepin.dde.network.has-secret` (active local sessions allowed,
+  inactive/any denied), mirroring dde-daemon's security-loader fallback.
+- Upstream PR: https://github.com/linuxdeepin/dde-network-core/pull/699.
+- 6.3.3 also installs `/etc/NetworkManager/conf.d/20-keyfile-crypto-dbus.conf`
+  for Deepin's patched NetworkManager; stock Fedora NetworkManager ignores
+  the `crypto-dbus-*` keys.  The config is packaged to stay close to upstream
+  and references the `org.deepin.dde.Uadp1` service provided by dde-daemon.
 
 ## DTK 6.7.56 / missing release tags for dtkcore, dtkgui and dtkwidget
 
@@ -269,12 +289,11 @@ checked against upstream, and drop the snapshot release.
   `.titlebutton.maximize` class. The theme hides the symbolic icon.
   `03-maximized-restore-button.patch` uses `.maximized` to select the
   existing restore assets, including backdrop, hover and pressed states.
-- Both fixes ship in [deepin-gtk-theme 25.3.7-4](deepin-gtk-theme/README.md)
-  and were merged as separate commits in
+- Both fixes were merged as separate commits in
   [linuxdeepin/deepin-gtk-theme#169](https://github.com/linuxdeepin/deepin-gtk-theme/pull/169)
-  (`f393972` and `4efc31e`).  Upstream has not tagged a new release yet, so
-  the package still applies the two patches on top of 25.3.7; drop them
-  after the next upstream tag.
+  (`f393972` and `4efc31e`) and are included in upstream tag `26.12.30`.
+  The package was updated to 26.12.30 and the two local patches were
+  dropped; see [deepin-gtk-theme](deepin-gtk-theme/README.md).
 
 ## deepin-icon-theme / GTK 4 window buttons use Bloom glyphs
 
