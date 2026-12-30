@@ -1,7 +1,7 @@
 # dde-network-core packaging notes
 
 - Upstream: https://github.com/linuxdeepin/dde-network-core
-- Source used by this spec: direct linuxdeepin upstream (6.3.2)
+- Source used by this spec: direct linuxdeepin upstream (6.3.3)
 - Spec: `dde-network-core.spec`
 
 ## 补丁说明 / Patches
@@ -17,7 +17,33 @@ which Fedora does not build. The patch makes the subdirectory optional
 (`BUILD_DSS_PLUGIN`, default ON for upstream) and the spec passes `OFF`, so
 the build can keep the control center and dock plugins without that dependency.
 
+### Patch1: [`02-has-secret-polkit-fallback.patch`](02-has-secret-polkit-fallback.patch)
+
+上游 6.3.3 新增的 `hasSecret()` 只接受由闭源 `deepin-security-loader` 通过
+`SetAllowCaller` 注册的 D-Bus 调用者。Fedora 没有该组件，未注册的普通用户
+调用会被拒绝，`VPNParametersChecker` 会把已保存的 VPN 误判为缺少密钥并只
+打开配置页。补丁保留 allow-caller 白名单为快路径，对未注册调用者回退到
+Polkit action `com.deepin.dde.network.has-secret`（仅当前活动本地会话
+允许，inactive/any 拒绝），并新增对应策略项。上游 PR 见
+<https://github.com/linuxdeepin/dde-network-core/pull/699>。
+
+`hasSecret()` in upstream 6.3.3 only accepts callers registered through
+`SetAllowCaller` by the closed-source `deepin-security-loader`.  That service
+is not available on Fedora, so unregistered callers were always denied and
+`VPNParametersChecker` treated saved VPN connections as incomplete.  The patch
+keeps the allow-caller registry as the fast path and falls back to Polkit
+action `com.deepin.dde.network.has-secret` (active local sessions allowed,
+inactive/any denied), mirroring the dde-daemon security-loader fallback.
+Upstream PR: <https://github.com/linuxdeepin/dde-network-core/pull/699>.
+
 ## Build notes
+
+6.3.3 installs two new files: `/etc/NetworkManager/conf.d/20-keyfile-crypto-dbus.conf`
+and `%{_datadir}/dde-control-center/permission-interfaces/org.deepin.system-network.json`,
+both packaged by the spec.  The crypto-dbus configuration references the
+`org.deepin.dde.Uadp1` service provided by dde-daemon; stock Fedora
+NetworkManager does not implement the Deepin-specific `crypto-dbus-*` keyfile
+options, so they are ignored there.
 
 **上游已修复 / Fixed upstream:** 6.3.0 已包含标准 NetworkManager 兼容逻辑，
 Fedora 只需设置 `-DENABLE_DEEPIN_NMQT=OFF`，不再应用 `02-nm-api-compat.patch`。

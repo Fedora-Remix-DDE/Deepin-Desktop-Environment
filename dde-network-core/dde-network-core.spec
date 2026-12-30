@@ -4,13 +4,14 @@
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
 Name:           dde-network-core
-Version:        6.3.2
-Release:        2%{?dist}
+Version:        6.3.3
+Release:        1%{?dist}
 Summary:        DDE network library, service and desktop plugins
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-network-core
 Source0:        %{url}/archive/%{version}/dde-network-core-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-network-core/01-skip-dss-plugin.patch
+Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-network-core/02-has-secret-polkit-fallback.patch
 
 BuildRequires:  cmake
 BuildRequires:  clang
@@ -119,6 +120,7 @@ The network tray plugin for the DDE dock.
 %{_datadir}/deepin-service-manager/user/plugin-session-network.json
 %{_datadir}/deepin-service-manager/network-service/translations/
 %config(noreplace) %{_sysconfdir}/NetworkManager/conf.d/deepin.dde.daemon.conf
+%config(noreplace) %{_sysconfdir}/NetworkManager/conf.d/20-keyfile-crypto-dbus.conf
 %{_datadir}/dbus-1/system.d/org.deepin.dde.Network1.conf
 %{_datadir}/polkit-1/actions/com.deepin.dde.network.policy
 %{_prefix}/lib/deepin-daemon/dde-network-secret-dialog
@@ -133,6 +135,7 @@ The network tray plugin for the DDE dock.
 %{_datadir}/dde-control-center/translations/v1.1/network_*.qm
 %{_datadir}/dsg/configs/org.deepin.dde.control-center/network/
 %{_datadir}/dde-control-center/permission-interfaces/org.deepin.dcc-network.json
+%{_datadir}/dde-control-center/permission-interfaces/org.deepin.system-network.json
 
 %files -n dock-network-plugin
 %{_prefix}/lib/dde-dock/plugins/system-trays/libdock-network-plugin.so
@@ -140,6 +143,16 @@ The network tray plugin for the DDE dock.
 %{_datadir}/dde-dock/icons/dcc-setting/dcc-network.dci
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-1
+- Update to 6.3.3: on-demand secret fetching, hasSecret D-Bus API,
+  showPasswordRevealButton default enabled, and NetworkManager keyfile
+  crypto-dbus configuration.
+- Add 02-has-secret-polkit-fallback.patch (upstream PR pending): fall back
+  to Polkit for hasSecret when deepin-security-loader is absent, so VPN
+  connections still work on Fedora.
+- Package the new 20-keyfile-crypto-dbus.conf and
+  org.deepin.system-network.json files.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-2
 - Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1
