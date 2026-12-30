@@ -4,12 +4,12 @@
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
 %global debug_package %{nil}
-%global commit cad47e5064ac7143de672eafc811d6c90887d34c
-%global shortcommit cad47e50
+%global commit c99ca96a7d361c7fb1607fee0ee56611235c9101
+%global shortcommit c99ca96a
 
 Name:           dde-shell
-Version:        6.3.2
-Release:        3%{?dist}
+Version:        6.3.3
+Release:        1%{?dist}
 Summary:        DDE shell, dock and desktop plugin framework
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-shell
@@ -121,6 +121,11 @@ sed -i '/add_compile_options.*-Werror/d' CMakeLists.txt
 %{_libdir}/cmake/DDEShellDock/
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-1
+- Update to 6.3.3 and rebase the fix/crash fork branch onto upstream
+  6.3.3 (c08935e5); pin c99ca96a.
+- Keep 01-optional-examples.patch (verified against the rebased branch).
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-3
 - Build with Clang, -O3, ThinLTO and ld.lld.
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-2
