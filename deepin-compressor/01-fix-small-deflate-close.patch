@@ -1,16 +1,6 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: mozixun <mozixun@fedoraproject.org>
-Date: Wed, 02 Dec 2026 00:00:00 +0800
-Subject: [PATCH] fix: store very small deflate blocks verbatim
-
-The custom fast deflate encoder emits a valid stream that decodes to zero
-bytes for very small inputs (observed for files smaller than 20 bytes).
-That makes ZIPs produced by pzip fail CRC checks.  Store blocks of up to
-32 bytes directly instead.
-
 --- a/src/pzip/src/fast_deflate.cpp
 +++ b/src/pzip/src/fast_deflate.cpp
-@@ -1242,6 +1242,16 @@
+@@ -1240,6 +1240,16 @@
  // 参照 Go compressor.Close
  void FlateWriter::close() {
      if (windowEnd_ > 0) {

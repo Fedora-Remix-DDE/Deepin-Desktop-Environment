@@ -4,23 +4,23 @@
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
 Name:           deepin-compressor
-Version:        6.5.43
-Release:        2%{?dist}
+Version:        6.6.0
+Release:        1%{?dist}
 Summary:        Archive manager for the Deepin desktop environment
 License:        GPL-3.0-or-later AND GPL-2.0-or-later AND LGPL-2.1-or-later AND MPL-1.1
 URL:            https://github.com/linuxdeepin/deepin-compressor
 Source0:        %{url}/archive/%{version}/deepin-compressor-%{version}.tar.gz
-Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-compressor/01-fix-small-deflate.patch
-Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-compressor/02-use-libzip-for-extraction.patch
-Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-compressor/03-fix-plugin-library-path.patch
+Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-compressor/01-fix-small-deflate-close.patch
 
 BuildRequires:  cmake
 BuildRequires:  clang
 BuildRequires:  lld
 BuildRequires:  ninja-build
 BuildRequires:  cmake(Qt6Core)
+BuildRequires:  cmake(Qt6DBus)
 BuildRequires:  cmake(Qt6Gui)
 BuildRequires:  cmake(Qt6Widgets)
+BuildRequires:  cmake(Qt6Concurrent)
 BuildRequires:  cmake(Qt6Core5Compat)
 BuildRequires:  cmake(Qt6LinguistTools)
 BuildRequires:  cmake(Dtk6Core)
@@ -32,6 +32,8 @@ BuildRequires:  libzip-devel
 BuildRequires:  minizip-ng-compat-devel
 BuildRequires:  openssl-devel
 BuildRequires:  zlib-devel
+BuildRequires:  bzip2-devel
+BuildRequires:  xz-devel
 BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(mount)
@@ -66,7 +68,6 @@ sed -i 's|/lib/qt${QT_VERSION_MAJOR}/bin/lrelease|%{_qt6_bindir}/lrelease|' cmak
 %doc README.md
 %{_bindir}/deepin-compressor
 %{_prefix}/lib/deepin-compressor/pzip
-%{_libdir}/deepin-compressor/plugins/
 %{_datadir}/applications/deepin-compressor.desktop
 %{_datadir}/applications/context-menus/
 %{_datadir}/dbus-1/interfaces/com.deepin.Compressor.xml
@@ -78,6 +79,16 @@ sed -i 's|/lib/qt${QT_VERSION_MAJOR}/bin/lrelease|%{_qt6_bindir}/lrelease|' cmak
 %{_datadir}/mime/packages/deepin-compressor.xml
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.6.0-1
+- Update to 6.6.0 archive backend rewrite (libzip/libarchive/minizip/
+  sevenzip/rar/single-file backends compiled in, legacy plugin sources
+  removed). Drop the old libzip extraction and plugin-library-path
+  patches; they target the removed plugin architecture.
+- Keep a refreshed small-deflate fix in FlateWriter::close() so ZIPs
+  containing tiny files still decode correctly.
+- Drop the removed plugins directory from %%files and add bzip2/xz
+  build dependencies required by the new link line.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.5.43-2
 - Build with Clang, -O3, ThinLTO and ld.lld.
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.5.43-1
