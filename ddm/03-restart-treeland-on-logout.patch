@@ -1,8 +1,8 @@
 diff --git a/src/daemon/DdeSeatdControl.cpp b/src/daemon/DdeSeatdControl.cpp
-index f871f34..92f718a 100644
+index 8ec31d8..7ffe15a 100644
 --- a/src/daemon/DdeSeatdControl.cpp
 +++ b/src/daemon/DdeSeatdControl.cpp
-@@ -285,6 +285,20 @@ int DdeSeatdControl::activeVt() {
+@@ -348,6 +348,20 @@ int DdeSeatdControl::activeVt() {
      return m_activeVt;
  }
  
@@ -21,13 +21,13 @@ index f871f34..92f718a 100644
 +}
 +
  int DdeSeatdControl::findAvailableVt() {
-     const int fd = connectUnixSocket(controlSocketPath);
+     const int fd = connectUnixSocket(m_controlSocketPath);
      if (fd == -1)
 diff --git a/src/daemon/DdeSeatdControl.h b/src/daemon/DdeSeatdControl.h
-index bd80589..b5ab726 100644
+index ab8e982..fc70ee3 100644
 --- a/src/daemon/DdeSeatdControl.h
 +++ b/src/daemon/DdeSeatdControl.h
-@@ -20,6 +20,7 @@ public:
+@@ -22,6 +22,7 @@ public:
      void disconnectEventSocket();
  
      int activeVt();
