@@ -6,8 +6,8 @@
 %global srcname dde-qtintegration
 
 Name:           deepin-qt6integration
-Version:        6.7.57
-Release:        2%{?dist}
+Version:        6.7.58
+Release:        1%{?dist}
 Summary:        Qt 6 platform integration plugins for the Deepin desktop
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-qtintegration
@@ -64,6 +64,11 @@ image format plugins and the Chameleon widget style.
 %{_qt6_plugindir}/styles/libchameleon.so
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.7.58-1
+- Update to 6.7.58: mark the Deepin platform theme with
+  `_d_hasDeepinPlatformTheme` for Portal-wrapped theme detection.
+- Keep 01-fix-null-toolbutton.patch (applies cleanly).
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-2
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Keep the final optimization level at -O3 instead of -O2.

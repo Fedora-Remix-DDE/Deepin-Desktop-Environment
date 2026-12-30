@@ -6,8 +6,8 @@
 %global srcname dtkwidget
 
 Name:           dtk6widget
-Version:        6.7.57
-Release:        2%{?dist}
+Version:        6.7.58
+Release:        1%{?dist}
 Summary:        Deepin base graphical widgets library
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dtkwidget
@@ -79,6 +79,9 @@ sed -i 's|/dtk@DTK_VERSION_MAJOR@/DWidget||' misc/DtkWidget.pc.in
 %{_qt6_docdir}/*.qch
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.7.58-1
+- Update to 6.7.58.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-2
 - Build with Clang, -O3, ThinLTO and ld.lld.
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-1

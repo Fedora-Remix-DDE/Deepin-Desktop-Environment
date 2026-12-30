@@ -1,7 +1,7 @@
 # dtkdeclarative packaging notes
 
 Upstream: https://github.com/linuxdeepin/dtkdeclarative  
-Source used by this spec: direct linuxdeepin upstream (6.7.57)  
+Source used by this spec: direct linuxdeepin upstream (6.7.58)  
 Spec: `dtk6declarative.spec`
 
 ## 补丁说明 / Patches
@@ -23,5 +23,7 @@ invokable as well.
 This is a DTK QML module used by dde-shell, dde-launchpad and other QML
 components. The patch is a Qt 6.11 compatibility fix.
 
-dtkdeclarative 6.7.57 is built against the released dtkcore/dtkgui 6.7.57
-tags, so the spec keeps the usual `>= %{version}` build floor.
+dtkdeclarative 6.7.58 is built against the released dtkcore/dtkgui 6.7.58
+tags, so the spec keeps the usual `>= %{version}` build floor.  6.7.58 makes
+`HighlightPanel` derive from `T.Control` and uses the host window palette for
+`Popup`/`ToolTip`; the Qt 6.11 palette patch still applies unchanged.

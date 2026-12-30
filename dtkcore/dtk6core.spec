@@ -6,8 +6,8 @@
 %global srcname dtkcore
 
 Name:           dtk6core
-Version:        6.7.57
-Release:        2%{?dist}
+Version:        6.7.58
+Release:        1%{?dist}
 Summary:        Deepin tool kit core modules
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dtkcore
@@ -74,6 +74,10 @@ sed -i 's|/etc/os-version|/etc/dde-version|' src/dsysinfo.cpp
 %{_qt6_archdatadir}/mkspecs/features/*.prf
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.7.58-1
+- Update to 6.7.58: restore the DCapFSFileEngine read-permission
+  check on Qt >= 6.8 and fix Qt 6.12 unit tests.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-2
 - Build with Clang, -O3, ThinLTO and ld.lld.
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-1

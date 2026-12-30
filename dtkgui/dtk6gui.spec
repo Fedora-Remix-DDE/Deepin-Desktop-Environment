@@ -6,8 +6,8 @@
 %global srcname dtkgui
 
 Name:           dtk6gui
-Version:        6.7.57
-Release:        4%{?dist}
+Version:        6.7.58
+Release:        1%{?dist}
 Summary:        Deepin Toolkit, GUI module for DDE look and feel
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dtkgui
@@ -77,6 +77,10 @@ This package contains development files for %{name}.
 %{_qt6_archdatadir}/mkspecs/modules/*.pri
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.7.58-1
+- Update to 6.7.58: detect the Deepin platform theme behind the portal
+  platform theme through the application marker property.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-4
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Append GCC's include directory with -idirafter so omp.h resolves only after Clang's own intrinsic headers.

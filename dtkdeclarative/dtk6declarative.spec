@@ -6,8 +6,8 @@
 %global srcname dtkdeclarative
 
 Name:           dtk6declarative
-Version:        6.7.57
-Release:        2%{?dist}
+Version:        6.7.58
+Release:        1%{?dist}
 Summary:        Deepin widget development toolkit based on QtQuick/QtQml
 License:        LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dtkdeclarative
@@ -86,6 +86,11 @@ This package contains development files for %{name}.
 %{_datadir}/qtcreator/templates/wizards/projects/qml6-app-template/
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.7.58-1
+- Update to 6.7.58: HighlightPanel is a Control, Popup/ToolTip follow
+  the host window palette, and translations are updated.
+- Keep 01-qt611-palette.patch (applies cleanly).
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-2
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Keep the final optimization level at -O3 instead of -Ofast.
