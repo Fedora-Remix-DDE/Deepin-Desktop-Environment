@@ -4,8 +4,8 @@
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
 Name:           dde-calendar
-Version:        6.6.13
-Release:        3%{?dist}
+Version:        6.6.16
+Release:        1%{?dist}
 Summary:        Calendar application for the Deepin desktop environment
 
 License:        LGPL-3.0-or-later AND LGPL-2.0-or-later AND GPL-3.0-or-later
@@ -87,6 +87,11 @@ combines a calendar view with events, reminders and a small calendar service.
 %config(noreplace) %{_sysconfdir}/xdg/autostart/dde-calendar-service.desktop
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.6.16-1
+- Update to 6.6.16: lunar date display/recurrence and reminder fixes,
+  calendar service 12/24-hour format sync, account name handling, and
+  DDE-only service autostart.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-3
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Use RelWithDebInfo with explicit release flags instead of the upstream Release block, avoiding -ffile-prefix-map and the empty debugsource package.

@@ -4,8 +4,8 @@
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
 Name:           deepin-editor
-Version:        6.6.13
-Release:        3%{?dist}
+Version:        6.7.0
+Release:        1%{?dist}
 Summary:        Text editor for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-editor
@@ -61,6 +61,9 @@ environment, with syntax highlighting, tabbed editing and print support.
 %{_datadir}/icons/hicolor/scalable/apps/deepin-editor.svg
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.7.0-1
+- Update to 6.7.0.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-3
 - Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-2

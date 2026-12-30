@@ -1,7 +1,7 @@
 # deepin-fcitx5configtool-plugin packaging notes
 
 Upstream: https://github.com/linuxdeepin/deepin-fcitx5configtool-plugin  
-Source used by this spec: direct linuxdeepin upstream (6.1.0)  
+Source used by this spec: direct linuxdeepin upstream (6.1.1)  
 Spec: `deepin-fcitx5configtool-plugin.spec`
 
 ## 补丁说明 / Patches

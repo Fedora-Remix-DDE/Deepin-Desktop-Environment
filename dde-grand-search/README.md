@@ -1,7 +1,7 @@
 # dde-grand-search packaging notes
 
 Upstream: https://github.com/linuxdeepin/dde-grand-search  
-Source used by this spec: direct linuxdeepin upstream (6.1.5)  
+Source used by this spec: direct linuxdeepin upstream (6.2.0)  
 Spec: `dde-grand-search.spec`
 
 ## 补丁说明 / Patches
@@ -31,3 +31,7 @@ documentation-only patch.
 
 The daemon needs `util-dfm-devel`, `dde-shell-devel`, `dde-tray-loader-devel`,
 `deepin-service-manager-devel`, `deepin-pdfium-devel`, Boost and lucene++.
+
+6.2.0 adds App Store application search and migrates search settings to
+DConfig, installing `org.deepin.dde.grand-search.json` under
+`%{_datadir}/dsg/configs/org.deepin.dde.grand-search/`; the spec packages it.

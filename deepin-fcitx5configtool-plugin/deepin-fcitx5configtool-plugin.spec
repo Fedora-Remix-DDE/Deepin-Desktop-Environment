@@ -4,8 +4,8 @@
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
 Name:           deepin-fcitx5configtool-plugin
-Version:        6.1.0
-Release:        2%{?dist}
+Version:        6.1.1
+Release:        1%{?dist}
 Summary:        Fcitx5 input method configuration plugin for DDE Control Center
 License:        GPL-2.0-or-later AND LGPL-2.1-or-later
 URL:            https://github.com/linuxdeepin/deepin-fcitx5configtool-plugin
@@ -74,6 +74,11 @@ Control Center.
 %{_datadir}/dcc-fcitx5configtool-exec/translations/
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.1.1-1
+- Update to 6.1.1: wait for desktop autostart before restarting fcitx5
+  and add pluginmeta.json for dde-control-center 6.2.3+.
+- 01-fedora-cxx20.patch still applies.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.1.0-2
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Keep the final optimization level at -O3 for all targets.

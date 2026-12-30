@@ -4,8 +4,8 @@
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
 Name:           dde-grand-search
-Version:        6.1.5
-Release:        3%{?dist}
+Version:        6.2.0
+Release:        1%{?dist}
 Summary:        Global search service for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-grand-search
@@ -113,8 +113,14 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/applications/dde-grand-search.desktop
 %{_datadir}/deepin-manual/manual-assets/application/dde-grand-search/
 %{_datadir}/deepin-service-manager/other/grand-search-daemon.json
+%{_datadir}/dsg/configs/org.deepin.dde.grand-search/
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.2.0-1
+- Update to 6.2.0: add App Store application search, migrate search
+  configuration to DConfig, and package the new DConfig metadata.
+- Both local patches still apply.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.1.5-3
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Normalize the upstream --as-needed linker flag for ld.lld.
