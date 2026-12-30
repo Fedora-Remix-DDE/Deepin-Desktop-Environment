@@ -38,11 +38,11 @@ Go packages remain on the Go toolchain.
 
 ## Patch index
 
-**补丁索引：** 下列 35 个包共应用 59 个补丁。每份 README 按 spec 中的 `PatchN`
+**补丁索引：** 下列 36 个包共应用 60 个补丁。每份 README 按 spec 中的 `PatchN`
 顺序链接到补丁文件，用中英文说明改动、所解决的问题及适用范围。文件名前缀是历史编号，
 例如录屏工具的 `Patch1` 对应 `03-use-system-libs.patch`。增删或刷新补丁时请同步更新说明。
 
-These 35 packages apply 59 patches. Each README links to the patch files
+These 36 packages apply 60 patches. Each README links to the patch files
 in spec order and explains the change, problem and scope in Chinese and
 English. Follow `PatchN` rather than the historical filename prefix.
 

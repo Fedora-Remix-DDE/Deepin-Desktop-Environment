@@ -10,6 +10,7 @@ Summary:        Terminal emulator for the Deepin desktop environment
 License:        GPL-3.0-or-later AND BSD-3-Clause
 URL:            https://github.com/linuxdeepin/deepin-terminal
 Source0:        %{url}/archive/%{version}/deepin-terminal-%{version}.tar.gz
+Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/2428437090392abb52d1c27c28afee6d4bb7d72e/deepin-terminal/01-chardet-detect-r-length.patch
 
 BuildRequires:  cmake
 BuildRequires:  clang
@@ -78,6 +79,8 @@ export CMAKE_POLICY_VERSION_MINIMUM=3.5
 - Update to 6.6.0: the terminal widget is now self-developed and compiled
   directly into the main binary, removing the 3rdparty library install.
   Drop the obsolete prep sed and install cleanup commands.
+- Add 01-chardet-detect-r-length.patch for Fedora libchardet's three-argument
+  detect_r() signature.
 
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.5.43-3
 - Build with Clang, -O3, ThinLTO and ld.lld.
