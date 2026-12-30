@@ -1,10 +1,10 @@
-%global commit 6467ac1885f3bd85d79fd526d675c31b72442d9b
-%global shortcommit 6467ac1
+%global commit 92b51680324e1dbebed28ae49ea2358a68c5d76b
+%global shortcommit 92b5168
 %global debug_package %{nil}
 
 Name:           deepin-power-control
-Version:        2.0.9
-Release:        0.1.20261228git%{shortcommit}%{?dist}
+Version:        2.0.11
+Release:        0.1.20261230git%{shortcommit}%{?dist}
 Summary:        Deepin power mode management with power-profiles-daemon fallback
 License:        GPL-3.0-or-later AND Apache-2.0 AND BSD-2-Clause
 URL:            https://github.com/linuxdeepin/deepin-power-control
@@ -53,6 +53,11 @@ go test ./...
 %config(noreplace) %{_sysconfdir}/deepin-power-control/config.yaml
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 2.0.11-0.1.20261230git92b5168
+- Rebase the power-profiles-daemon fallback onto upstream 2.0.11
+  (ded47e96); include the restored device-idle configs and AMDI0010
+  runtime PM fix.
+
 * Mon Dec 28 2026 mozixun <mozixun@fedoraproject.org> - 2.0.9-0.1.20261228git6467ac1
 - Initial Fedora package.
 - Add the power-profiles-daemon fallback when TLP is not installed or

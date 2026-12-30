@@ -1,14 +1,14 @@
 # deepin-power-control packaging notes
 
 Upstream: https://github.com/linuxdeepin/deepin-power-control  
-Source used by this spec: **Fedora Remix fork**, commit `6467ac1`  
+Source used by this spec: **Fedora Remix fork**, commit `92b5168`  
 Fork: https://github.com/Fedora-Remix-DDE/deepin-power-control  
-Spec: `deepin-power-control.spec` — packaged as `deepin-power-control 2.0.9`
+Spec: `deepin-power-control.spec` — packaged as `deepin-power-control 2.0.11`
 
 ## Source delta
 
-The fork commit `6467ac1` is based on upstream `e8d37c9` (Debian version
-2.0.9) and adds the power-profiles-daemon fallback:
+The fork commit `92b5168` is based on upstream 2.0.11 (`ded47e96`) and adds
+the power-profiles-daemon fallback (upstream PR #4):
 
 - Each process detects once whether TLP is installed and `tlp.service` is
   active.
