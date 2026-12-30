@@ -1,16 +1,16 @@
 # Build with Clang, -O3, ThinLTO and ld.lld.
 %global toolchain clang
 %global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
-%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
+%global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags} -Wl,--lto-O3
 
 %global debug_package %{nil}
 
-%global commit d8e57fe45f9fba040e069ae9514cc74dfb0e30a6
-%global shortcommit d8e57fe
+%global commit 1e64f5f3e55ee73054906505f3c0fd9b37a29b2c
+%global shortcommit 1e64f5f
 
 Name:           treeland
-Version:        0.12.6
-Release:        5.20261226git%{shortcommit}%{?dist}
+Version:        0.13.0
+Release:        1.20261230git%{shortcommit}.clang%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -204,6 +204,47 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 0.13.0-1.20261230git1e64f5f.clang
+- Rebase onto linuxdeepin/treeland 0.13.0 (a1f5ec2b3): adopt upstream's
+  once-per-frame GPU wait and finishRenderTarget lifecycle, FontManager font
+  synchronization, keypad shortcut handling, cursor fallback and dropped
+  surface disconnection, empty-preedit clearing, backlight fixes, layer proxy
+  cleanup and opacity fixes, containerized protocol test support and lock
+  screen positioning after VT switches.
+- Port local Vulkan render-buffer validation to the upstream
+  prepareVulkanRenderTarget/finishRenderTarget lifecycle; keep explicit
+  Vulkan and automatic renderer selection as separate commits.
+- Keep the QML output object metatype fix, merged upstream as
+  linuxdeepin/treeland#1925 (ff3681ae).
+
+* Tue Dec 29 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-11.20261229gitf612fa7.clang
+- Restore previously committed heads when a multi-output apply fails.
+- Keep idle mirrors, rotated and fractional outputs, and Pixman redraws
+  consistent. Accept pointer input on negative output coordinates.
+- Let seat events run after a failed DRM frame and detach retired Vulkan
+  targets from the output cache before VT recovery.
+- Fold implicit pointer grabs and cursor enter-serial checks into the
+  seat commit for popup focus and drag cleanup.
+
+* Mon Dec 28 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-10.20261228gitbad8cc3.clang
+- Revert the Waylib cursor-path changes from the wrong-cursor investigation.
+- Keep tagged input-method panels from creating compositor resize handles.
+
+* Mon Dec 28 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-9.20261228gitc9592be.clang
+- Keep tagged input-method panels out of interactive resizing, so a hidden
+  overlay with an empty input region cannot create resize handles over other
+  windows.
+
+* Mon Dec 28 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-8.20261228git0e8af91.clang
+- Keep Wayland cursor shapes and hotspots paired with the current pixels
+  through Qt Quick, padding and output submission. Clear stale images
+  after failed texture imports and handle stationary visibility changes.
+- Fix cursor-layer scaling during viewport rotation. Add pixel and hotspot
+  coverage for stationary resize-to-text changes, padded cursors, rotation
+  and recovery after a failed Vulkan upload.
+- Include the DDM output metatype fix and Qt 6.12 partial redraw adaptations.
+- Keep Clang and ThinLTO and set LLD's LTO optimization level to -O3.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-5.20261226gitd8e57fe
 - Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 26 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-4.20261226gitd8e57fe

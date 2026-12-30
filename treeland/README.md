@@ -9,16 +9,17 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `d8e57fe45f9fba040e069ae9514cc74dfb0e30a6` (`d8e57fe`),
-packaged as `treeland 0.12.6-4.20261226gitd8e57fe`.
+Pinned commit: `1e64f5f3e55ee73054906505f3c0fd9b37a29b2c` (`1e64f5f`),
+packaged as `treeland 0.13.0-1.20261230git1e64f5f.clang`.
 
-The fork is rebased onto [`linuxdeepin/treeland` master (`5cdc6ef05`)](https://github.com/linuxdeepin/treeland/commit/5cdc6ef05bd01ce3ba6c0bbf53986c964debb993). The update adopts upstream's force-render damage handling, three-argument output commit-job callbacks, output-group migration/invalidate ordering, XWayland `_NET_WM_ALLOWED_ACTIONS` support, the `user@.service.d/treeland.conf` drop-in and session-stop shutdown behavior; local commits are rewrapped on top. Upstream text-input focus lifecycle, persistent input popups, F_CursorRect-gated popup placement and IM candidate panel repositioning are adopted directly; the local input-method additions cover seat keyboard-filter routing, session isolation and socket recovery, and caret/window geometry tracking across outputs.
+The fork is rebased onto [`linuxdeepin/treeland` master (`a1f5ec2b3`)](https://github.com/linuxdeepin/treeland/commit/a1f5ec2b308e4d634ec5f23eb4c473d61d180d49) at version 0.13.0. The update adopts upstream's once-per-frame GPU wait with the `finishRenderTarget()` lifecycle, FontManager application-font synchronization, keypad shortcut handling, cursor default fallback and dropped surface disconnection, empty-preedit clearing, backlight rounding and single-device matching, layer proxy cleanup, opacity-safe damage rendering, containerized protocol test support, and lock-screen positioning after TTY switches; local commits are rewrapped on top. Upstream's earlier force-render damage handling, three-argument output commit-job callbacks, output-group ordering, XWayland allowed actions, `user@.service.d/treeland.conf` drop-in and session-stop shutdown behavior remain adopted directly. The local Vulkan render-buffer validation is adapted to upstream's `prepareVulkanRenderTarget()`/`finishRenderTarget()` interface; the local input-method additions cover seat keyboard-filter routing, session isolation and socket recovery, and caret/window geometry tracking across outputs. The QML output object metatype fix from this fork (`51cae2be`) was merged upstream as [`linuxdeepin/treeland#1925`](https://github.com/linuxdeepin/treeland/pull/1925) (`ff3681ae`); the fork keeps its rebased copy of the same patch.
 
 ## Fork delta
 
-0.12.6 使用上游的 Qt Quick 损伤树、按输出的帧调度、缓冲区历史及 DConfig 调试开关，
+0.13.0 使用上游的 Qt Quick 损伤树、按输出的帧调度、缓冲区历史及 DConfig 调试开关，
 并适配 Qt 6.12 的私有 ABI 与 QRhi。Vulkan 和原生 GLES2 默认启用局部重绘；
-设置 `WAYLIB_DAMAGE=off` 可回退到完整绘制。显式 Vulkan 后端与自动选后端的策略仍分属两个提交。
+设置 `WAYLIB_DAMAGE=off` 可回退到完整绘制。显式 Vulkan 后端与自动选后端的策略仍分属两个提交；
+渲染缓冲区获取/释放接入上游的 `prepareVulkanRenderTarget()`/`finishRenderTarget()` 生命周期与每帧一次 GPU 等待。
 
 启动器独立缓存壁纸模糊，翻页时可复用；壁纸、尺寸或效果参数改变时刷新。窗口背景模糊
 仅在采样内容和映射可确认不变时复用快照；背景损伤、未知渲染范围、重采样或输出恢复时重新抓取。
@@ -31,20 +32,27 @@ The fork carries the Fedora/Treeland work that upstream does not have:
   and finally Pixman, while honoring explicit overrides and skipping
   pre-1.3 NVIDIA devices on the automatic Vulkan path;
 - Qt 6.12 scene graph and QRhi adaptations for upstream partial redraws,
-  including nested layer rendering and texture retirement;
-- backend-specific backdrop textures and synchronization, mirror source
-  changes that preserve window ownership, and rollback of rejected layouts;
+  including nested layer rendering, retained Pixman damage and Vulkan
+  target retirement across VT changes;
+- multi-output enable-before-disable transactions with rollback, ordered
+  mirror groups that repaint when idle, rotations and fractional scaling,
+  pointer input at negative layout coordinates, and CRTC recovery after
+  returning to the compositor's VT;
+- backend-specific backdrop textures and synchronization, and mirror source
+  changes that preserve window ownership;
 - X11 layer and transient ordering using upstream's stacking helpers,
   oversized popup bounds and classification of untyped transient menus;
 - fractional DPI handling for Electron/Chromium via XSETTINGS
   `Gdk/UnscaledDPI`;
 - input-method seat keyboard-filter routing, session isolation, IME socket
   reconnection and caret/window geometry tracking across outputs, on top of
-  upstream text-input and input-popup lifecycle fixes;
+  upstream text-input and input-popup lifecycle fixes; tagged candidate
+  panels do not participate in compositor interactive resizing;
 - Show Desktop cancellation scoped to the windows it hid, with activation
   revalidation when modal dialogs or focus owners change;
-- pointer-drag hover/release handling and drag-icon teardown tied to
-  `wlr_drag_icon` rather than the client `wl_surface`;
+- one seat commit for nested-popup focus, pointer implicit grabs across Qt
+  hover changes, cursor enter-serial validation, drag release and drag-icon
+  teardown tied to `wlr_drag_icon`;
 - generic Vulkan DMA-BUF texture modifier max-extent filtering folded into
   `feat(vulkan): enhance the Vulkan backend`: query each advertised modifier
   with the exact dde-wlroots import parameters (external DMA-BUF memory,
@@ -53,8 +61,6 @@ The fork carries the Fedora/Treeland work that upstream does not have:
   modifiers strictly dominated in width and height by another modifier of the
   same format; stale surface-buffer rejection after a failed import also
   avoids large-window corruption;
-- wl_pointer implicit-grab preservation across Qt hover changes and
-  enter-serial validation for cursor-shape/`set_cursor` requests;
 - partial `ext-background-effect-v1` blur regions and cached Launchpad wallpaper effects;
 - the cursor-provider sampling crash fix folded into
   `feat(vulkan): enhance the Vulkan backend`: `CursorTextureProvider`
@@ -70,8 +76,6 @@ The fork carries the Fedora/Treeland work that upstream does not have:
   blitter callbacks, serialized-format damage-clear pipeline cache, plain-text
   rendering of client titles/appIds, bounded appId configuration caches, and
   the lock-screen DTK Vulkan workaround;
-- the pointer implicit-grab fix and cursor enter-serial validation merged into
-  one `fix(seat)` commit;
 - skip sessions whose shutdown has started when fanning out XSettings scale
   updates, preventing a queued apply() from racing XWayland teardown and raising
   SIGPIPE during logout/relogin;
@@ -81,8 +85,7 @@ The fork carries the Fedora/Treeland work that upstream does not have:
   wallpaper surfaces carry a real wlroots role object, layer-shell extension
   objects die with their wl_surface, invalid capture masks fail with
   `source_failed(other)`, and bare text-input surfaces are ignored safely;
-- explicit `qt6-qt5compat` runtime requirement for DTK QML effects;
-- CRTC mode resynchronisation after VT switches.
+- explicit `qt6-qt5compat` runtime requirement for DTK QML effects.
 
 ## 补丁说明 / Patches
 
@@ -103,4 +106,5 @@ The bundled Waylib requires Qt 6.12 or newer, including the Qt Quick and Qt GUI
 private development packages. Treeland also builds against `dde-wlroots-devel >=
 0.20.2-16` and the DTK declarative/system settings modules. The spec uses
 `pkgconfig(udev)` to locate the backlight helper and rules directory. DDM starts
-Treeland for the greeter and the user session.
+Treeland for the greeter and the user session. The RPM uses Clang `-O3`,
+ThinLTO and LLD with `--lto-O3`.
