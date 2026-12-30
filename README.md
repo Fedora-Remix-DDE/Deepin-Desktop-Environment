@@ -94,7 +94,7 @@ upstream release-data tags.  The current 2026.10.28 release describes the
 last compatible Deepin 25.3 line; newer tags (for example 2026.12.10) only
 change the OS identity to Deepin 27.0.0 and would make `/etc/dde-version`,
 `/usr/share/deepin/desktop-version` and the About pages disagree with the
-DDE 6.3.1 / 25.3 package set shipped here.  Fedora remains the owner of
+DDE 6.3.3 / 25.3 package set shipped here.  Fedora remains the owner of
 `/etc/lsb-release`.
 
 The `dde-desktop` virtual package is not an RPM.  It is provided by the
@@ -403,7 +403,7 @@ commits) or local filenames. For a local filename, stage the file from the
 package directory in `%{_sourcedir}` when building the SRPM. An online
 spec URL alone cannot supply those files.
 
-Upstream tarballs come from GitHub/GitLab archives. DTK 6.7.57 has tags
+Upstream tarballs come from GitHub/GitLab archives. DTK 6.7.58 has tags
 for all modules, including `dtkcore`, `dtkgui` and `dtkwidget`, so those
 three specs no longer need the temporary 6.7.56 release-commit pins.
 
