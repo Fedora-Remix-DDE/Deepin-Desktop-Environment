@@ -10,10 +10,12 @@ Spec: `xdg-desktop-portal-dde.spec`
 > `linuxdeepin/xdg-desktop-portal-dde` repository. The fork is pinned by
 > commit in the spec.
 
-Pinned commit: `8b28ba86ce2d72c63b051cfcf97451971df4ee99` (`8b28ba86`),
-packaged as `xdg-desktop-portal-dde 6.3.2-3.20261226git8b28ba86`.
-The fork is rebased onto upstream `6.3.2` (`8fac284`) and keeps the upstream
-`RemoteDesktop` portal and `Settings` GSettings passthrough.
+Pinned commit: `8ee02b9005a47f0a7b7baefd0a4828ae713096f5` (`8ee02b90`),
+packaged as `xdg-desktop-portal-dde 6.3.3-1.20261230git8ee02b90`.
+The fork is rebased onto upstream `6.3.3` (`a610f538`) and keeps the upstream
+`RemoteDesktop` portal and `Settings` GSettings passthrough. Upstream 6.3.3
+closes the GBM render-node file descriptor when GBM device creation fails and
+uses public inheritance for the cursor capture session.
 
 ## Build notes
 
@@ -47,13 +49,13 @@ bridge; GTK settings follow the upstream GSettings passthrough path.
 
 ## 源码分支修复 / Source delta
 
-以下改动来自固定在 [`8b28ba86`](https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced/commit/8b28ba86ce2d72c63b051cfcf97451971df4ee99)
+以下改动来自固定在 [`8ee02b90`](https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced/commit/8ee02b9005a47f0a7b7baefd0a4828ae713096f5)
 的源码分支，spec 没有另加补丁：
 
-- 保留上游 6.3.2 的 RemoteDesktop portal，并补齐本地录屏重写与它的兼容接口
+- 保留上游 6.3.3 的 RemoteDesktop portal，并补齐本地录屏重写与它的兼容接口
   （`Stream::output`、`AbstractPipeWireStream::captureSize()`、同步的
   `startStreamingOutput`/`stopStreaming(uint)` 兼容入口），保持录屏会话行为一致。
-- 保留上游 6.3.2 的 GSettings Settings 透传和 `dde-appearance` 同步，并透传
+- 保留上游 6.3.3 的 GSettings Settings 透传和 `dde-appearance` 同步，并透传
   `gtk-im-module`，避免 GTK4 Wayland 应用因 portal 缺少该键而回退到内置
   `simple` 模块导致输入法完全失效；仅保留本地的原生外观可靠性修复、服务重启/延迟回复
   处理、空 `ReadAll` 过滤、Treeland 协议移除回退和 Wayland Notification 导出。

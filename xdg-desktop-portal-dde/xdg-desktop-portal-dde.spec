@@ -3,13 +3,13 @@
 %global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
-%global commit 8b28ba86ce2d72c63b051cfcf97451971df4ee99
-%global shortcommit 8b28ba86
+%global commit 8ee02b9005a47f0a7b7baefd0a4828ae713096f5
+%global shortcommit 8ee02b90
 %global debug_package %{nil}
 
 Name:           xdg-desktop-portal-dde
-Version:        6.3.2
-Release:        4.20261226git%{shortcommit}%{?dist}
+Version:        6.3.3
+Release:        1.20261230git%{shortcommit}%{?dist}
 Summary:        Deepin backend implementation for xdg-desktop-portal
 License:        LGPL-3.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced
@@ -94,6 +94,12 @@ applications.
 %{_datadir}/dsg/icons/portal-screencast.dci
 
 %changelog
+* Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-1.20261230git8ee02b90
+- Rebase onto upstream 6.3.3 (a610f538): adopt the GBM render-node fd leak
+  fix and public inheritance for the cursor capture session, while keeping
+  the local screenshot, PipeWire screencast, settings and GlobalShortcuts
+  fixes.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-4.20261226git8b28ba86
 - Build with Clang, -O3, ThinLTO and ld.lld.
 * Sat Dec 26 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-3.20261226git8b28ba86
