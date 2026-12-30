@@ -1,9 +1,7 @@
-diff --git a/CMakeLists.txt b/CMakeLists.txt
-index f414213..a7fa55d 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -62,7 +62,7 @@ include_directories(${CMAKE_SOURCE_DIR}/3rdparty)
- include_directories(${CMAKE_SOURCE_DIR}/src/tools)
+@@ -64,7 +64,7 @@
+ include(${CMAKE_SOURCE_DIR}/cmake/install_dconfig.cmake)
  
  # 平台库目录
 -set(LIB_PLATFORM_DIR "${CMAKE_INSTALL_PREFIX}/lib/${CMAKE_LIBRARY_ARCHITECTURE}")
