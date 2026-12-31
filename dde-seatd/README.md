@@ -20,6 +20,26 @@ VT. TTYReset then restores kernel keyboard mode and re-enables VT switching,
 so Alt+F4 can escape to another VT. The patch keeps the fd open for the
 lifetime of the grouped VT and closes it on seat/group destruction.
 
+### Patch1: [`02-wait-for-client-exit-before-vt-restore.patch`](02-wait-for-client-exit-before-vt-restore.patch)
+
+在 libseat client 进程真正退出后，再对其 VT 调用 `vt_close_fd()`/`vt_close()` 恢复
+`KD_TEXT`。关机时 `treeland.service` 被 SIGTERM 关闭，libseat socket 可能先于
+compositor 进程退出完成而断开；如果此时立刻做 `KDSETMODE(KD_TEXT)`，fbcon 会触发
+`fbdev` 强制 modeset，并与 compositor 仍在进行的 DRM master/fd teardown 竞态。
+补丁通过 pidfd 等待 client 进程退出后再清理 VT；超时则跳过 VT 恢复，避免和仍然存活
+的 compositor 抢显示。这样既保留关机时把活动 VT 交还文本控制台、显示 systemd
+关机信息的行为，也消除关机卡死的竞态窗口。
+
+Wait for the libseat client process to exit before restoring its VT to
+`KD_TEXT`. On shutdown, `treeland.service` is terminated by SIGTERM and the
+libseat socket can disconnect before the compositor process has finished
+exiting. Restoring `KD_TEXT` at that point makes fbcon perform a forced
+fbdev modeset concurrently with the compositor's DRM master/fd teardown.
+The patch waits for the client process to exit via pidfd before cleaning up
+the VT, and skips the VT restore on timeout instead of racing a live
+compositor. The active VT is still handed back to the text console for
+systemd shutdown messages, without the shutdown race window.
+
 ## Build notes
 
 This is a runtime correctness fix for Fedora's logind/kmscon combination. It

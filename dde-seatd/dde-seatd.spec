@@ -7,7 +7,7 @@
 
 Name:           dde-seatd
 Version:        0.9.3
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Seat management daemon and library for DDE
 License:        MIT
 URL:            https://github.com/linuxdeepin/dde-seatd
@@ -15,6 +15,7 @@ Source0:        %{url}/archive/%{tag}/dde-seatd-%{tag}.tar.gz
 Source1:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-seatd/dde-seatd.conf
 Source2:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-seatd/90-dde-seatd.preset
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-seatd/01-hold-group-vt-fd.patch
+Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-seatd/02-wait-for-client-exit-before-vt-restore.patch
 
 BuildRequires:  meson
 BuildRequires:  clang
@@ -84,6 +85,13 @@ install -Dm644 %{SOURCE2} %{buildroot}%{_presetdir}/90-dde-seatd.preset
 %{_libdir}/pkgconfig/libdde-seat.pc
 
 %changelog
+* Thu Dec 31 2026 mozixun <mozixun@fedoraproject.org> - 0.9.3-10
+- Wait for a disconnected libseat client process to exit before restoring
+  its VT to KD_TEXT. This serializes the fbcon/fbdev forced modeset after
+  the compositor has released DRM master/closed its DRM fds, avoiding a
+  shutdown hang while preserving the text-console handoff for systemd
+  shutdown messages.
+
 * Sun Dec 27 2026 mozixun <mozixun@fedoraproject.org> - 0.9.3-9
 - Build with Clang, -O3, ThinLTO and ld.lld.
 - Disable warnings-as-errors (-Dwerror=false) and fetch Patch0 from its
