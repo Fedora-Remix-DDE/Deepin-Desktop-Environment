@@ -5,12 +5,12 @@
 
 %global debug_package %{nil}
 
-%global commit 1e64f5f3e55ee73054906505f3c0fd9b37a29b2c
-%global shortcommit 1e64f5f
+%global commit 298aad812d67cbf08e8b0d4d2a23e9e8627b5d4d
+%global shortcommit 298aad8
 
 Name:           treeland
 Version:        0.13.0
-Release:        1.20261230git%{shortcommit}.clang%{?dist}
+Release:        2.20261231git%{shortcommit}.clang%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -204,6 +204,22 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Thu Dec 31 2026 mozixun <mozixun@fedoraproject.org> - 0.13.0-2.20261231git298aad8.clang
+- Rebase onto linuxdeepin/treeland master 7a4636f37 and adopt the
+  WaylandServer refactor: move damage tracking config to OutputManager,
+  effect mask caching to DConfigManager, remote-debug lifecycle to
+  TreelandRemoteSource, workspace/focus/session notifications into their
+  owning classes, drop the WaylandServer Treeland pointer, and track the
+  selected user in GreeterProxy.
+- Drop the local QML output metatype fix now provided upstream by
+  linuxdeepin/treeland#1925 (ff3681ae).
+- Adopt upstream's multitaskview new-workspace hover preview on top of the
+  local wallpaper caching and backdrop effects. Keep local Vulkan, renderer
+  selection, multi-output, XWayland, input-method and Show Desktop fixes
+  adapted to the new interfaces.
+- Keep output-content invalidation on session and lock-screen changes and
+  keep XWayland-disabled guards on the moved session notifications.
+
 * Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 0.13.0-1.20261230git1e64f5f.clang
 - Rebase onto linuxdeepin/treeland 0.13.0 (a1f5ec2b3): adopt upstream's
   once-per-frame GPU wait and finishRenderTarget lifecycle, FontManager font
