@@ -4,12 +4,12 @@
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
 %global debug_package %{nil}
-%global commit 3f6fa5dde33f40e41d6cd025db50980c8ac335ce
-%global shortcommit 3f6fa5dd
+%global commit 70b471edfda73f48da091d82e26f839adb4e1028
+%global shortcommit 70b471ed
 
 Name:           dde-shell
 Version:        6.3.3
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        DDE shell, dock and desktop plugin framework
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-shell
@@ -121,6 +121,18 @@ sed -i '/add_compile_options.*-Werror/d' CMakeLists.txt
 %{_libdir}/cmake/DDEShellDock/
 
 %changelog
+* Thu Dec 31 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-3
+- Reorganize fix/crash into focused commits and pin 70b471ed.
+- Reuse shared popup/menu/tooltip Wayland platform windows while hidden
+  instead of destroying and recreating wl_surface/EGL/DTK objects; decouple
+  the Treeland tooltip from the dock child-popup role and avoid DTK
+  decoration on the tooltip window.
+- Keep popups on a stable screen, stop screenChanged feedback loops, keep
+  submenu WaylandOutput hosts resident, and delay Wayland popup activation
+  until the surface is mapped.
+- Preserve tray/layer-shell/plugin surface/XEmbed/xdg-activation lifetime
+  fixes, taskbar menu anchor and generic task icon scaling fixes.
+
 * Thu Dec 31 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-2
 - Recreate layer-shell windows through the public QWindow destroy/create
   lifecycle instead of resetting QWaylandWindow directly on a visible
