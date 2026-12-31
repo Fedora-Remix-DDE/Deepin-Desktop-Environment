@@ -9,10 +9,10 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `298aad812d67cbf08e8b0d4d2a23e9e8627b5d4d` (`298aad8`),
-packaged as `treeland 0.13.0-2.20261231git298aad8.clang`.
+Pinned commit: `e92d9a6363005bd37e520073e880413416c79fba` (`e92d9a6`),
+packaged as `treeland 0.13.0-3.20261231gite92d9a6.clang`.
 
-The fork is rebased onto [`linuxdeepin/treeland` master (`7a4636f37`)](https://github.com/linuxdeepin/treeland/commit/7a4636f378f5ec6a7430ad76294a51eb5f22213f) at version 0.13.0. This update adopts the WaylandServer refactor: damage-tracking configuration moves to `OutputManager`, effect-mask caching to `DConfigManager`, remote-debug lifecycle management to `TreelandRemoteSource`, workspace/focus/session notifications into their owning classes, `WaylandServer::init()` drops the `Treeland` pointer, and `GreeterProxy` tracks the selected user itself. It also adopts upstream's multitaskview new-workspace hover preview. The local commits are rewrapped on top; the local QML output object metatype fix is dropped because upstream now provides the same patch and test via [`linuxdeepin/treeland#1925`](https://github.com/linuxdeepin/treeland/pull/1925) (`ff3681ae`). The fork retains its local Vulkan renderer and render-buffer validation, automatic renderer selection, multi-output transactions and recovery, XWayland stacking, input-method routing/state, input-popup geometry, Show Desktop protection, QML damage/backdrop caching, and the session/lock-screen output-content invalidation and XWayland-disabled guards adapted to the moved WaylandServer interfaces.
+The fork is rebased onto [`linuxdeepin/treeland` master (`7a4636f37`)](https://github.com/linuxdeepin/treeland/commit/7a4636f378f5ec6a7430ad76294a51eb5f22213f) at version 0.13.0. This update adopts the WaylandServer refactor: damage-tracking configuration moves to `OutputManager`, effect-mask caching to `DConfigManager`, remote-debug lifecycle management to `TreelandRemoteSource`, workspace/focus/session notifications into their owning classes, `WaylandServer::init()` drops the `Treeland` pointer, and `GreeterProxy` tracks the selected user itself. It also adopts upstream's multitaskview new-workspace hover preview. The local commits are rewrapped on top; the local QML output object metatype fix is dropped because upstream now provides the same patch and test via [`linuxdeepin/treeland#1925`](https://github.com/linuxdeepin/treeland/pull/1925) (`ff3681ae`). The fork retains its local Vulkan renderer and render-buffer validation, automatic renderer selection, multi-output transactions and recovery, XWayland stacking, input-method routing/state, input-popup geometry, Show Desktop protection, QML damage/backdrop caching, and the session/lock-screen output-content invalidation and XWayland-disabled guards adapted to the moved WaylandServer interfaces. Absolute input devices are bound to their output so wlroots applies the output transform: touch and backend-tied absolute pointers follow output rotation, primary-output changes, seat reattachment and output removal, while relative pointers remain in layout coordinates.
 
 ## Fork delta
 
@@ -38,6 +38,9 @@ The fork carries the Fedora/Treeland work that upstream does not have:
   mirror groups that repaint when idle, rotations and fractional scaling,
   pointer input at negative layout coordinates, and CRTC recovery after
   returning to the compositor's VT;
+- output-aware absolute input mapping: touch/tablet and backend-tied nested
+  Wayland/X11 absolute pointers follow output rotation, primary-output changes,
+  seat reattachment and output removal without constraining relative pointers;
 - backend-specific backdrop textures and synchronization, and mirror source
   changes that preserve window ownership;
 - X11 layer and transient ordering using upstream's stacking helpers,

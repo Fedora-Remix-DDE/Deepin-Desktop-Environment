@@ -5,12 +5,12 @@
 
 %global debug_package %{nil}
 
-%global commit 298aad812d67cbf08e8b0d4d2a23e9e8627b5d4d
-%global shortcommit 298aad8
+%global commit e92d9a6363005bd37e520073e880413416c79fba
+%global shortcommit e92d9a6
 
 Name:           treeland
 Version:        0.13.0
-Release:        2.20261231git%{shortcommit}.clang%{?dist}
+Release:        3.20261231git%{shortcommit}.clang%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -204,6 +204,14 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Thu Dec 31 2026 mozixun <mozixun@fedoraproject.org> - 0.13.0-3.20261231gite92d9a6.clang
+- Map absolute input devices to their output so wlroots applies the
+  output transform on rotated outputs. Touch and backend-tied absolute
+  pointers now follow rotation, primary-output changes, seat reattach and
+  output removal; relative pointers remain in layout coordinates.
+- Add headless integration coverage for output rotation, output binding
+  lifecycle and relative pointer invariance.
+
 * Thu Dec 31 2026 mozixun <mozixun@fedoraproject.org> - 0.13.0-2.20261231git298aad8.clang
 - Rebase onto linuxdeepin/treeland master 7a4636f37 and adopt the
   WaylandServer refactor: move damage tracking config to OutputManager,
