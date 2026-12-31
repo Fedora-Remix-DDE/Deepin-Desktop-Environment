@@ -5,7 +5,7 @@
 
 Name:           dde-network-core
 Version:        6.3.3
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        DDE network library, service and desktop plugins
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-network-core
@@ -13,6 +13,7 @@ Source0:        %{url}/archive/%{version}/dde-network-core-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-network-core/01-skip-dss-plugin.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-network-core/02-has-secret-polkit-fallback.patch
 Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/46405368e3abd64cfdb65f8b4bc6081982788cd8/dde-network-core/03-initialize-network-active.patch
+Patch3:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/4170fe3253880c4ba1e38309952844fcb508c88d/dde-network-core/04-stop-default-bus-registration.patch
 
 BuildRequires:  cmake
 BuildRequires:  clang
@@ -144,6 +145,14 @@ The network tray plugin for the DDE dock.
 %{_datadir}/dde-dock/icons/dcc-setting/dcc-network.dci
 
 %changelog
+* Thu Dec 31 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-3
+- Add 04-stop-default-bus-registration.patch (upstream PR #702): remove
+  the redundant QDBusConnection::systemBus().registerService() calls in
+  the system network plugin. They stole the org.deepin.dde.Network1 name
+  from deepin-service-manager's named connection, so
+  /org/deepin/service/SystemNetwork and /org/deepin/dde/Network1 returned
+  UnknownObject and the control center Wi-Fi switch became stuck.
+
 * Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-2
 - Add 03-initialize-network-active.patch (upstream PR #700): initialize
   NetStatus::m_networkActive and m_hoverType.  The uninitialized bool could
