@@ -59,6 +59,40 @@ initializes `m_networkActive(false)` and `m_hoverType(HoverType::Network)` in
 the constructor initializer list. Upstream PR:
 <https://github.com/linuxdeepin/dde-network-core/pull/700>.
 
+### Patch3: [`04-stop-default-bus-registration.patch`](04-stop-default-bus-registration.patch)
+
+6.3.3 的 `ServiceFactory::createServiceObject()` 在 `deepin-service-manager`
+加载插件时，额外对默认系统总线连接调用了
+`QDBusConnection::systemBus().registerService("org.deepin.dde.Network1")`。
+`deepin-service-manager` 实际是在独立的命名连接
+（`connectToBus(SystemBus, policy->name)`）上注册插件对象并占用服务名；
+默认连接先抢走服务名后，命名连接上的 `registerService()` 失败，客户端
+访问 `org.deepin.dde.Network1` 时会落到没有任何对象的默认连接，导致
+`/org/deepin/dde/Network1`、`/org/deepin/service/SystemNetwork` 全部返回
+`UnknownObject`。控制中心点击网卡开关时先把 `enabledable` 置为 `false`，
+随后 `EnableDevice` 调用失败且没有 `DeviceEnabled` 信号返回，开关永远无法
+恢复，表现为按钮卡住、NetworkManager 也没收到关闭 Wi-Fi 的请求。6.3.2 在
+这两处误写成 `org.deepin.dde.Network10`，因而掩盖了问题；补丁删除这两处
+冗余的服务名注册，让命名连接按设计持有服务名。上游 PR 见
+<https://github.com/linuxdeepin/dde-network-core/pull/702>。
+
+In 6.3.3 `ServiceFactory::createServiceObject()` additionally called
+`QDBusConnection::systemBus().registerService("org.deepin.dde.Network1")`
+while `deepin-service-manager` was loading the plugin. The service manager
+registers the plugin objects and claims the service name on a dedicated
+named connection created with `connectToBus(SystemBus, policy->name)`.
+Because the default system bus connection claimed the name first, the
+manager's later `registerService()` failed and clients reached a connection
+without any objects: `/org/deepin/dde/Network1` and
+`/org/deepin/service/SystemNetwork` all returned `UnknownObject`. When the
+control center Wi-Fi switch was clicked, `enabledable` was set to `false`
+first; the `EnableDevice` call then failed without emitting `DeviceEnabled`,
+leaving the switch stuck and NetworkManager without any radio-control
+request. 6.3.2 had a typo (`org.deepin.dde.Network10`) in these two spots
+that masked the regression. The patch removes both redundant service-name
+registrations so the named connection owns the name as intended. Upstream
+PR: <https://github.com/linuxdeepin/dde-network-core/pull/702>.
+
 ## Build notes
 
 6.3.3 installs two new files: `/etc/NetworkManager/conf.d/20-keyfile-crypto-dbus.conf`

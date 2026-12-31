@@ -186,9 +186,22 @@ version that includes the fix naturally supersedes it.
   "plugin is crashed". Local source:
   `03-initialize-network-active.patch` initializes both members in the
   `NetStatus` constructor. Upstream PR:
-  https://github.com/linuxdeepin/dde-network-core/pull/700. Both upstream
-  fixes are also fused on the user fork's `master`
-  (`LFRon/dde-network-core` `d7efcff`).
+  https://github.com/linuxdeepin/dde-network-core/pull/700.
+- 6.3.3 `ServiceFactory::createServiceObject()` also registers
+  `org.deepin.dde.Network1` on the default `QDBusConnection::systemBus()`
+  connection while `deepin-service-manager` loads the plugin on a dedicated
+  named connection. The default connection steals the well-known name from
+  the named connection that owns the object paths, so
+  `/org/deepin/dde/Network1` and `/org/deepin/service/SystemNetwork` return
+  `UnknownObject`. Clicking the control center Wi-Fi switch then leaves its
+  `enabledable` false forever (no `EnableDevice`/`DeviceEnabled` round trip)
+  and NetworkManager receives no radio-control request. 6.3.2 had the typo
+  `org.deepin.dde.Network10` in the same two calls, hiding the issue. Local
+  source: `04-stop-default-bus-registration.patch` removes both redundant
+  calls. Upstream PR:
+  https://github.com/linuxdeepin/dde-network-core/pull/702. All three
+  upstream fixes are also fused on the user fork's `master`
+  (`LFRon/dde-network-core` `18df7f6`).
 - 6.3.3 also installs `/etc/NetworkManager/conf.d/20-keyfile-crypto-dbus.conf`
   for Deepin's patched NetworkManager; stock Fedora NetworkManager ignores
   the `crypto-dbus-*` keys.  The config is packaged to stay close to upstream
