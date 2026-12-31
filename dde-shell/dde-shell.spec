@@ -4,12 +4,12 @@
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
 %global debug_package %{nil}
-%global commit c99ca96a7d361c7fb1607fee0ee56611235c9101
-%global shortcommit c99ca96a
+%global commit 3f6fa5dde33f40e41d6cd025db50980c8ac335ce
+%global shortcommit 3f6fa5dd
 
 Name:           dde-shell
 Version:        6.3.3
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        DDE shell, dock and desktop plugin framework
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-shell
@@ -121,6 +121,12 @@ sed -i '/add_compile_options.*-Werror/d' CMakeLists.txt
 %{_libdir}/cmake/DDEShellDock/
 
 %changelog
+* Thu Dec 31 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-2
+- Recreate layer-shell windows through the public QWindow destroy/create
+  lifecycle instead of resetting QWaylandWindow directly on a visible
+  window, preventing stale wl_surface use after output changes.
+- Pin fix/crash commit 3f6fa5dd.
+
 * Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.3.3-1
 - Update to 6.3.3 and rebase the fix/crash fork branch onto upstream
   6.3.3 (c08935e5); pin c99ca96a.

@@ -77,7 +77,7 @@ deliberately different and their package README states this explicitly:
 | `xdg-desktop-portal-dde` | `Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced` | Fedora/Treeland portal fork |
 | `dde-clipboard` | `LFRon/dde-clipboard-fix` commit `f213fe0` | personal fix branch for large screenshot payloads, based on upstream `6.2.1` |
 | `dde-services` | `Fedora-Remix-DDE/dde-services` branch `fedora-remix/portal-shortcut-stale-id` commit `dac6ab5` | fork of upstream `6.3.3` with the GlobalShortcuts duplicate-trigger fix |
-| `dde-shell` | `Fedora-Remix-DDE/dde-shell` branch `fix/crash` commit `c99ca96a` | fork of upstream `6.3.3` (`c08935e5`) with the tray-popup teardown and taskbar app-menu fixes |
+| `dde-shell` | `Fedora-Remix-DDE/dde-shell-enhanced` branch `fix/crash` commit `3f6fa5dd` | fork of upstream `6.3.3` (`c08935e5`) with the tray-popup teardown, taskbar app-menu and layer-shell window-recreation fixes |
 | `dde-launchpad` | `Fedora-Remix-DDE/dde-launchpad-enhanced` commit `d9f245e` | fork of upstream `6.3.3` (`778b3b20`) with the fullscreen snapshot paging fix |
 | `dde-desktop-comps` | local packaging | comps metadata is not an upstream RPM |
 | `openssl-compat`, `deepin-authenticate-compat` | local packaging | Fedora-only OpenSSL 3/4 shims |
