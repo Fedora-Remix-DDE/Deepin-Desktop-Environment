@@ -5,7 +5,7 @@
 
 Name:           ddm
 Version:        0.5.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Deepin Display Manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/linuxdeepin/ddm
@@ -15,7 +15,7 @@ Source2:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Source3:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/ddm-autologin.pam
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/01-fedora-kmscon-conflict.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/02-ddm-session-lifecycle.patch
-Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/99632e3cf5270ab5441a1b37c6d6fe02f30c5a00/ddm/03-restart-treeland-on-logout.patch
+Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/03-restart-treeland-on-logout.patch
 
 BuildRequires:  cmake
 BuildRequires:  clang
@@ -104,6 +104,13 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
 %{_libdir}/cmake/DDM/
 
 %changelog
+* Thu Dec 31 2026 mozixun <mozixun@fedoraproject.org> - 0.5.1-2
+- Leave grouped VT destruction to dde-seatd while the system is shutting
+  down. DDM previously destroyed the active grouped VT as soon as the user
+  session ended, while treeland.service was still running, switching the
+  VT back to text mode and flashing fbcon before Treeland repainted the
+  lock/greeter screen.
+
 * Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 0.5.1-1
 - Update to 0.5.1: helper shutdown/SIGHUP cleanup, asynchronous seatd
   control socket reconnect, pidfd session signaling, and stop DDM after

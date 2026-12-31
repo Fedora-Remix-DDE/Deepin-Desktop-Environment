@@ -857,7 +857,7 @@ index 3d3adb0..8dd98fb 100644
              daemonApp->displayManager()->RemoveSession(auth->sessionId);
 -            if (auth->type == Treeland)
 +
-+            if (auth->type == Treeland && !deferGroupVt)
++            if (auth->type == Treeland && !shuttingDown && !deferGroupVt)
                  daemonApp->seatdControl()->destroyGroupVt(auth->tty);
 +
              delete auth;

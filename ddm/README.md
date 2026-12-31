@@ -45,7 +45,8 @@ The patch fixes three session transitions:
 
 最后一个用户注销时，DDM 先停止旧合成器，清理会话，再查询并切回登录界面的实际 VT，
 重置服务启动限制并等待新 Treeland 连上套接字。重启合成器期间忽略过渡状态产生的切换和登录请求；
-系统关机或重启时跳过此流程。
+系统关机或重启时跳过此流程，并且不提前销毁 grouped VT，由 dde-seatd 在 Treeland 的
+libseat 客户端随 treeland.service 退出时统一清理。
 
 After the last Treeland user logs out, DDM must show the greeter on the
 greeter VT instead of leaving the old user session as the active compositor
@@ -72,7 +73,10 @@ The logout sequence is:
   login/autologin during teardown/restart, since no authentication has been
   attempted;
 - skip the teardown and restart while the system is shutting down or
-  rebooting.
+  rebooting, and leave grouped VT destruction to dde-seatd when Treeland's
+  libseat client exits with treeland.service; tearing the grouped VT down
+  earlier would switch the active VT back to text mode while Treeland is
+  still painting, flashing fbcon and breaking the shutdown display sequence.
 
 For a logout initiated by DDE itself (for example
 `SessionManager1.RequestLogout()`), DDM sees the session end and performs the
