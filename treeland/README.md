@@ -9,8 +9,8 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `e92d9a6363005bd37e520073e880413416c79fba` (`e92d9a6`),
-packaged as `treeland 0.13.0-3.20261231gite92d9a6.clang`.
+Pinned commit: `7187e308c43965a907e008506ac3194128645d09` (`7187e30`),
+packaged as `treeland 0.13.0-4.20261231git7187e30.clang`.
 
 The fork is rebased onto [`linuxdeepin/treeland` master (`7a4636f37`)](https://github.com/linuxdeepin/treeland/commit/7a4636f378f5ec6a7430ad76294a51eb5f22213f) at version 0.13.0. This update adopts the WaylandServer refactor: damage-tracking configuration moves to `OutputManager`, effect-mask caching to `DConfigManager`, remote-debug lifecycle management to `TreelandRemoteSource`, workspace/focus/session notifications into their owning classes, `WaylandServer::init()` drops the `Treeland` pointer, and `GreeterProxy` tracks the selected user itself. It also adopts upstream's multitaskview new-workspace hover preview. The local commits are rewrapped on top; the local QML output object metatype fix is dropped because upstream now provides the same patch and test via [`linuxdeepin/treeland#1925`](https://github.com/linuxdeepin/treeland/pull/1925) (`ff3681ae`). The fork retains its local Vulkan renderer and render-buffer validation, automatic renderer selection, multi-output transactions and recovery, XWayland stacking, input-method routing/state, input-popup geometry, Show Desktop protection, QML damage/backdrop caching, and the session/lock-screen output-content invalidation and XWayland-disabled guards adapted to the moved WaylandServer interfaces. Absolute input devices are bound to their output so wlroots applies the output transform: touch and backend-tied absolute pointers follow output rotation, primary-output changes, seat reattachment and output removal, while relative pointers remain in layout coordinates.
 
@@ -41,6 +41,9 @@ The fork carries the Fedora/Treeland work that upstream does not have:
 - output-aware absolute input mapping: touch/tablet and backend-tied nested
   Wayland/X11 absolute pointers follow output rotation, primary-output changes,
   seat reattachment and output removal without constraining relative pointers;
+- internal DSI/eDP/LVDS backlight matching for a unique external I2C backlight
+  device without `device/connector_id` (such as KTZ8866), with exact
+  connector-id matching kept first and safe sysfs error handling;
 - backend-specific backdrop textures and synchronization, and mirror source
   changes that preserve window ownership;
 - X11 layer and transient ordering using upstream's stacking helpers,

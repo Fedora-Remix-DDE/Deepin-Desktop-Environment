@@ -5,12 +5,12 @@
 
 %global debug_package %{nil}
 
-%global commit e92d9a6363005bd37e520073e880413416c79fba
-%global shortcommit e92d9a6
+%global commit 7187e308c43965a907e008506ac3194128645d09
+%global shortcommit 7187e30
 
 Name:           treeland
 Version:        0.13.0
-Release:        3.20261231git%{shortcommit}.clang%{?dist}
+Release:        4.20261231git%{shortcommit}.clang%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -204,6 +204,14 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Thu Dec 31 2026 mozixun <mozixun@fedoraproject.org> - 0.13.0-4.20261231git7187e30.clang
+- Match the unique backlight device to internal DSI/eDP/LVDS outputs
+  when an external I2C backlight such as KTZ8866 has no DRM
+  device/connector_id, so brightness requests reach the hardware
+  backlight instead of falling back to gamma LUT only.
+- Treat unreadable or unwritable backlight sysfs attributes as
+  recoverable failures and add unit coverage for the matching policy.
+
 * Thu Dec 31 2026 mozixun <mozixun@fedoraproject.org> - 0.13.0-3.20261231gite92d9a6.clang
 - Map absolute input devices to their output so wlroots applies the
   output transform on rotated outputs. Touch and backend-tied absolute
