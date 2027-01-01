@@ -3,12 +3,12 @@
 %global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
-%global commit 48a4028772f2d620502b4a5228b36142043959be
-%global shortcommit 48a40287
+%global commit 6ca7980839b6c18756040531115b46d5df10e409
+%global shortcommit 6ca79808
 
 Name:           deepin-terminal
 Version:        6.6.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Terminal emulator for the Deepin desktop environment
 License:        GPL-3.0-or-later AND BSD-3-Clause
 URL:            https://github.com/linuxdeepin/deepin-terminal
@@ -78,6 +78,15 @@ export CMAKE_POLICY_VERSION_MINIMUM=3.5
 %{_datadir}/icons/hicolor/scalable/apps/deepin-terminal.svg
 
 %changelog
+* Fri Jan 01 2027 mozixun <mozixun@fedoraproject.org> - 6.6.0-3
+- Re-pin to Fedora-Remix-DDE/deepin-terminal fix/terminalwidget (6ca79808),
+  still based on upstream tag 6.6.0; keep Version at 6.6.0.
+- Add IME cursor-rectangle updates (QInputMethod) and mouse-release
+  inputMethod()->show(), full ?2026 frame deferral, OSC 7/133 bash shell
+  integration, OSC 8 hyperlinks, Kitty/Sixel/iTerm2 images, Kitty
+  keyboard/modifyOtherKeys, OSC color set/reset, OSC 52 read queries,
+  mouse modifiers and initial focus reports.
+
 * Fri Jan 01 2027 mozixun <mozixun@fedoraproject.org> - 6.6.0-2
 - Pin Source0 to Fedora-Remix-DDE/deepin-terminal fix/terminalwidget
   (48a40287), based on upstream tag 6.6.0; keep Version at 6.6.0.
