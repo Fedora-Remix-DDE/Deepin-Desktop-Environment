@@ -23,7 +23,7 @@ The fork is rebased onto [`linuxdeepin/treeland` master (`0fcab324b`)](https://g
 
 启动器独立缓存壁纸模糊，翻页时可复用；壁纸、尺寸或效果参数改变时刷新。窗口背景模糊
 仅在采样内容和映射可确认不变时复用快照；背景损伤、未知渲染范围、重采样或输出恢复时重新抓取。
-RPM 另行应用的补丁修正锁屏标志的备用资源地址，并补齐关机信号处理与 systemd 调度策略。
+RPM 另行应用的补丁仅修正锁屏标志的备用资源地址。
 
 The fork carries the Fedora/Treeland work that upstream does not have:
 
@@ -112,42 +112,6 @@ The lock screen now passes `qrc:/dsg/icons/logo.svg` instead of
 `:/dsg/logo.svg` as the fallback to `DSysInfo::distributionOrgLogo()`.
 If no transparent distribution logo is available, QML can load the
 embedded SVG rather than leaving the greeter logo blank.
-
-### Patch1: [`04-shutdown-lifecycle.patch`](04-shutdown-lifecycle.patch)
-
-处理 Treeland 的关机生命周期与调度策略：
-
-- 在 `src/main.cpp` 安装 SIGTERM/SIGINT/SIGHUP 处理：信号只写 socketpair，由
-  `QSocketNotifier` 在 Qt 事件循环里调用现有的 `Treeland::quit()`，正常销毁
-  QML/WaylandServer/WServer/WBackend 并关闭 DRM fd 和 libseat 连接；VT 的
-  `KD_TEXT` 交还仍由 dde-seatd 在该进程退出后完成。
-- 从 `treeland.service` 移除 `CPUSchedulingPolicy=rr`、
-  `CPUSchedulingPriority=20`、`Nice=-20`、`CPUWeight=10000`、`IOWeight=10000`、
-  `IOSchedulingClass=realtime` 和 `IOSchedulingPriority=0`。systemd 会把整进程
-  调度策略继承给所有 Treeland 线程、Xwayland 和 wallpaper factory；在 RT 节流
-  关闭时任何忙循环都可能饿死 systemd/journald/DDM。KWin 的基线是普通进程保持
-  CFS，只在进程内给少数线程设置最低优先级 SCHED_RR + SCHED_RESET_ON_FORK。
-- 增加 `BindsTo=dde-seatd.service`，确保 dde-seatd 意外停止时 Treeland 不会继续
-  在没有 seat/VT/DRM 管理者的情况下运行。
-
-The patch handles Treeland's shutdown lifecycle and scheduling policy:
-
-- Install SIGTERM/SIGINT/SIGHUP handling in `src/main.cpp`. The signal handler
-  only writes to a socketpair; a `QSocketNotifier` calls the existing
-  `Treeland::quit()` in the Qt event loop so `QmlEngine`, `WaylandServer`,
-  `WServer` and `WBackend` are destroyed normally, closing DRM fds and the
-  libseat connection. Returning the VT to KD_TEXT remains dde-seatd's job
-  after the Treeland process exits.
-- Remove `CPUSchedulingPolicy=rr`, `CPUSchedulingPriority=20`, `Nice=-20`,
-  `CPUWeight=10000`, `IOWeight=10000`, `IOSchedulingClass=realtime` and
-  `IOSchedulingPriority=0` from `treeland.service`. systemd propagates these
-  to every Treeland thread, Xwayland and the wallpaper factory; with RT
-  throttling disabled a busy loop could starve systemd, journald and DDM.
-  KWin's baseline keeps normal processes on CFS and only raises selected
-  threads in-process to the minimum SCHED_RR priority with
-  SCHED_RESET_ON_FORK.
-- Add `BindsTo=dde-seatd.service` so Treeland cannot remain active without
-  its seat/VT/DRM manager.
 
 ## Build notes
 

@@ -10,13 +10,12 @@
 
 Name:           treeland
 Version:        0.13.0
-Release:        6.20270101git%{shortcommit}.clang%{?dist}
+Release:        5.20270101git%{shortcommit}.clang%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
 Source0:        %{url}/archive/%{commit}/treeland-enhanced-%{commit}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/treeland/03-fix-logo-resource-url.patch
-Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/treeland/04-shutdown-lifecycle.patch
 
 Provides:       bundled(waylib) = 0.6.13
 
@@ -205,20 +204,6 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
-* Fri Jan 01 2027 mozixun <mozixun@fedoraproject.org> - 0.13.0-6.20270101gita8aab8d.clang
-- Handle SIGTERM/SIGINT/SIGHUP in the Qt event loop and call the existing
-  Treeland::quit() teardown, so systemd stops destroy the compositor and
-  release DRM devices cleanly instead of killing it via the default signal
-  action.
-- Drop systemd-wide SCHED_RR priority 20, Nice=-20, CPUWeight/IOWeight
-  10000 and realtime IO scheduling from treeland.service. Those settings
-  were inherited by every Treeland thread, Xwayland and the wallpaper
-  factory and could starve systemd/journald/DDM during shutdown. Match KWin's
-  model of leaving normal processes at CFS and only selecting specific
-  threads for low-priority SCHED_RR if needed.
-- Add BindsTo=dde-seatd.service so Treeland cannot stay active without its
-  seat/VT/DRM manager.
-
 * Fri Jan 01 2027 mozixun <mozixun@fedoraproject.org> - 0.13.0-5.20270101gita8aab8d.clang
 - Rebase onto linuxdeepin/treeland master 0fcab324b and adopt the cursor
   rendering rework: share WSwapchainBufferRenderer and
