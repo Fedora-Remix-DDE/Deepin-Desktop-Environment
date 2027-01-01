@@ -7,7 +7,7 @@
 
 Name:           dde-seatd
 Version:        0.9.3
-Release:        10%{?dist}
+Release:        11%{?dist}
 Summary:        Seat management daemon and library for DDE
 License:        MIT
 URL:            https://github.com/linuxdeepin/dde-seatd
@@ -85,6 +85,18 @@ install -Dm644 %{SOURCE2} %{buildroot}%{_presetdir}/90-dde-seatd.preset
 %{_libdir}/pkgconfig/libdde-seat.pc
 
 %changelog
+* Fri Jan 01 2027 mozixun <mozixun@fedoraproject.org> - 0.9.3-11
+- Replace the blocking five-second VT-restore wait with an asynchronous
+  pidfd-driven client teardown. A disconnected libseat client remains on the
+  seat until its process exits; dde-seatd then closes its DRM/input fds,
+  restores every owned and grouped VT in logind's KD_TEXT -> keyboard ->
+  VT_AUTO order, and frees the client without blocking the event loop.
+- Never skip VT restore on timeout. During dde-seatd shutdown, keep the event
+  loop alive while VT-bound seat clients remain so pending exits still finish
+  cleanup before the daemon exits.
+- This gives dde-seatd the same controller-release ordering as logind's
+  session_drop_controller(), covering graceful SIGTERM, crashes and SIGKILL.
+
 * Thu Dec 31 2026 mozixun <mozixun@fedoraproject.org> - 0.9.3-10
 - Wait for a disconnected libseat client process to exit before restoring
   its VT to KD_TEXT. This serializes the fbcon/fbdev forced modeset after

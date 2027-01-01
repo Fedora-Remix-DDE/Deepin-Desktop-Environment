@@ -1,5 +1,5 @@
 diff --git a/include/client.h b/include/client.h
-index 8746bea..d867d17 100644
+index 8746bea..2e21b02 100644
 --- a/include/client.h
 +++ b/include/client.h
 @@ -1,6 +1,7 @@
@@ -16,26 +16,41 @@ index 8746bea..d867d17 100644
  	gid_t gid;
 +	int pidfd;
 +	bool peer_disconnected;
-+	bool skip_vt_restore;
++	struct event_source_fd *pidfd_event_source;
  
  	struct seat *seat;
  	int session;
+diff --git a/include/server.h b/include/server.h
+index d0c9c53..77c55ef 100644
+--- a/include/server.h
++++ b/include/server.h
+@@ -27,6 +27,7 @@ struct server {
+ 
+ int server_init(struct server *server);
+ void server_finish(struct server *server);
++bool server_has_seat_clients(struct server *server);
+ 
+ struct seat *server_get_seat(struct server *server, const char *seat_name);
+ 
+diff --git a/libseat/backend/seatd.c b/libseat/backend/seatd.c
+index ca4b8d5..d94c44b 100644
+--- a/libseat/backend/seatd.c
++++ b/libseat/backend/seatd.c
+@@ -704,7 +704,7 @@ static struct libseat *builtin_open_seat(const struct libseat_seat_listener *lis
+ 			goto server_error;
+ 		}
+ 		log_info("Started embedded seatd");
+-		while (server.running) {
++		while (server.running || server_has_seat_clients(&server)) {
+ 			if (poller_poll(&server.poller) == -1) {
+ 				log_errorf("Could not poll server socket: %s", strerror(errno));
+ 				res = 1;
 diff --git a/seatd/client.c b/seatd/client.c
-index bce20a1..fb6c65d 100644
+index bce20a1..c044709 100644
 --- a/seatd/client.c
 +++ b/seatd/client.c
-@@ -1,14 +1,20 @@
- #define _GNU_SOURCE
- #include <assert.h>
- #include <errno.h>
-+#include <poll.h>
- #include <stdbool.h>
- #include <stddef.h>
- #include <stdlib.h>
- #include <string.h>
- #include <sys/socket.h>
+@@ -9,6 +9,10 @@
  #include <sys/types.h>
-+#include <time.h>
  #include <unistd.h>
  
 +#if defined(__linux__)
@@ -45,7 +60,7 @@ index bce20a1..fb6c65d 100644
  #if defined(__FreeBSD__)
  #include <sys/ucred.h>
  #include <sys/un.h>
-@@ -74,6 +80,96 @@ static int get_peer(int fd, pid_t *pid, uid_t *uid, gid_t *gid) {
+@@ -74,6 +78,21 @@ static int get_peer(int fd, pid_t *pid, uid_t *uid, gid_t *gid) {
  #endif
  }
  
@@ -57,92 +72,17 @@ index bce20a1..fb6c65d 100644
 +	}
 +	return (int)syscall(SYS_pidfd_open, pid, 0);
 +}
-+
-+static int elapsed_ms_since(const struct timespec *start) {
-+	struct timespec now;
-+	if (clock_gettime(CLOCK_MONOTONIC, &now) == -1) {
-+		return 0;
-+	}
-+	return (int)((now.tv_sec - start->tv_sec) * 1000 +
-+		     (now.tv_nsec - start->tv_nsec + 500000) / 1000000);
-+}
 +#endif
 +
-+/*
-+ * Wait for the libseat client process to exit before touching its VT.
-+ *
-+ * On shutdown the libseat socket can close while the compositor is still
-+ * running its exit path, including closing the DRM fd that held DRM master.
-+ * Restoring KD_TEXT at that point makes fbcon issue a forced fbdev modeset
-+ * concurrently with the compositor's DRM teardown.  Wait for the process to
-+ * really exit first (which implies its DRM fds are closed).  If the process
-+ * does not exit in time, tell the caller to skip the VT restore instead of
-+ * racing a live compositor.
-+ */
 +#if defined(__linux__) && defined(SYS_pidfd_open)
-+static bool wait_for_client_exit(struct client *client, int timeout_ms) {
-+	if (client->pid <= 0 || client->pid == getpid()) {
-+		return true;
-+	}
-+	int fd = client->pidfd;
-+	bool close_pidfd = false;
-+	if (fd < 0) {
-+		fd = open_client_pidfd(client->pid);
-+		if (fd < 0) {
-+			if (errno == ESRCH) {
-+				return true;
-+			}
-+			log_errorf("Could not open pidfd for client pid %d: %s",
-+				   client->pid, strerror(errno));
-+			return false;
-+		}
-+		close_pidfd = true;
-+	}
-+
-+	struct timespec start;
-+	if (clock_gettime(CLOCK_MONOTONIC, &start) == -1) {
-+		start.tv_sec = 0;
-+		start.tv_nsec = 0;
-+	}
-+
-+	bool exited = false;
-+	for (;;) {
-+		int elapsed = elapsed_ms_since(&start);
-+		int remaining = timeout_ms > elapsed ? timeout_ms - elapsed : 0;
-+		struct pollfd pfd = {
-+			.fd = fd,
-+			.events = POLLIN,
-+			.revents = 0,
-+		};
-+		int ret = poll(&pfd, 1, remaining);
-+		if (ret > 0) {
-+			exited = (pfd.revents & (POLLIN | POLLHUP | POLLERR)) != 0;
-+			break;
-+		}
-+		if (ret == 0) {
-+			break;
-+		}
-+		if (errno != EINTR) {
-+			log_errorf("Could not wait for client pid %d: %s",
-+				   client->pid, strerror(errno));
-+			break;
-+		}
-+		if (elapsed_ms_since(&start) >= timeout_ms) {
-+			break;
-+		}
-+	}
-+
-+	if (close_pidfd) {
-+		close(fd);
-+	}
-+	return exited;
-+}
++static int client_handle_pidfd_event(int fd, uint32_t mask, void *data);
 +#endif
++static void client_disconnect(struct client *client);
 +
  struct client *client_create(struct server *server, int client_fd) {
  	uid_t uid;
  	gid_t gid;
-@@ -91,11 +187,17 @@ struct client *client_create(struct server *server, int client_fd) {
+@@ -91,38 +110,113 @@ struct client *client_create(struct server *server, int client_fd) {
  	client->uid = uid;
  	client->gid = gid;
  	client->pid = pid;
@@ -160,121 +100,180 @@ index bce20a1..fb6c65d 100644
  	linked_list_insert(&server->idle_clients, &client->link);
  	return client;
  }
-@@ -109,6 +211,20 @@ void client_destroy(struct client *client) {
- 	client->server->running = false;
- #endif
  
++static void client_close_connection(struct client *client) {
++	if (client->event_source != NULL) {
++		event_source_fd_destroy(client->event_source);
++		client->event_source = NULL;
++	}
++	if (client->connection.fd != -1) {
++		close(client->connection.fd);
++		client->connection.fd = -1;
++	}
++	connection_close_fds(&client->connection);
++}
++
 +#if defined(__linux__) && defined(SYS_pidfd_open)
-+	if (client->peer_disconnected && client->seat != NULL &&
-+	    client->seat->vt_bound) {
-+		const int timeout_ms = 5000;
-+		log_infof("Waiting for client %d (pid %d) to exit before restoring VT",
-+			  client->session, client->pid);
-+		if (!wait_for_client_exit(client, timeout_ms)) {
-+			client->skip_vt_restore = true;
-+			log_errorf("Client %d (pid %d) did not exit within %d ms; skipping VT restore",
-+				   client->session, client->pid, timeout_ms);
++static int client_handle_pidfd_event(int fd, uint32_t mask, void *data) {
++	(void)fd;
++	(void)mask;
++
++	struct client *client = data;
++	log_infof("Client %d (pid %d) exited", client->session, client->pid);
++	client_destroy(client);
++	return 0;
++}
++#endif
++
++/*
++ * A libseat client can close its socket shortly before the process has
++ * finished closing its DRM fds.  Restoring KD_TEXT at that point makes fbcon
++ * perform a forced fbdev modeset while the compositor still owns DRM master.
++ * Mirror logind's session_drop_controller(): defer the seat teardown until
++ * the client process has really exited, without blocking the event loop.
++ */
++static void client_disconnect(struct client *client) {
++	if (client->peer_disconnected) {
++		return;
++	}
++	client->peer_disconnected = true;
++	client_close_connection(client);
++
++#if defined(__linux__) && defined(SYS_pidfd_open)
++	if (client->seat != NULL && client->seat->vt_bound &&
++	    client->pid > 0 && client->pid != getpid()) {
++		if (client->pidfd < 0) {
++			client->pidfd = open_client_pidfd(client->pid);
++		}
++		if (client->pidfd >= 0) {
++			client->pidfd_event_source =
++				poller_add_fd(&client->server->poller, client->pidfd,
++					      EVENT_READABLE, client_handle_pidfd_event,
++					      client);
++			if (client->pidfd_event_source != NULL) {
++				log_infof("Waiting for client %d (pid %d) to exit before restoring VT",
++					  client->session, client->pid);
++				return;
++			}
++			log_errorf("Could not monitor pidfd for client pid %d: %s",
++				   client->pid, strerror(errno));
++		} else if (errno != ESRCH) {
++			log_errorf("Could not open pidfd for client pid %d: %s",
++				   client->pid, strerror(errno));
 +		}
 +	}
 +#endif
 +
- 	client->server = NULL;
- 	if (client->connection.fd != -1) {
- 		close(client->connection.fd);
-@@ -117,6 +233,10 @@ void client_destroy(struct client *client) {
++	client_destroy(client);
++}
++
+ void client_destroy(struct client *client) {
+ 	assert(client);
+ 
+ #ifdef LIBSEAT
+ 	// The built-in backend version of seatd should terminate once its only
+ 	// client disconnects.
+-	client->server->running = false;
++	if (client->server != NULL) {
++		client->server->running = false;
++	}
+ #endif
+ 
+-	client->server = NULL;
+-	if (client->connection.fd != -1) {
+-		close(client->connection.fd);
+-		client->connection.fd = -1;
++	if (client->pidfd_event_source != NULL) {
++		event_source_fd_destroy(client->pidfd_event_source);
++		client->pidfd_event_source = NULL;
+ 	}
++	client_close_connection(client);
  	if (client->seat != NULL) {
  		seat_remove_client(client);
++	} else {
++		linked_list_remove(&client->link);
  	}
+-	linked_list_remove(&client->link);
+-	if (client->event_source != NULL) {
+-		event_source_fd_destroy(client->event_source);
+-		client->event_source = NULL;
 +	if (client->pidfd >= 0) {
 +		close(client->pidfd);
 +		client->pidfd = -1;
-+	}
- 	linked_list_remove(&client->link);
- 	if (client->event_source != NULL) {
- 		event_source_fd_destroy(client->event_source);
-@@ -474,10 +594,12 @@ int client_handle_connection(int fd, uint32_t mask, void *data) {
- 	struct client *client = data;
- 	if (mask & EVENT_ERROR) {
- 		log_error("Connection error");
-+		client->peer_disconnected = true;
- 		goto fail;
  	}
- 	if (mask & EVENT_HANGUP) {
- 		log_info("Client disconnected");
-+		client->peer_disconnected = true;
- 		goto fail;
- 	}
+-	connection_close_fds(&client->connection);
++	client->server = NULL;
+ 	assert(linked_list_empty(&client->devices));
+ 	free(client);
+ }
+@@ -523,6 +617,6 @@ int client_handle_connection(int fd, uint32_t mask, void *data) {
+ 	return 0;
  
-@@ -485,6 +607,7 @@ int client_handle_connection(int fd, uint32_t mask, void *data) {
- 		int len = connection_flush(&client->connection);
- 		if (len == -1 && errno != EAGAIN) {
- 			log_errorf("Could not flush client connection: %s", strerror(errno));
-+			client->peer_disconnected = true;
- 			goto fail;
- 		} else if (len >= 0) {
- 			event_source_fd_update(client->event_source, EVENT_READABLE);
-@@ -495,6 +618,7 @@ int client_handle_connection(int fd, uint32_t mask, void *data) {
- 		int len = connection_read(&client->connection);
- 		if (len == -1 && errno != EAGAIN) {
- 			log_errorf("Could not read client connection: %s", strerror(errno));
-+			client->peer_disconnected = true;
- 			goto fail;
- 		}
- 		if (len == 0) {
-@@ -505,6 +629,7 @@ int client_handle_connection(int fd, uint32_t mask, void *data) {
- #else
- 			log_error("Could not read client connection: zero-length read");
- #endif
-+			client->peer_disconnected = true;
- 			goto fail;
- 		}
- 
+ fail:
+-	client_destroy(client);
++	client_disconnect(client);
+ 	return -1;
+ }
 diff --git a/seatd/seat.c b/seatd/seat.c
-index 0659a2a..30dbe42 100644
+index 0659a2a..733c387 100644
 --- a/seatd/seat.c
 +++ b/seatd/seat.c
-@@ -387,6 +387,7 @@ int seat_add_client(struct seat *seat, struct client *client) {
-  */
- void seat_remove_client(struct client *client) {
- 	struct seat *seat = client->seat;
-+	const bool restore_vt = seat->vt_bound && !client->skip_vt_restore;
- 	if (seat->next_client == client) {
- 		seat->next_client = NULL;
- 	}
-@@ -406,7 +407,17 @@ void seat_remove_client(struct client *client) {
- 		if (group_vt->owner == client) {
- 			linked_list_remove(&group_vt->link);
- 			if (seat->vt_bound) {
--				vt_close_fd(group_vt->tty_fd, group_vt->vt);
-+				if (restore_vt) {
-+					vt_close_fd(group_vt->tty_fd, group_vt->vt);
-+				} else {
-+					/*
-+					 * Keep the held tty fd open so logind does not
-+					 * treat the VT as free and start autovt/kmsconvt
-+					 * while the compositor is still alive.
-+					 */
-+					log_errorf("Skipping VT restore for grouped VT %d",
-+						   group_vt->vt);
-+				}
- 			}
- 			free(group_vt->user);
- 			free(group_vt->session);
-@@ -420,7 +431,7 @@ void seat_remove_client(struct client *client) {
- 		seat_activate(seat);
+@@ -62,9 +62,9 @@ static void vt_close_fd(int ttyfd, int vt) {
  	}
  
--	if (seat->vt_bound) {
-+	if (restore_vt) {
- 		if (was_current && seat->active_client == NULL) {
- 			// This client was current, but there were no clients
- 			// waiting to take this VT, so clean it up.
-@@ -432,6 +443,8 @@ void seat_remove_client(struct client *client) {
- 			log_debug("Closing inactive VT");
- 			vt_close(client->session);
+ 	log_debugf("Closing VT %d", vt);
+-	terminal_set_process_switching(ttyfd, false);
+-	terminal_set_keyboard(ttyfd, true);
+ 	terminal_set_graphics(ttyfd, false);
++	terminal_set_keyboard(ttyfd, true);
++	terminal_set_process_switching(ttyfd, false);
+ 	close(ttyfd);
+ }
+ 
+diff --git a/seatd/seatd.c b/seatd/seatd.c
+index a07f6c3..de7ef2e 100644
+--- a/seatd/seatd.c
++++ b/seatd/seatd.c
+@@ -250,7 +250,7 @@ int main(int argc, char *argv[]) {
+ 		close(readiness);
+ 	}
+ 
+-	while (server.running) {
++	while (server.running || server_has_seat_clients(&server)) {
+ 		if (poller_poll(&server.poller) == -1) {
+ 			log_errorf("Poller failed: %s", strerror(errno));
+ 			goto error_control_socket;
+diff --git a/seatd/server.c b/seatd/server.c
+index a561c9a..463d98e 100644
+--- a/seatd/server.c
++++ b/seatd/server.c
+@@ -139,6 +139,17 @@ void server_finish(struct server *server) {
+ 	poller_finish(&server->poller);
+ }
+ 
++bool server_has_seat_clients(struct server *server) {
++	for (struct linked_list *elem = server->seats.next; elem != &server->seats;
++	     elem = elem->next) {
++		struct seat *seat = (struct seat *)elem;
++		if (!linked_list_empty(&seat->clients)) {
++			return true;
++		}
++	}
++	return false;
++}
++
+ struct seat *server_get_seat(struct server *server, const char *seat_name) {
+ 	for (struct linked_list *elem = server->seats.next; elem != &server->seats;
+ 	     elem = elem->next) {
+@@ -327,6 +338,11 @@ int server_handle_connection(int fd, uint32_t mask, void *data) {
+ 			return 0;
  		}
-+	} else if (seat->vt_bound) {
-+		log_errorf("Skipping VT restore for client %d", client->session);
- 	}
  
- 	client->state = CLIENT_CLOSED;
++		if (!server->running) {
++			close(new_fd);
++			return 0;
++		}
++
+ 		if (server_add_client(server, new_fd) == -1) {
+ 			return 0;
+ 		}

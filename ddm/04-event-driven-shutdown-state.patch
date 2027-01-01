@@ -1,0 +1,229 @@
+diff --git a/src/daemon/DaemonApp.cpp b/src/daemon/DaemonApp.cpp
+index e5f3faa..a80947e 100644
+--- a/src/daemon/DaemonApp.cpp
++++ b/src/daemon/DaemonApp.cpp
+@@ -24,6 +24,7 @@
+ #include "Constants.h"
+ #include "DdeSeatdControl.h"
+ #include "DisplayManager.h"
++#include "LogindDBusTypes.h"
+ #include "PowerManager.h"
+ #include "SeatManager.h"
+ #include "SignalHandler.h"
+@@ -31,8 +32,13 @@
+ 
+ #include "MessageHandler.h"
+ 
++#include <QDBusConnection>
+ #include <QDBusConnectionInterface>
+ #include <QDBusInterface>
++#include <QDBusMessage>
++#include <QDBusPendingCallWatcher>
++#include <QDBusPendingReply>
++#include <QDBusVariant>
+ #include <QDebug>
+ #include <QHostInfo>
+ #include <QTimer>
+@@ -92,6 +98,31 @@ namespace DDM {
+                 m_seatManager, &SeatManager::handleVtChanged);
+         m_seatdControl->connectEventSocket();
+ 
++        // Track shutdown asynchronously.  Synchronous logind/systemd property
++        // queries during the shutdown transaction can block the display
++        // manager exactly when its session teardown handlers run.
++        if (Logind::isAvailable()
++            && Logind::managerIfaceName() == QLatin1String("org.freedesktop.login1.Manager")) {
++            QDBusConnection::systemBus().connect(
++                Logind::serviceName(), Logind::managerPath(),
++                Logind::managerIfaceName(), QStringLiteral("PrepareForShutdown"),
++                this, SLOT(onPrepareForShutdown(bool)));
++
++            QDBusMessage request = QDBusMessage::createMethodCall(
++                Logind::serviceName(), Logind::managerPath(),
++                QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"));
++            request << Logind::managerIfaceName() << QStringLiteral("PreparingForShutdown");
++            auto *watcher = new QDBusPendingCallWatcher(
++                QDBusConnection::systemBus().asyncCall(request), this);
++            connect(watcher, &QDBusPendingCallWatcher::finished, this,
++                    [this](QDBusPendingCallWatcher *call) {
++                        call->deleteLater();
++                        const QDBusPendingReply<QDBusVariant> reply = *call;
++                        if (!reply.isError() && reply.value().variant().toBool())
++                            m_preparingForShutdown = true;
++                    });
++        }
++
+         m_configurations = new Configurations(this);
+         connect(m_configurations,
+                 &Configurations::readyChanged,
+@@ -107,6 +138,15 @@ namespace DDM {
+         m_seatManager->initialize();
+     }
+ 
++    void DaemonApp::onPrepareForShutdown(bool preparing) {
++        qInfo() << "logind PrepareForShutdown:" << preparing;
++        if (preparing) {
++            m_preparingForShutdown = true;
++        } else if (!m_shutdownRequested) {
++            m_preparingForShutdown = false;
++        }
++    }
++
+     QString DaemonApp::hostName() const {
+         return QHostInfo::localHostName();
+     }
+diff --git a/src/daemon/DaemonApp.h b/src/daemon/DaemonApp.h
+index ca4a532..a55755c 100644
+--- a/src/daemon/DaemonApp.h
++++ b/src/daemon/DaemonApp.h
+@@ -50,6 +50,11 @@ namespace DDM {
+         inline DdeSeatdControl *seatdControl() const { return m_seatdControl; };
+         inline TreelandConnector *treelandConnector() const { return m_treelandConnector; };
+ 
++        bool isShuttingDown() const {
++            return m_preparingForShutdown || m_shutdownRequested;
++        }
++        void markShutdownRequested() { m_shutdownRequested = true; }
++
+         void backToNormal();
+ 
+     public slots:
+@@ -57,11 +62,14 @@ namespace DDM {
+ 
+     private slots:
+         void onConfigurationsReady();
++        void onPrepareForShutdown(bool preparing);
+ 
+     private:
+         static DaemonApp *self;
+ 
+         int m_lastSessionId { 0 };
++        bool m_preparingForShutdown { false };
++        bool m_shutdownRequested { false };
+ 
+         Configurations *m_configurations { nullptr };
+         DisplayManager *m_displayManager { nullptr };
+diff --git a/src/daemon/Display.cpp b/src/daemon/Display.cpp
+index aa223e2..f47f5cf 100644
+--- a/src/daemon/Display.cpp
++++ b/src/daemon/Display.cpp
+@@ -204,33 +204,7 @@ namespace DDM {
+ 
+     static bool systemIsShuttingDown()
+     {
+-        QDBusInterface systemd(QStringLiteral("org.freedesktop.systemd1"),
+-                               QStringLiteral("/org/freedesktop/systemd1"),
+-                               QStringLiteral("org.freedesktop.systemd1.Manager"),
+-                               QDBusConnection::systemBus());
+-        if (systemd.isValid()) {
+-            const QVariant systemState = systemd.property("SystemState");
+-            if (systemState.isValid()) {
+-                const QString state = systemState.toString();
+-                if (state == QLatin1String("stopping")
+-                    || state == QLatin1String("offline")) {
+-                    return true;
+-                }
+-            }
+-        }
+-
+-        if (!Logind::isAvailable())
+-            return false;
+-
+-        QDBusInterface manager(Logind::serviceName(),
+-                               Logind::managerPath(),
+-                               Logind::managerIfaceName(),
+-                               QDBusConnection::systemBus());
+-        if (!manager.isValid())
+-            return false;
+-
+-        const QVariant value = manager.property("PreparingForShutdown");
+-        return value.isValid() && value.toBool();
++        return daemonApp != nullptr && daemonApp->isShuttingDown();
+     }
+ 
+     static bool terminateSession(const QString &sessionId)
+diff --git a/src/daemon/PowerManager.cpp b/src/daemon/PowerManager.cpp
+index c937fe9..d3643bf 100644
+--- a/src/daemon/PowerManager.cpp
++++ b/src/daemon/PowerManager.cpp
+@@ -90,13 +90,15 @@ const QString UPOWER_OBJECT = QStringLiteral("org.freedesktop.UPower");
+         void powerOff() const {
+             auto command = QProcess::splitCommand(mainConfig()->haltCommand());
+             const QString program = command.takeFirst();
+-            QProcess::execute(program, command);
++            if (QProcess::execute(program, command) == 0)
++                daemonApp->markShutdownRequested();
+         }
+ 
+         void reboot() const {
+             auto command = QProcess::splitCommand(mainConfig()->rebootCommand());
+             const QString program = command.takeFirst();
+-            QProcess::execute(program, command);
++            if (QProcess::execute(program, command) == 0)
++                daemonApp->markShutdownRequested();
+         }
+ 
+         void suspend() const {
+@@ -171,23 +173,28 @@ const QString CK2_OBJECT = QStringLiteral("org.freedesktop.ConsoleKit.Manager");
+         }
+ 
+         void powerOff() const {
+-            callWithInhibitCheck(QStringLiteral("PowerOff"), QStringLiteral("PowerOffWithFlags"));
++            callWithInhibitCheck(QStringLiteral("PowerOff"), QStringLiteral("PowerOffWithFlags"),
++                                 true);
+         }
+ 
+         void reboot() const {
+-            callWithInhibitCheck(QStringLiteral("Reboot"), QStringLiteral("RebootWithFlags"));
++            callWithInhibitCheck(QStringLiteral("Reboot"), QStringLiteral("RebootWithFlags"),
++                                 true);
+         }
+ 
+         void suspend() const {
+-            callWithInhibitCheck(QStringLiteral("Suspend"), QStringLiteral("SuspendWithFlags"));
++            callWithInhibitCheck(QStringLiteral("Suspend"), QStringLiteral("SuspendWithFlags"),
++                                 false);
+         }
+ 
+         void hibernate() const {
+-            callWithInhibitCheck(QStringLiteral("Hibernate"), QStringLiteral("HibernateWithFlags"));
++            callWithInhibitCheck(QStringLiteral("Hibernate"), QStringLiteral("HibernateWithFlags"),
++                                 false);
+         }
+ 
+         void hybridSleep() const {
+-            callWithInhibitCheck(QStringLiteral("HybridSleep"), QStringLiteral("HybridSleepWithFlags"));
++            callWithInhibitCheck(QStringLiteral("HybridSleep"),
++                                 QStringLiteral("HybridSleepWithFlags"), false);
+         }
+ 
+     private:
+@@ -197,9 +204,12 @@ const QString CK2_OBJECT = QStringLiteral("org.freedesktop.ConsoleKit.Manager");
+         // too, which keeps a user-initiated power action behind the lock screen behaving like
+         // it does on X11. ConsoleKit2 has no such API and no inhibitors, so it keeps the old
+         // call.
+-        void callWithInhibitCheck(const QString &plainMethod, const QString &flagsMethod) const {
++        void callWithInhibitCheck(const QString &plainMethod, const QString &flagsMethod,
++                                  bool shutdown) const {
+             if (m_interface->interface() != LOGIN1_OBJECT) {
+-                m_interface->call(plainMethod, true);
++                const QDBusMessage reply = m_interface->call(plainMethod, true);
++                if (shutdown && reply.type() != QDBusMessage::ErrorMessage)
++                    daemonApp->markShutdownRequested();
+                 return;
+             }
+ 
+@@ -207,8 +217,12 @@ const QString CK2_OBJECT = QStringLiteral("org.freedesktop.ConsoleKit.Manager");
+             // InvalidArgs before the flag is even looked at.
+             constexpr qulonglong rootCheckInhibitors = 1; // SD_LOGIND_ROOT_CHECK_INHIBITORS
+             auto reply = m_interface->call(flagsMethod, rootCheckInhibitors);
+-            if (reply.type() == QDBusMessage::ErrorMessage)
++            if (reply.type() == QDBusMessage::ErrorMessage) {
+                 qWarning() << flagsMethod << "refused:" << reply.errorMessage();
++                return;
++            }
++            if (shutdown)
++                daemonApp->markShutdownRequested();
+         }
+ 
+         QDBusInterface *m_interface { nullptr };

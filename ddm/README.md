@@ -89,6 +89,26 @@ neither killed nor blocked, and their VT switches are still processed.
 Treeland itself is stopped/restarted only when the last opened Treeland
 session is gone.
 
+### Patch3: [`04-event-driven-shutdown-state.patch`](04-event-driven-shutdown-state.patch)
+
+把 `systemIsShuttingDown()` 从同步查询 systemd `SystemState` 和 logind
+`PreparingForShutdown` 属性改成事件驱动的缓存状态：DDM 启动时异步订阅 logind
+`PrepareForShutdown(bool)` 信号，并异步查询一次初始状态；DDM 自己调用 logind
+`PowerOffWithFlags`/`RebootWithFlags` 成功后也会在本地立即标记关机。关机期间
+`sessionFinished`、logout teardown 和 per-UID logout 轮询直接读取缓存，不再在关机
+事务中同步调用 D-Bus property，避免 DDM 卡在会话结束处理里，也不再依赖
+`PreparingForShutdown` 在真正执行关机后变为 false 的瞬时语义。
+
+`systemIsShuttingDown()` now uses an event-driven cached state instead of
+synchronous systemd `SystemState` / logind `PreparingForShutdown` property
+queries. DDM subscribes to the logind `PrepareForShutdown(bool)` signal
+asynchronously at startup, performs one asynchronous initial query, and marks
+shutdown locally as soon as its own logind `PowerOffWithFlags`/`RebootWithFlags`
+request succeeds. Session-finished handling, logout teardown and per-UID
+logout polling read this cached state, so they cannot block on D-Bus during
+the shutdown transaction or rely on the transient `PreparingForShutdown`
+property after the action starts executing.
+
 ## Build notes / 构建说明
 
 DDM is the recommended display manager for the DDE Wayland session. The
@@ -110,7 +130,7 @@ was rebuilt for Fedora 45 x86_64 and aarch64 as `ddm-0.5.0-20.fc45`.
 Upstream 0.5.1 adds an asynchronous dde-seatd control-socket reconnect, pidfd
 session signaling, helper shutdown/SIGHUP cleanup, and `Before=treeland.service`.
 `01-fedora-kmscon-conflict.patch` was refreshed for the new unit context. The
-session lifecycle patches (02 and 03) still apply and build against 0.5.1;
+session lifecycle patches (02, 03 and 04) still apply and build against 0.5.1;
 the package build disables upstream tests with `-DBUILD_TESTING=OFF`.  The
 patches overlap with the new upstream async reconnect/pidfd code and should be
 reviewed before any upstream submission.

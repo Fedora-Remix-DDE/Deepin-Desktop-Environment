@@ -5,7 +5,7 @@
 
 Name:           ddm
 Version:        0.5.1
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Deepin Display Manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/linuxdeepin/ddm
@@ -16,6 +16,7 @@ Source3:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/01-fedora-kmscon-conflict.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/02-ddm-session-lifecycle.patch
 Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/03-restart-treeland-on-logout.patch
+Patch3:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/04-event-driven-shutdown-state.patch
 
 BuildRequires:  cmake
 BuildRequires:  clang
@@ -104,6 +105,16 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
 %{_libdir}/cmake/DDM/
 
 %changelog
+* Fri Jan 01 2027 mozixun <mozixun@fedoraproject.org> - 0.5.1-3
+- Track shutdown asynchronously from logind's PrepareForShutdown signal and
+  mark shutdown locally after DDM's own PowerOff/Reboot request succeeds.
+  Remove the synchronous systemd/logind property queries from
+  systemIsShuttingDown(), which could block DDM's session-finished handler in
+  the middle of the shutdown transaction.
+- This keeps the logout/restart teardown and grouped-VT destruction disabled
+  during shutdown without blocking or relying on the transient
+  PreparingForShutdown property.
+
 * Thu Dec 31 2026 mozixun <mozixun@fedoraproject.org> - 0.5.1-2
 - Leave grouped VT destruction to dde-seatd while the system is shutting
   down. DDM previously destroyed the active grouped VT as soon as the user

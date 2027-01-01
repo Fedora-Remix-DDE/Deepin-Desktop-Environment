@@ -22,23 +22,29 @@ lifetime of the grouped VT and closes it on seat/group destruction.
 
 ### Patch1: [`02-wait-for-client-exit-before-vt-restore.patch`](02-wait-for-client-exit-before-vt-restore.patch)
 
-在 libseat client 进程真正退出后，再对其 VT 调用 `vt_close_fd()`/`vt_close()` 恢复
-`KD_TEXT`。关机时 `treeland.service` 被 SIGTERM 关闭，libseat socket 可能先于
-compositor 进程退出完成而断开；如果此时立刻做 `KDSETMODE(KD_TEXT)`，fbcon 会触发
-`fbdev` 强制 modeset，并与 compositor 仍在进行的 DRM master/fd teardown 竞态。
-补丁通过 pidfd 等待 client 进程退出后再清理 VT；超时则跳过 VT 恢复，避免和仍然存活
-的 compositor 抢显示。这样既保留关机时把活动 VT 交还文本控制台、显示 systemd
-关机信息的行为，也消除关机卡死的竞态窗口。
+把 client 清理改成与 logind `session_drop_controller()` 相同的异步生命周期：
+libseat socket 断开时只标记 client 已断开并关闭连接，把 client 的 pidfd 注册到
+seatd poller；**不阻塞事件循环，也不在超时后永久跳过 VT 恢复**。等 client 进程真正
+退出（pidfd 可读）后，再按顺序关闭该 client 的 DRM/input 设备 fd（drop DRM master），
+恢复它拥有的所有 grouped VT 和基础 VT，最后释放 client。`vt_close_fd()` 的 ioctl
+顺序也改成 logind `vt_restore()` 的 `KD_TEXT` → 键盘重置 → `VT_AUTO`，避免中途失败
+留下 `VT_AUTO + KD_GRAPHICS` 的坏状态。
 
-Wait for the libseat client process to exit before restoring its VT to
-`KD_TEXT`. On shutdown, `treeland.service` is terminated by SIGTERM and the
-libseat socket can disconnect before the compositor process has finished
-exiting. Restoring `KD_TEXT` at that point makes fbcon perform a forced
-fbdev modeset concurrently with the compositor's DRM master/fd teardown.
-The patch waits for the client process to exit via pidfd before cleaning up
-the VT, and skips the VT restore on timeout instead of racing a live
-compositor. The active VT is still handed back to the text console for
-systemd shutdown messages, without the shutdown race window.
+这覆盖正常 SIGTERM、崩溃和 SIGKILL：只要 compositor 进程退出，dde-seatd 就会在事件
+循环中完成清理；dde-seatd 自身关机时如果还有 VT-bound seat client（或正在等待 pidfd），
+会继续处理事件直到它的清理完成再退出，不会在 compositor 仍存活时抢着切 `KD_TEXT`。
+
+The patch gives dde-seatd a logind-like asynchronous controller teardown.
+When the libseat socket disconnects, the client is marked disconnected and its
+pidfd is registered with the poller; the event loop is not blocked and VT
+restoration is never skipped on timeout. Once the client process really exits,
+its DRM/input fds are closed (dropping DRM master), all owned grouped and base
+VTs are restored, and only then is the client freed. `vt_close_fd()` uses
+logind's `vt_restore()` ioctl order (`KD_TEXT` -> keyboard reset -> `VT_AUTO`) so
+an interrupted restore cannot leave the broken `VT_AUTO + KD_GRAPHICS` state.
+This handles graceful SIGTERM, crashes and SIGKILL alike; during dde-seatd
+shutdown the event loop stays alive while VT-bound seat clients (or pending
+pidfd cleanups) remain, so cleanup completes before the daemon exits.
 
 ## Build notes
 
