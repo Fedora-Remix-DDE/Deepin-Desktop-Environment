@@ -3,13 +3,16 @@
 %global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
+%global commit 48a4028772f2d620502b4a5228b36142043959be
+%global shortcommit 48a40287
+
 Name:           deepin-terminal
 Version:        6.6.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Terminal emulator for the Deepin desktop environment
 License:        GPL-3.0-or-later AND BSD-3-Clause
 URL:            https://github.com/linuxdeepin/deepin-terminal
-Source0:        %{url}/archive/%{version}/deepin-terminal-%{version}.tar.gz
+Source0:        https://github.com/Fedora-Remix-DDE/deepin-terminal/archive/%{commit}/deepin-terminal-%{commit}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/2428437090392abb52d1c27c28afee6d4bb7d72e/deepin-terminal/01-chardet-detect-r-length.patch
 
 BuildRequires:  cmake
@@ -48,7 +51,7 @@ Deepin Terminal is a terminal emulator with workspace, multiple windows,
 remote management and quake mode support.
 
 %prep
-%autosetup -n deepin-terminal-%{version} -p1
+%autosetup -n deepin-terminal-%{commit} -p1
 sed -i 's|DDE;||' src/deepin-terminal.desktop
 
 %build
@@ -75,6 +78,17 @@ export CMAKE_POLICY_VERSION_MINIMUM=3.5
 %{_datadir}/icons/hicolor/scalable/apps/deepin-terminal.svg
 
 %changelog
+* Fri Jan 01 2027 mozixun <mozixun@fedoraproject.org> - 6.6.0-2
+- Pin Source0 to Fedora-Remix-DDE/deepin-terminal fix/terminalwidget
+  (48a40287), based on upstream tag 6.6.0; keep Version at 6.6.0.
+- Backport focused terminalwidget fixes: clear stale process cache on PTY
+  exit, export COLORTERM=truecolor, fix 256-color 8-15 palette mapping,
+  terminate OSC 52 on ST, wire bracketed paste/focus/mouse reporting,
+  support OSC 22 pointer shapes, absorb DCS/APC/PM/SOS strings, restore
+  version/XTVERSION/XTGETTCAP/DA responses, answer OSC 4/10/11/12 color
+  queries, report pixel sizes via TIOCSWINSZ and CSI 14/16 t, and handle
+  synchronized output/color-scheme mode probes.
+
 * Wed Dec 30 2026 mozixun <mozixun@fedoraproject.org> - 6.6.0-1
 - Update to 6.6.0: the terminal widget is now self-developed and compiled
   directly into the main binary, removing the 3rdparty library install.
