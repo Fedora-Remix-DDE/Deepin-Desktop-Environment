@@ -5,12 +5,12 @@
 
 %global debug_package %{nil}
 
-%global commit 7187e308c43965a907e008506ac3194128645d09
-%global shortcommit 7187e30
+%global commit a8aab8d1c085649bf6b6c1dee193cc1dcc603f01
+%global shortcommit a8aab8d
 
 Name:           treeland
 Version:        0.13.0
-Release:        4.20261231git%{shortcommit}.clang%{?dist}
+Release:        5.20270101git%{shortcommit}.clang%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -204,6 +204,26 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Fri Jan 01 2027 mozixun <mozixun@fedoraproject.org> - 0.13.0-5.20270101gita8aab8d.clang
+- Rebase onto linuxdeepin/treeland master 0fcab324b and adopt the cursor
+  rendering rework: share WSwapchainBufferRenderer and
+  WCursorBufferRenderer, synchronize the wlroots cursor swapchain and
+  cursor_front_buffer for capture, always enable the cursor layer with
+  software-cursor lock tracking, and expose the final composited frame
+  through WOutputViewport so mirrored outputs include software cursors.
+  Replace CursorTextureProvider with the shared WSGTextureProxyProvider.
+- Adapt the local Vulkan cursor integration to those interfaces: retire
+  replaced primary and cursor swapchains after GPU completion, configure
+  the primary swapchain against the pending output mode, defer cursor
+  plane set_cursor until GPU completion, recover software-cursor
+  compositing after a failed plane commit and retry the hardware plane
+  after cursor detach. Retain idle cursor movement, out-of-bounds hotspot
+  fallback, hasTexture() proxy forwarding, stale cursor proxy clearing
+  and the cursor cleanup guard.
+- Include upstream cursor capture and mirrored software-cursor regression
+  tests. Verify the adapted local Vulkan cursor paths, swapchain retirement
+  and GBM-backed cursor/mirror readback under GLES2 and Vulkan RHI.
+
 * Thu Dec 31 2026 mozixun <mozixun@fedoraproject.org> - 0.13.0-4.20261231git7187e30.clang
 - Match the unique backlight device to internal DSI/eDP/LVDS outputs
   when an external I2C backlight such as KTZ8866 has no DRM

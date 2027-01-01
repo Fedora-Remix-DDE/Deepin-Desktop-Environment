@@ -9,10 +9,10 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `7187e308c43965a907e008506ac3194128645d09` (`7187e30`),
-packaged as `treeland 0.13.0-4.20261231git7187e30.clang`.
+Pinned commit: `a8aab8d1c085649bf6b6c1dee193cc1dcc603f01` (`a8aab8d`),
+packaged as `treeland 0.13.0-5.20270101gita8aab8d.clang`.
 
-The fork is rebased onto [`linuxdeepin/treeland` master (`7a4636f37`)](https://github.com/linuxdeepin/treeland/commit/7a4636f378f5ec6a7430ad76294a51eb5f22213f) at version 0.13.0. This update adopts the WaylandServer refactor: damage-tracking configuration moves to `OutputManager`, effect-mask caching to `DConfigManager`, remote-debug lifecycle management to `TreelandRemoteSource`, workspace/focus/session notifications into their owning classes, `WaylandServer::init()` drops the `Treeland` pointer, and `GreeterProxy` tracks the selected user itself. It also adopts upstream's multitaskview new-workspace hover preview. The local commits are rewrapped on top; the local QML output object metatype fix is dropped because upstream now provides the same patch and test via [`linuxdeepin/treeland#1925`](https://github.com/linuxdeepin/treeland/pull/1925) (`ff3681ae`). The fork retains its local Vulkan renderer and render-buffer validation, automatic renderer selection, multi-output transactions and recovery, XWayland stacking, input-method routing/state, input-popup geometry, Show Desktop protection, QML damage/backdrop caching, and the session/lock-screen output-content invalidation and XWayland-disabled guards adapted to the moved WaylandServer interfaces. Absolute input devices are bound to their output so wlroots applies the output transform: touch and backend-tied absolute pointers follow output rotation, primary-output changes, seat reattachment and output removal, while relative pointers remain in layout coordinates.
+The fork is rebased onto [`linuxdeepin/treeland` master (`0fcab324b`)](https://github.com/linuxdeepin/treeland/commit/0fcab324b1f83d2d74f1ae66fdd6c132efedc49d) at version 0.13.0, following the earlier `7a4636f37` update that adopted the WaylandServer refactor. The latest upstream cursor update splits output and cursor buffer rendering across `WSwapchainBufferRenderer` and `WCursorBufferRenderer`, keeps the wlroots cursor swapchain and `cursor_front_buffer` synchronized for capture, always enables the cursor layer and tracks software-cursor locks, and exposes the final composited frame through `WOutputViewport` so mirrored outputs include software cursors through `WSGTextureProxyProvider`. The local commits are rewrapped on top; the local QML output object metatype fix remains dropped because upstream provides the same patch and test via [`linuxdeepin/treeland#1925`](https://github.com/linuxdeepin/treeland/pull/1925) (`ff3681ae`). The fork retains its local Vulkan renderer and render-buffer validation, automatic renderer selection, multi-output transactions and recovery, XWayland stacking, input-method routing/state, input-popup geometry, Show Desktop protection, QML damage/backdrop caching, and the session/lock-screen output-content invalidation and XWayland-disabled guards adapted to the moved WaylandServer interfaces. Absolute input devices are bound to their output so wlroots applies the output transform: touch and backend-tied absolute pointers follow output rotation, primary-output changes, seat reattachment and output removal, while relative pointers remain in layout coordinates.
 
 ## Fork delta
 
@@ -27,7 +27,12 @@ RPM 另行应用的补丁仅修正锁屏标志的备用资源地址。
 
 The fork carries the Fedora/Treeland work that upstream does not have:
 
-- Vulkan rendering for Qt Quick, selectable with `WLR_RENDERER=vulkan`;
+- Vulkan rendering for Qt Quick, selectable with `WLR_RENDERER=vulkan`,
+  including deferred cursor-plane `set_cursor` until GPU completion,
+  after-GPU retirement of replaced primary/cursor swapchains, pending-mode
+  primary swapchain configuration, failed-plane fallback and retry after
+  cursor detach, idle hardware-cursor movement and out-of-bounds hotspot
+  fallback on top of upstream cursor capture/mirror rendering;
 - automatic renderer selection that prefers Vulkan, then hardware GLES2
   and finally Pixman, while honoring explicit overrides and skipping
   pre-1.3 NVIDIA devices on the automatic Vulkan path;
@@ -69,11 +74,13 @@ The fork carries the Fedora/Treeland work that upstream does not have:
   avoids large-window corruption;
 - partial `ext-background-effect-v1` blur regions and cached Launchpad wallpaper effects;
 - the cursor-provider sampling crash fix folded into
-  `feat(vulkan): enhance the Vulkan backend`: `CursorTextureProvider`
-  forwards `hasTexture()` to its proxy, stale proxies are cleared when
-  switching back to image cursors, cursor provider cleanup handles a missing
-  window, and `prepareTextureSampling()` validates and caches the effective
-  `QSGTexture`/`QRhiTexture`/wlroots texture before use;
+  `feat(vulkan): enhance the Vulkan backend` after upstream replaced
+  `CursorTextureProvider` with `WSGTextureProxyProvider`:
+  `WSGTextureProxyProvider` forwards `hasTexture()` to its proxy, stale
+  proxies are cleared when switching back to image cursors, cursor provider
+  cleanup handles a missing window, and `prepareTextureSampling()` validates
+  and caches the effective `QSGTexture`/`QRhiTexture`/wlroots texture before
+  use;
 - audited Vulkan/QRhi and QML hardening in the QML/Vulkan commit: signaled frame-fence
   SYNC_FD export handling, retained capture targets through deferred Vulkan
   retirement, `n_ignore_locks` accounting for clientSamples, Qt/wlroots
