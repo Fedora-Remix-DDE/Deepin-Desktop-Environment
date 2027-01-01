@@ -91,7 +91,39 @@ RPMs remain available in COPR history.
 - `fix(terminalwidget): correct shell cwd, Kitty chunking and sync queueing`
   及 `fix(terminalwidget): fix bash OSC 133 prompt suffix and keep title`：
   修复 OSC 7 主机大小写/路径、无 id Kitty 续块、`?2026h` 挂起帧、bash
-  标题回归，以及 `PS1` 末尾 OSC 133;B 转义导致提示符多出字面 `]`。
+  标题回归，以及 `PS1` 末尾 OSC 133;B 转义导致提示符多出字面 `]`
+  （根因与修复见下一节）。
+
+### bash 提示符末尾多余 `]` 的根因与修复（6.6.0-4，`f63de8e0`）
+
+第二轮 shell integration（`e87045e`）在 `DShellSession::runShell()` 中给
+`PS1` 追加 OSC 133;B 不可见序列时，错误地使用了 bash 双引号赋值：
+
+```bash
+PS1="${PS1}\[\e]133;B\e\\\]"
+```
+
+这段同时经过 C++ `QStringLiteral` 转义和 bash 双引号转义。bash 在双引号
+中会把 `\\` 折叠成一个 `\`，最终存进 `PS1` 的尾部因此少了一个反斜杠，
+末尾 `]` 失去 `\]` 隐藏标记而变成普通字符，打印在每一行提示符后面
+（即用户看到的 `[mozixun@Mozixun-PC ~]$ ]`）。
+
+`f63de8e` 改为单引号拼接，避免 bash 在赋值阶段折叠反斜杠：
+
+```bash
+PS1="${PS1}"'\[\e]133;B\e\\\]'
+```
+
+这样既保留完整的 `\[`/`\e`/`\\`/`\]`，使 OSC 133;B + ST 保持不可见、
+提示符不再多出 `]`，又保留原有的 `*"133;B"*` 幂等判断。另外，注入非空
+`PROMPT_COMMAND` 会让 Fedora `/etc/bashrc` 跳过默认 xterm 标题更新，
+因此 `f63de8e` 同时在 `PROMPT_COMMAND` 中补上与 Fedora 默认一致的
+OSC 0 标题输出，保持 `user@host:cwd` 标签页标题。
+
+回归测试改为直接使用 C++ 生成的真实环境运行 bash pty（此前用 Python
+原始字符串手工拼 `PROMPT_COMMAND`，转义层数与 `QStringLiteral` 不同，
+未能暴露该问题），并断言终端输出包含 `\x1b]133;B\x1b\\` 且不包含
+`\x1b]133;B\x1b\\]`。
 
 这些改动针对 OpenCode/OpenTUI 等现代 TUI 与 bash 5.3 所需的终端协议，
 同时保留原有安全策略（OSC 52 写入仍受“Allow OSC52 clipboard access”
@@ -99,6 +131,21 @@ RPMs remain available in COPR history.
 
 These are terminal-protocol fixes for modern TUIs such as OpenCode/OpenTUI
 and bash 5.3; the existing OSC 52 clipboard permission setting is preserved.
+The bash prompt suffix fix is included in `f63de8e0`: single-quoting the
+appended `\[\e]133;B\e\\\]` avoids bash double-quote backslash folding
+(which used to leave a visible `]` after each prompt) and preserves the
+default OSC 0 title output.
+
+## 验证 / Verification
+
+- 外部离屏 Qt 测试覆盖 IME/QInputMethod、真实 bash pty shell integration
+  与提示符无多余 `]`、OSC 8、Kitty/Sixel/iTerm2 图片、Kitty 键盘与
+  modifyOtherKeys、OSC 4/10/11/12 颜色、OSC 52、鼠标/焦点与同步输出等；
+  修复后常规测试 0 失败，ASAN+UBSAN 0 错误。
+- 本地 rpmbuild 与 COPR 构建 `11636962`（`fedora-45-x86_64` 与
+  `fedora-45-aarch64`）成功；本地/COPR RPM 中的二进制均确认包含单引号
+  形式的 `PS1="${PS1}"'\[\e]133;B\e\\\]'`，`--version` 输出
+  `deepin-terminal 6.6.0`。
 
 ## 补丁说明 / Patches
 
