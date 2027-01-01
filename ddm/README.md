@@ -109,6 +109,23 @@ logout polling read this cached state, so they cannot block on D-Bus during
 the shutdown transaction or rely on the transient `PreparingForShutdown`
 property after the action starts executing.
 
+On the same shutdown paths DDM immediately forces `treeland.service` down:
+after the logind power action is accepted (or when the external
+`PrepareForShutdown` signal arrives), it queues `StopUnit("treeland.service",
+"replace")` so `Restart=on-failure` cannot restart it, then calls
+`KillUnit("treeland.service", "all", SIGKILL)`. Treeland has no SIGTERM
+handler and its systemd unit gives the compositor and its children realtime
+priorities; removing the whole cgroup before systemd stops user services both
+avoids the shutdown-time starvation window and lets dde-seatd's pidfd cleanup
+hand the VT back to the text console before shutdown messages.
+
+DDM 在关机被 logind 接受后（自身请求成功，或收到外部 `PrepareForShutdown` 信号）
+立即强制停掉 `treeland.service`：先排队 `StopUnit(..., "replace")` 防止
+`Restart=on-failure` 拉起，再 `KillUnit(..., "all", SIGKILL)` 杀掉整个 unit cgroup。
+Treeland 没有 SIGTERM handler，且其 unit 给整个进程树设置了实时调度；在 systemd
+停止用户服务前移除它，既避开关机早期调度饥饿窗口，也让 dde-seatd 的 pidfd 清理在
+关机信息输出前把 VT 交还文本控制台。
+
 ## Build notes / 构建说明
 
 DDM is the recommended display manager for the DDE Wayland session. The

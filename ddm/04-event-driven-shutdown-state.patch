@@ -1,5 +1,5 @@
 diff --git a/src/daemon/DaemonApp.cpp b/src/daemon/DaemonApp.cpp
-index e5f3faa..a80947e 100644
+index e5f3faa..2393a37 100644
 --- a/src/daemon/DaemonApp.cpp
 +++ b/src/daemon/DaemonApp.cpp
 @@ -24,6 +24,7 @@
@@ -10,7 +10,7 @@ index e5f3faa..a80947e 100644
  #include "PowerManager.h"
  #include "SeatManager.h"
  #include "SignalHandler.h"
-@@ -31,8 +32,13 @@
+@@ -31,12 +32,18 @@
  
  #include "MessageHandler.h"
  
@@ -24,7 +24,12 @@ index e5f3faa..a80947e 100644
  #include <QDebug>
  #include <QHostInfo>
  #include <QTimer>
-@@ -92,6 +98,31 @@ namespace DDM {
+ 
++#include <signal.h>
+ #include <iostream>
+ 
+ namespace DDM {
+@@ -92,6 +99,31 @@ namespace DDM {
                  m_seatManager, &SeatManager::handleVtChanged);
          m_seatdControl->connectEventSocket();
  
@@ -56,7 +61,7 @@ index e5f3faa..a80947e 100644
          m_configurations = new Configurations(this);
          connect(m_configurations,
                  &Configurations::readyChanged,
-@@ -107,6 +138,15 @@ namespace DDM {
+@@ -107,6 +139,55 @@ namespace DDM {
          m_seatManager->initialize();
      }
  
@@ -64,8 +69,48 @@ index e5f3faa..a80947e 100644
 +        qInfo() << "logind PrepareForShutdown:" << preparing;
 +        if (preparing) {
 +            m_preparingForShutdown = true;
++            forceStopTreelandForShutdown();
 +        } else if (!m_shutdownRequested) {
 +            m_preparingForShutdown = false;
++        }
++    }
++
++    void DaemonApp::forceStopTreelandForShutdown() {
++        if (m_treelandStopped)
++            return;
++        m_treelandStopped = true;
++
++        QDBusInterface systemd(QStringLiteral("org.freedesktop.systemd1"),
++                               QStringLiteral("/org/freedesktop/systemd1"),
++                               QStringLiteral("org.freedesktop.systemd1.Manager"),
++                               QDBusConnection::systemBus());
++        if (!systemd.isValid()) {
++            qWarning() << "Cannot stop Treeland during shutdown: systemd is unavailable";
++            return;
++        }
++
++        // Queue the stop job first so Restart=on-failure cannot restart
++        // Treeland, then force-kill the whole unit cgroup.  Treeland has no
++        // SIGTERM handler and applies systemd-wide RT priorities, so removing
++        // it before logind starts stopping user services both lets dde-seatd
++        // restore the text console and avoids the shutdown-time starvation
++        // window.
++        const QDBusMessage stopReply = systemd.call(
++            QStringLiteral("StopUnit"), QStringLiteral("treeland.service"),
++            QStringLiteral("replace"));
++        if (stopReply.type() == QDBusMessage::ErrorMessage) {
++            qWarning() << "Failed to stop treeland.service during shutdown:"
++                       << stopReply.errorMessage();
++        }
++
++        const QDBusMessage killReply = systemd.call(
++            QStringLiteral("KillUnit"), QStringLiteral("treeland.service"),
++            QStringLiteral("all"), static_cast<int>(SIGKILL));
++        if (killReply.type() == QDBusMessage::ErrorMessage) {
++            qWarning() << "Failed to kill treeland.service during shutdown:"
++                       << killReply.errorMessage();
++        } else {
++            qInfo() << "Force-stopped treeland.service for shutdown";
 +        }
 +    }
 +
@@ -73,33 +118,39 @@ index e5f3faa..a80947e 100644
          return QHostInfo::localHostName();
      }
 diff --git a/src/daemon/DaemonApp.h b/src/daemon/DaemonApp.h
-index ca4a532..a55755c 100644
+index ca4a532..9b88e47 100644
 --- a/src/daemon/DaemonApp.h
 +++ b/src/daemon/DaemonApp.h
-@@ -50,6 +50,11 @@ namespace DDM {
+@@ -50,6 +50,14 @@ namespace DDM {
          inline DdeSeatdControl *seatdControl() const { return m_seatdControl; };
          inline TreelandConnector *treelandConnector() const { return m_treelandConnector; };
  
 +        bool isShuttingDown() const {
 +            return m_preparingForShutdown || m_shutdownRequested;
 +        }
-+        void markShutdownRequested() { m_shutdownRequested = true; }
++        void markShutdownRequested() {
++            m_shutdownRequested = true;
++            forceStopTreelandForShutdown();
++        }
 +
          void backToNormal();
  
      public slots:
-@@ -57,11 +62,14 @@ namespace DDM {
+@@ -57,11 +65,17 @@ namespace DDM {
  
      private slots:
          void onConfigurationsReady();
 +        void onPrepareForShutdown(bool preparing);
  
      private:
++        void forceStopTreelandForShutdown();
++
          static DaemonApp *self;
  
          int m_lastSessionId { 0 };
 +        bool m_preparingForShutdown { false };
 +        bool m_shutdownRequested { false };
++        bool m_treelandStopped { false };
  
          Configurations *m_configurations { nullptr };
          DisplayManager *m_displayManager { nullptr };

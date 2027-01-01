@@ -5,7 +5,7 @@
 
 Name:           ddm
 Version:        0.5.1
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Deepin Display Manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/linuxdeepin/ddm
@@ -105,6 +105,15 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
 %{_libdir}/cmake/DDM/
 
 %changelog
+* Fri Jan 01 2027 mozixun <mozixun@fedoraproject.org> - 0.5.1-4
+- Force-stop treeland.service as soon as shutdown is accepted by logind
+  (after DDM's own PowerOff/Reboot request succeeds, or when the logind
+  PrepareForShutdown signal arrives). Queue StopUnit first so Restart=on-failure
+  cannot restart it, then KillUnit(all, SIGKILL) the whole unit cgroup so the
+  compositor, Xwayland and wallpaper factory cannot keep the shutdown path
+  starved or hold DRM/VT state while systemd stops user services. dde-seatd's
+  pidfd cleanup then restores the text console before shutdown messages.
+
 * Fri Jan 01 2027 mozixun <mozixun@fedoraproject.org> - 0.5.1-3
 - Track shutdown asynchronously from logind's PrepareForShutdown signal and
   mark shutdown locally after DDM's own PowerOff/Reboot request succeeds.
