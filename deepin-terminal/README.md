@@ -3,7 +3,7 @@
 Upstream: https://github.com/linuxdeepin/deepin-terminal  
 Source used by this spec: `Fedora-Remix-DDE/deepin-terminal` branch
 `fix/terminalwidget`, based on upstream tag `6.6.0` (`4753ef4`) and pinned at
-`6ca79808`; **Version stays `6.6.0` (Release 3)** because this is a set of
+`f63de8e0`; **Version stays `6.6.0` (Release 4)** because this is a set of
 bug fixes/backports on the 6.6.0 source, not a new upstream release.  
 Spec: `deepin-terminal.spec`
 
@@ -13,8 +13,8 @@ Spec: `deepin-terminal.spec`
 tag `6.6.0`（`develop/terminalwidget` 分支）。本包的 `Source0` 已从上游
 tarball 切换到 fork 的 `fix/terminalwidget` 分支，该分支直接基于 tag
 `6.6.0`，按单一职责整理为 26 个修复/特性提交；`Version` 仍保持
-`6.6.0`，仅将 `Release` 提升到 `3`。如需回退，可回退到上一版
-6.6.0-2（pin `48a40287`），或把 `Source0` / `%prep` 恢复为 6.6.0-1
+`6.6.0`，仅将 `Release` 提升到 `4`。如需回退，可回退到上一版
+6.6.0-3（pin `6ca79808`），或把 `Source0` / `%prep` 恢复为 6.6.0-1
 的上游 tarball（`%{url}/archive/%{version}/...`、`-n
 deepin-terminal-%{version}`）并将 `Release` 改回 `1`，或删除 fork
 分支；旧版本 RPM 仍可从 COPR 历史构建取回。
@@ -23,12 +23,12 @@ Upstream `master` is still 6.5.44 (the old 3rdparty qtermwidget), while
 6.6.0 lives on tag `6.6.0` (`develop/terminalwidget`). `Source0` now points
 to fork branch `fix/terminalwidget`, based directly on tag `6.6.0` and split
 into 26 focused fix/feature commits. The package **stays at Version 6.6.0**
-with Release bumped to 3; no upstream version bump is implied. To roll back,
-use the previous 6.6.0-2 pin `48a40287`, or restore the 6.6.0-1 upstream
+with Release bumped to 4; no upstream version bump is implied. To roll back,
+use the previous 6.6.0-3 pin `6ca79808`, or restore the 6.6.0-1 upstream
 tarball Source0/`%prep` and Release 1, or remove the fork branch; previous
 RPMs remain available in COPR history.
 
-## Fork 改动 / Fork delta (`fix/terminalwidget`, `6ca79808`)
+## Fork 改动 / Fork delta (`fix/terminalwidget`, `f63de8e0`)
 
 - `fix(terminalwidget): clear process cache when PTY exits`：PTY 退出时
   清空残留 PID 缓存，修复 `exit` 后误弹关闭确认。
@@ -62,7 +62,7 @@ RPMs remain available in COPR history.
   处理 `?2026` / `?2031`、DECRQM 查询、`CSI ?996n`/`CSI ?997;1/2n`
   颜色方案上报及 Kitty 键盘查询 `CSI ?u` -> `?0u`。
 
-### 第二轮补充 (6.6.0-3, `6ca79808`)
+### 第二轮补充 (6.6.0-3 `6ca79808` / 6.6.0-4 `f63de8e0`)
 
 - `fix(terminalwidget): update input method cursor rect and IME queries`：
   主动上报 Qt `QInputMethod::update(ImCursorRectangle)`、鼠标释放
@@ -89,9 +89,9 @@ RPMs remain available in COPR history.
 - `feat(terminalwidget): encode mouse modifiers and initial focus report`：
   鼠标上报修饰键 +4/+8/+16，`?1004h` 已聚焦时补发 `ESC[I`。
 - `fix(terminalwidget): correct shell cwd, Kitty chunking and sync queueing`
-  及 `fix(terminalwidget): keep default title escape in bash integration`：
-  修复 OSC 7 主机大小写/路径、无 id Kitty 续块、`?2026h` 挂起帧与
-  bash 标题回归。
+  及 `fix(terminalwidget): fix bash OSC 133 prompt suffix and keep title`：
+  修复 OSC 7 主机大小写/路径、无 id Kitty 续块、`?2026h` 挂起帧、bash
+  标题回归，以及 `PS1` 末尾 OSC 133;B 转义导致提示符多出字面 `]`。
 
 这些改动针对 OpenCode/OpenTUI 等现代 TUI 与 bash 5.3 所需的终端协议，
 同时保留原有安全策略（OSC 52 写入仍受“Allow OSC52 clipboard access”

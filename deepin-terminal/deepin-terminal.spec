@@ -3,12 +3,12 @@
 %global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
-%global commit 6ca7980839b6c18756040531115b46d5df10e409
-%global shortcommit 6ca79808
+%global commit f63de8e0819e39fcd73b2aa5fb5018e209dacbcd
+%global shortcommit f63de8e0
 
 Name:           deepin-terminal
 Version:        6.6.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Terminal emulator for the Deepin desktop environment
 License:        GPL-3.0-or-later AND BSD-3-Clause
 URL:            https://github.com/linuxdeepin/deepin-terminal
@@ -78,6 +78,13 @@ export CMAKE_POLICY_VERSION_MINIMUM=3.5
 %{_datadir}/icons/hicolor/scalable/apps/deepin-terminal.svg
 
 %changelog
+* Fri Jan 01 2027 mozixun <mozixun@fedoraproject.org> - 6.6.0-4
+- Re-pin to Fedora-Remix-DDE/deepin-terminal fix/terminalwidget (f63de8e0),
+  still based on upstream tag 6.6.0; keep Version at 6.6.0.
+- Fix bash OSC 133;B prompt suffix so no stray ']' is printed after PS1,
+  and keep the default OSC 0 user@host:cwd title in the injected
+  PROMPT_COMMAND.
+
 * Fri Jan 01 2027 mozixun <mozixun@fedoraproject.org> - 6.6.0-3
 - Re-pin to Fedora-Remix-DDE/deepin-terminal fix/terminalwidget (6ca79808),
   still based on upstream tag 6.6.0; keep Version at 6.6.0.
