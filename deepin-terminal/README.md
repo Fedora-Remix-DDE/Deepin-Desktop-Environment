@@ -3,7 +3,7 @@
 Upstream: https://github.com/linuxdeepin/deepin-terminal  
 Source used by this spec: `Fedora-Remix-DDE/deepin-terminal` branch
 `fix/terminalwidget`, based on upstream tag `6.6.0` (`4753ef4`) and pinned at
-`f63de8e0`; **Version stays `6.6.0` (Release 4)** because this is a set of
+`8ce6e2ea`; **Version stays `6.6.0` (Release 5)** because this is a set of
 bug fixes/backports on the 6.6.0 source, not a new upstream release.  
 Spec: `deepin-terminal.spec`
 
@@ -12,9 +12,9 @@ Spec: `deepin-terminal.spec`
 上游 `master` 仍是 6.5.44（旧 3rdparty qtermwidget），而 6.6.0 实际位于
 tag `6.6.0`（`develop/terminalwidget` 分支）。本包的 `Source0` 已从上游
 tarball 切换到 fork 的 `fix/terminalwidget` 分支，该分支直接基于 tag
-`6.6.0`，按单一职责整理为 26 个修复/特性提交；`Version` 仍保持
-`6.6.0`，仅将 `Release` 提升到 `4`。如需回退，可回退到上一版
-6.6.0-3（pin `6ca79808`），或把 `Source0` / `%prep` 恢复为 6.6.0-1
+`6.6.0`，按单一职责整理为 28 个修复/特性提交；`Version` 仍保持
+`6.6.0`，仅将 `Release` 提升到 `5`。如需回退，可回退到上一版
+6.6.0-4（pin `f63de8e0`），或把 `Source0` / `%prep` 恢复为 6.6.0-1
 的上游 tarball（`%{url}/archive/%{version}/...`、`-n
 deepin-terminal-%{version}`）并将 `Release` 改回 `1`，或删除 fork
 分支；旧版本 RPM 仍可从 COPR 历史构建取回。
@@ -22,13 +22,13 @@ deepin-terminal-%{version}`）并将 `Release` 改回 `1`，或删除 fork
 Upstream `master` is still 6.5.44 (the old 3rdparty qtermwidget), while
 6.6.0 lives on tag `6.6.0` (`develop/terminalwidget`). `Source0` now points
 to fork branch `fix/terminalwidget`, based directly on tag `6.6.0` and split
-into 26 focused fix/feature commits. The package **stays at Version 6.6.0**
-with Release bumped to 4; no upstream version bump is implied. To roll back,
-use the previous 6.6.0-3 pin `6ca79808`, or restore the 6.6.0-1 upstream
+into 28 focused fix/feature commits. The package **stays at Version 6.6.0**
+with Release bumped to 5; no upstream version bump is implied. To roll back,
+use the previous 6.6.0-4 pin `f63de8e0`, or restore the 6.6.0-1 upstream
 tarball Source0/`%prep` and Release 1, or remove the fork branch; previous
 RPMs remain available in COPR history.
 
-## Fork 改动 / Fork delta (`fix/terminalwidget`, `f63de8e0`)
+## Fork 改动 / Fork delta (`fix/terminalwidget`, `8ce6e2ea`)
 
 - `fix(terminalwidget): clear process cache when PTY exits`：PTY 退出时
   清空残留 PID 缓存，修复 `exit` 后误弹关闭确认。
@@ -94,6 +94,28 @@ RPMs remain available in COPR history.
   标题回归，以及 `PS1` 末尾 OSC 133;B 转义导致提示符多出字面 `]`
   （根因与修复见下一节）。
 
+### 第三轮补充（6.6.0-5 `8ce6e2ea`）
+
+- `fix(terminalwidget): quote dropped URLs for shell`：拖入的每个本地路径/
+  URI 单独做 POSIX 单引号转义（内嵌单引号写成 `'\''`）并保留尾随空格，
+  修复从 dde-file-manager 拖入含空格、引号、`$`、`#`、`;` 等字符的路径
+  被 shell 拆分或解释的问题；纯文本拖放与 bracketed paste 包裹不变。
+- `fix(terminalwidget): harden bash 5.3 shell integration and paste paths`：
+  - OSC 7 工作目录在 `PROMPT_COMMAND` 中按 RFC3986 percent-encode（保留
+    `/` 与 unreserved），修复含空格/`#`/`?`/`%xx`/控制字符目录经 QUrl
+    解析后被截断或误解码；OSC 0 标题路径剥离控制字符并兼容 `set -u`
+    下的 `USER`/`HOSTNAME` 缺省。
+  - 环境注入按 `DTerminalPty::startShell` 实际覆盖顺序取最终值，空值
+    视为未设置；`PS0` 前置合并 `133;C` 并保留用户/systemd/vte 既有片段。
+  - OSC 133 信号接入 `DShellSession` 状态与扫描器提示符捕获：`133;B`
+    从当前屏幕行提取可见提示符，激活后不再用 `$#%>` 启发式覆盖，自定义
+    PS1 也能正确识别当前命令；嵌套 shell 的前台 OSC 7 cwd 不再被 200ms
+    `/proc` 刷新覆盖。
+  - 粘贴/拖放等批量文本直接按会话编码发送，不再伪装成 `QKeyEvent` 走
+    键盘翻译，避免 Kitty 键盘 flag 8 下整段文本被截断成单个按键。
+  - `reset()` 关闭 `?1004` 焦点上报；`DTerminalWidget` 析构前断开子视图
+    信号，避免清焦点时转发到正在析构的对象。
+
 ### bash 提示符末尾多余 `]` 的根因与修复（6.6.0-4，`f63de8e0`）
 
 第二轮 shell integration（`e87045e`）在 `DShellSession::runShell()` 中给
@@ -138,14 +160,20 @@ default OSC 0 title output.
 
 ## 验证 / Verification
 
-- 外部离屏 Qt 测试覆盖 IME/QInputMethod、真实 bash pty shell integration
-  与提示符无多余 `]`、OSC 8、Kitty/Sixel/iTerm2 图片、Kitty 键盘与
-  modifyOtherKeys、OSC 4/10/11/12 颜色、OSC 52、鼠标/焦点与同步输出等；
-  修复后常规测试 0 失败，ASAN+UBSAN 0 错误。
-- 本地 rpmbuild 与 COPR 构建 `11636962`（`fedora-45-x86_64` 与
-  `fedora-45-aarch64`）成功；本地/COPR RPM 中的二进制均确认包含单引号
-  形式的 `PS1="${PS1}"'\[\e]133;B\e\\\]'`，`--version` 输出
-  `deepin-terminal 6.6.0`。
+- 6.6.0-5（`8ce6e2ea`）针对本轮修复新增离屏 Qt 测试并用真实 bash 5.3.15
+  pty 验证：拖放路径经 `bash set --` 解析每个参数精确还原（含空格/单引号/
+  `$`/`#`/`?`/`%20`/中文及非本地 URI）；OSC 7 对特殊目录名编码正确且
+  `workingDirectory()` 还原一致；OSC 0 标题剥离控制字符；自定义 PS1（`λ `）
+  通过 `OSC 133;B` 保存提示符并提取当前命令；嵌套 bash `cd /tmp` 后跨
+  200ms 刷新仍保持 cwd；PS0 保留已有片段同时发出 `133;C`；Kitty 键盘
+  flag 8 下批量 `sendText()` 完整发送；RIS 关闭 `?1004` 焦点上报；未注入
+  shell integration 时 `$#%>` 扫描兜底仍生效；窗口析构无焦点信号崩溃。
+- 上游 Qt/GTest 测试：`427` 个 gtest 与 `7` 个 QtTest 全部通过（0 失败）；
+  上述外部离屏测试在常规 Debug 构建与 ASAN+UBSAN 构建均通过（0 错误）。
+  GCC 16 Debug 与 Clang Release 主程序构建均成功。
+- 6.6.0-4 及更早轮次的测试记录见下文历史说明；6.6.0-4 的 COPR 构建
+  `11636962`（`fedora-45-x86_64` 与 `fedora-45-aarch64`）已成功，6.6.0-5
+  的 COPR 构建由 spec pin `8ce6e2ea` 提交。
 
 ## 补丁说明 / Patches
 

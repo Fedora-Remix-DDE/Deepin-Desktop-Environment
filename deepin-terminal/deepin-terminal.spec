@@ -3,12 +3,12 @@
 %global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
-%global commit f63de8e0819e39fcd73b2aa5fb5018e209dacbcd
-%global shortcommit f63de8e0
+%global commit 8ce6e2ea447f0c24e8b01cc02c7f630bc391a084
+%global shortcommit 8ce6e2ea
 
 Name:           deepin-terminal
 Version:        6.6.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Terminal emulator for the Deepin desktop environment
 License:        GPL-3.0-or-later AND BSD-3-Clause
 URL:            https://github.com/linuxdeepin/deepin-terminal
@@ -78,6 +78,21 @@ export CMAKE_POLICY_VERSION_MINIMUM=3.5
 %{_datadir}/icons/hicolor/scalable/apps/deepin-terminal.svg
 
 %changelog
+* Sat Jan 02 2027 mozixun <mozixun@fedoraproject.org> - 6.6.0-5
+- Re-pin to Fedora-Remix-DDE/deepin-terminal fix/terminalwidget (8ce6e2ea),
+  still based on upstream tag 6.6.0; keep Version at 6.6.0.
+- Quote each dropped local file/URI with POSIX shell single-quote escaping
+  and keep the trailing space, fixing spaces/quotes/metacharacters in
+  paths dropped from dde-file-manager.
+- Percent-encode OSC 7 working directory paths in the injected bash
+  PROMPT_COMMAND and strip control characters from the OSC 0 title;
+  handle empty/defaulted env values, merge PS0 with existing content,
+  keep nested-shell OSC 7 cwd from being overwritten by /proc refreshes.
+- Feed OSC 133;B prompt text to the scanner (custom PS1 fallback),
+  send bulk paste/drop text directly without keyboard translation,
+  reset focus reporting on RIS, and disconnect view signals before
+  DTerminalWidget destruction.
+
 * Fri Jan 01 2027 mozixun <mozixun@fedoraproject.org> - 6.6.0-4
 - Re-pin to Fedora-Remix-DDE/deepin-terminal fix/terminalwidget (f63de8e0),
   still based on upstream tag 6.6.0; keep Version at 6.6.0.
