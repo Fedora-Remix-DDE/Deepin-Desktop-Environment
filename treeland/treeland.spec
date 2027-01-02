@@ -5,12 +5,12 @@
 
 %global debug_package %{nil}
 
-%global commit 0b88060367481180bb2e8b3080324c0dd1c060f1
-%global shortcommit 0b88060
+%global commit a780e07a60490ec8e5f5e8ab8d43279c52e14030
+%global shortcommit a780e07
 
 Name:           treeland
 Version:        0.13.0
-Release:        10.20270102git%{shortcommit}.clang%{?dist}
+Release:        11.20270102git%{shortcommit}.clang%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -204,6 +204,18 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sat Jan 02 2027 mozixun <mozixun@fedoraproject.org> - 0.13.0-11.20270102gita780e07.clang
+- Hide workspace windows and their backdrop effects per output while a
+  fullscreen Launchpad layer surface is mapped: track active Launchpad
+  covers by owning wrapper and output, derive the workspace-window hide
+  gate independently from lock-screen workspace opacity, refresh on
+  output/window/container changes, and release on unmap, lock-screen
+  hiding or cover destruction; keep multi-output, session and
+  GLES2/Pixman behavior intact.
+- Add a real headless layer-shell/xdg integration test covering per-output
+  hiding, late windows, lock-screen transitions, unmap and cover
+  destruction, and keep the existing LaunchpadCover cache and blur tests.
+
 * Sat Jan 02 2027 mozixun <mozixun@fedoraproject.org> - 0.13.0-10.20270102git0b88060.clang
 - Add Vulkan-native backdrop blur and QML partial-update optimizations:
   disable the 2D QML depth/stencil attachment only on Vulkan, omit

@@ -9,8 +9,8 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `0b88060367481180bb2e8b3080324c0dd1c060f1` (`0b88060`),
-packaged as `treeland 0.13.0-10.20270102git0b88060.clang`.
+Pinned commit: `a780e07a60490ec8e5f5e8ab8d43279c52e14030` (`a780e07`),
+packaged as `treeland 0.13.0-11.20270102gita780e07.clang`.
 
 The fork is rebased onto [`linuxdeepin/treeland` master (`0fcab324b`)](https://github.com/linuxdeepin/treeland/commit/0fcab324b1f83d2d74f1ae66fdd6c132efedc49d) at version 0.13.0, following the earlier `7a4636f37` update that adopted the WaylandServer refactor. The latest upstream cursor update splits output and cursor buffer rendering across `WSwapchainBufferRenderer` and `WCursorBufferRenderer`, keeps the wlroots cursor swapchain and `cursor_front_buffer` synchronized for capture, always enables the cursor layer and tracks software-cursor locks, and exposes the final composited frame through `WOutputViewport` so mirrored outputs include software cursors through `WSGTextureProxyProvider`. The local commits are rewrapped on top; the local QML output object metatype fix remains dropped because upstream provides the same patch and test via [`linuxdeepin/treeland#1925`](https://github.com/linuxdeepin/treeland/pull/1925) (`ff3681ae`). The fork retains its local Vulkan renderer and render-buffer validation, automatic renderer selection, multi-output transactions and recovery, XWayland stacking, input-method routing/state, input-popup geometry, Show Desktop protection, QML damage/backdrop caching, and the session/lock-screen output-content invalidation and XWayland-disabled guards adapted to the moved WaylandServer interfaces. Absolute input devices are bound to their output so wlroots applies the output transform: touch and backend-tied absolute pointers follow output rotation, primary-output changes, seat reattachment and output removal, while relative pointers remain in layout coordinates.
 
@@ -21,8 +21,10 @@ The fork is rebased onto [`linuxdeepin/treeland` master (`0fcab324b`)](https://g
 设置 `WAYLIB_DAMAGE=off` 可回退到完整绘制。显式 Vulkan 后端与自动选后端的策略仍分属两个提交；
 渲染缓冲区获取/释放接入上游的 `prepareVulkanRenderTarget()`/`finishRenderTarget()` 生命周期与每帧一次 GPU 等待。
 
-启动器独立缓存壁纸模糊，翻页时可复用；壁纸、尺寸或效果参数改变时刷新。窗口背景模糊
-仅在采样内容和映射可确认不变时复用快照；背景损伤、未知渲染范围、重采样或输出恢复时重新抓取。
+启动器独立缓存壁纸模糊，翻页时可复用；壁纸、尺寸或效果参数改变时刷新。全屏启动器
+layer surface 映射期间按输出隐藏被覆盖的 workspace 窗口及其背景效果，锁屏隐藏状态保持
+独立，取消映射、锁屏层隐藏或 cover 销毁时恢复。窗口背景模糊仅在采样内容和映射可确认
+不变时复用快照；背景损伤、未知渲染范围、重采样或输出恢复时重新抓取。
 RPM 另行应用的补丁仅修正锁屏标志的备用资源地址。
 
 The fork carries the Fedora/Treeland work that upstream does not have:
