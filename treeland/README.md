@@ -9,8 +9,8 @@ Spec: `treeland.spec`
 > the wlroots/waylib integration used by this Remix. It is not the direct
 > `linuxdeepin/treeland` repository. The spec pins a commit from that fork.
 
-Pinned commit: `a8aab8d1c085649bf6b6c1dee193cc1dcc603f01` (`a8aab8d`),
-packaged as `treeland 0.13.0-5.20270101gita8aab8d.clang`.
+Pinned commit: `b30101846650a0565011f28d715dedff0bcec2d4` (`b301018`),
+packaged as `treeland 0.13.0-9.20270102gitb301018.clang`.
 
 The fork is rebased onto [`linuxdeepin/treeland` master (`0fcab324b`)](https://github.com/linuxdeepin/treeland/commit/0fcab324b1f83d2d74f1ae66fdd6c132efedc49d) at version 0.13.0, following the earlier `7a4636f37` update that adopted the WaylandServer refactor. The latest upstream cursor update splits output and cursor buffer rendering across `WSwapchainBufferRenderer` and `WCursorBufferRenderer`, keeps the wlroots cursor swapchain and `cursor_front_buffer` synchronized for capture, always enables the cursor layer and tracks software-cursor locks, and exposes the final composited frame through `WOutputViewport` so mirrored outputs include software cursors through `WSGTextureProxyProvider`. The local commits are rewrapped on top; the local QML output object metatype fix remains dropped because upstream provides the same patch and test via [`linuxdeepin/treeland#1925`](https://github.com/linuxdeepin/treeland/pull/1925) (`ff3681ae`). The fork retains its local Vulkan renderer and render-buffer validation, automatic renderer selection, multi-output transactions and recovery, XWayland stacking, input-method routing/state, input-popup geometry, Show Desktop protection, QML damage/backdrop caching, and the session/lock-screen output-content invalidation and XWayland-disabled guards adapted to the moved WaylandServer interfaces. Absolute input devices are bound to their output so wlroots applies the output transform: touch and backend-tied absolute pointers follow output rotation, primary-output changes, seat reattachment and output removal, while relative pointers remain in layout coordinates.
 
@@ -28,11 +28,40 @@ RPM 另行应用的补丁仅修正锁屏标志的备用资源地址。
 The fork carries the Fedora/Treeland work that upstream does not have:
 
 - Vulkan rendering for Qt Quick, selectable with `WLR_RENDERER=vulkan`,
-  including deferred cursor-plane `set_cursor` until GPU completion,
-  after-GPU retirement of replaced primary/cursor swapchains, pending-mode
-  primary swapchain configuration, failed-plane fallback and retry after
-  cursor detach, idle hardware-cursor movement and out-of-bounds hotspot
-  fallback on top of upstream cursor capture/mirror rendering;
+  including a cached steady-state cursor plane fast path (static cursor
+  frames and position-only moves skip cursor buffer rendering,
+  `set_cursor` and GPU synchronization; a sole cursor layer skips the
+  generic layer test), deferred cursor-plane `set_cursor` only for
+  content/size/hotspot updates, cursor-plane `IN_FENCE_FD` async commit
+  via `wlr_output_cursor_in_fence_supported()` with synchronous fallback
+  when unsupported, after-GPU retirement of replaced primary/cursor
+  swapchains, pending-mode primary swapchain configuration, failed-plane
+  fallback and retry after cursor detach, idle hardware-cursor movement
+  and out-of-bounds hotspot fallback on top of upstream cursor
+  capture/mirror rendering; GLES2 backend implementation remains
+  unchanged and the fast path is gated to QRhi Vulkan;
+- reduced per-frame Vulkan client-texture churn and buffer-release
+  latency: same-format/size updates recycle the exact-view QRhiTexture
+  wrapper in place (new VkImageView, bumped generation, old view
+  destroyed after its last-active frame fence), same-texture buffer
+  changes retire only the old buffer reference, replaced wrappers retire
+  during scene sync at the old wrapper's last-active frame slot, and
+  device-resource teardown runs before QRhi destroys the VkDevice;
+- Vulkan-only automatic adaptive sync (VRR) on physical DRM outputs:
+  enable VRR automatically by default when the hardware reports
+  `vrr_capable` and the desired mode/scale/transform pass the state test,
+  without requiring a manual toggle; keep the same mode with adaptive
+  sync disabled on test/commit rejection, retry failed multi-head commits
+  without VRR, persist only explicit output-management changes in the
+  per-output `vulkanAdaptiveSyncPolicy` key (auto/enabled/disabled,
+  default auto), and keep automatic results out of the legacy
+  `adaptiveSyncEnabled` key used by GLES2, Pixman and non-DRM outputs;
+- Vulkan surface frame callbacks complete at output frame/page-flip
+  completion instead of commit submission, using the presentation
+  timestamp when available; GLES2 keeps immediate renderEnd callbacks.
+  Sampled Vulkan presentation feedback reports refresh=0 to
+  `wp_presentation` v1 clients while adaptive sync is enabled and clears
+  the zero-copy flag for composited content;
 - automatic renderer selection that prefers Vulkan, then hardware GLES2
   and finally Pixman, while honoring explicit overrides and skipping
   pre-1.3 NVIDIA devices on the automatic Vulkan path;

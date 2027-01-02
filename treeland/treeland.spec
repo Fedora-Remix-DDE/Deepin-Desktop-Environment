@@ -5,12 +5,12 @@
 
 %global debug_package %{nil}
 
-%global commit a8aab8d1c085649bf6b6c1dee193cc1dcc603f01
-%global shortcommit a8aab8d
+%global commit b30101846650a0565011f28d715dedff0bcec2d4
+%global shortcommit b301018
 
 Name:           treeland
 Version:        0.13.0
-Release:        5.20270101git%{shortcommit}.clang%{?dist}
+Release:        9.20270102git%{shortcommit}.clang%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -204,6 +204,68 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sat Jan 02 2027 mozixun <mozixun@fedoraproject.org> - 0.13.0-9.20270102gitb301018.clang
+- Fold automatic adaptive sync (VRR) into the Vulkan backend enhancement
+  commit: enable VRR automatically by default on physical DRM outputs
+  when the hardware reports vrr_capable and the desired mode, scale and
+  transform pass the backend state test, retrying the identical state
+  with adaptive sync disabled on rejection; keep GLES2, Pixman and
+  non-DRM outputs on the legacy adaptiveSyncEnabled path unchanged.
+- Complete Vulkan wl_surface frame callbacks at output frame/page-flip
+  completion instead of commit submission, using the matching
+  presentation timestamp when available and flushing pending callbacks
+  when the output is invalidated; keep GLES2's immediate renderEnd
+  callback path unchanged and add frame-callback timing regression
+  coverage.
+- Apply wlroots presentation feedback semantics to sampled Vulkan output:
+  report refresh=0 to wp_presentation v1 clients while adaptive sync is
+  enabled and clear the zero-copy flag for composited sampled content.
+
+* Fri Jan 01 2027 mozixun <mozixun@fedoraproject.org> - 0.13.0-8.20270101git9e2146d.clang
+- Automatically enable adaptive sync (VRR) by default on physical DRM
+  outputs with the Vulkan renderer when the hardware reports vrr_capable
+  and the desired mode/scale/transform pass the backend test and commit,
+  without requiring a manual toggle; retry the identical state without
+  adaptive sync on rejection and on failed multi-head configuration
+  commits. GLES2, Pixman and non-DRM outputs stay on the legacy
+  adaptiveSyncEnabled path unchanged.
+- Add the per-output Vulkan-only vulkanAdaptiveSyncPolicy key
+  (auto/enabled/disabled, default auto), persist only explicit
+  output-management changes, and never write automatic Vulkan results
+  into the legacy key read by GLES2.
+- Cover the policy matrix, probe/commit fallback, explicit policy
+  transitions, multi-head retry selection and DConfig key separation.
+
+* Fri Jan 01 2027 mozixun <mozixun@fedoraproject.org> - 0.13.0-7.20270101git8246ffb.clang
+- Recycle the Vulkan exact-view QRhiTexture wrapper in place across
+  same-size/same-format client buffers, replacing only the VkImageView
+  and deferring destruction of the previous view to its last-active
+  QRhi frame slot; retire only the old buffer when the same wlroots
+  texture is reused by a new client-buffer wrapper.
+- Delete replaced QRhi wrappers during scene sync and retire wlroots
+  textures/buffers at the old wrapper's last-active slot instead of
+  AfterSwapStage plus the last-ended slot, releasing client buffers
+  earlier while preserving QRhi deferred release ordering.
+- Keep device-resource retirement ahead of QRhi device teardown and
+  extend test_output_frame Vulkan RHI coverage for wrapper recycling,
+  resize fallback, clears and pending teardown retirements; GLES2
+  backend implementation remains unchanged.
+
+* Fri Jan 01 2027 mozixun <mozixun@fedoraproject.org> - 0.13.0-6.20270101gitfe0f438.clang
+- Keep Vulkan cursor plane updates out of steady-state frames: cache the
+  applied cursor source buffer, pixel size, hotspot, transform and output
+  geometry so unchanged cursor frames and position-only moves no longer
+  re-render the cursor buffer, re-arm deferred set_cursor or force a
+  synchronous Vulkan finish; bypass the generic layer test when the
+  dedicated cursor plane is the only layer.
+- Allow cursor content updates to keep the Vulkan async commit timeline
+  when wlr_output_cursor_in_fence_supported() reports cursor-plane
+  IN_FENCE_FD support, falling back to synchronous completion only when
+  the cursor plane lacks that fence.
+- Extend test_output_frame with Vulkan RHI cursor steady-state call-count
+  and position-only movement coverage. GLES2 backend implementation is
+  unchanged; the new cursor fast path is gated to QRhi Vulkan.
+
 * Fri Jan 01 2027 mozixun <mozixun@fedoraproject.org> - 0.13.0-5.20270101gita8aab8d.clang
 - Rebase onto linuxdeepin/treeland master 0fcab324b and adopt the cursor
   rendering rework: share WSwapchainBufferRenderer and
