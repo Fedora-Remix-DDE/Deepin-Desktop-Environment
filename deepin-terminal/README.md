@@ -173,7 +173,8 @@ default OSC 0 title output.
   GCC 16 Debug 与 Clang Release 主程序构建均成功。
 - 6.6.0-4 及更早轮次的测试记录见下文历史说明；6.6.0-4 的 COPR 构建
   `11636962`（`fedora-45-x86_64` 与 `fedora-45-aarch64`）已成功，6.6.0-5
-  的 COPR 构建由 spec pin `8ce6e2ea` 提交。
+  的 COPR 构建 `11657815` 已提交（fedora-45-x86_64 与 fedora-45-aarch64，
+  提交后未 watch）。
 
 ## 补丁说明 / Patches
 
