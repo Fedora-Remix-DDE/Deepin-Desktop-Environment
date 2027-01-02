@@ -5,12 +5,12 @@
 
 %global debug_package %{nil}
 
-%global commit b30101846650a0565011f28d715dedff0bcec2d4
-%global shortcommit b301018
+%global commit 0b88060367481180bb2e8b3080324c0dd1c060f1
+%global shortcommit 0b88060
 
 Name:           treeland
 Version:        0.13.0
-Release:        9.20270102git%{shortcommit}.clang%{?dist}
+Release:        10.20270102git%{shortcommit}.clang%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -204,6 +204,25 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sat Jan 02 2027 mozixun <mozixun@fedoraproject.org> - 0.13.0-10.20270102git0b88060.clang
+- Add Vulkan-native backdrop blur and QML partial-update optimizations:
+  disable the 2D QML depth/stencil attachment only on Vulkan, omit
+  ExternalContent on Vulkan render passes, and replace the traditional
+  QML MultiEffect blur layer chain with Waylib-owned QRhi pyramid passes
+  and an analytic SDF rounded/region mask while preserving the Qt
+  MultiEffect dithered kernel, weights and saturation. Sample canvas
+  subrects directly with item-edge clamping, keep snapshot-copy and
+  rotation fallbacks, and cache the final blur texture for active-pass
+  composite reuse.
+- Make Vulkan damage widening cache-aware: record the owning backdrop
+  sample node, widen only samples whose snapshot must be recopied, and
+  reuse cached blur snapshots under partial damage scissors; GLES2 and
+  Pixman retain the existing widening, scissor and rendering paths.
+- Extend blur regression coverage with cached foreground/backdrop,
+  transformed/clipped, subrect clamping, multi-output and multi-blur
+  stress cases; keep the existing VRR, output-frame and cursor-RHI
+  behavior unchanged.
+
 * Sat Jan 02 2027 mozixun <mozixun@fedoraproject.org> - 0.13.0-9.20270102gitb301018.clang
 - Fold automatic adaptive sync (VRR) into the Vulkan backend enhancement
   commit: enable VRR automatically by default on physical DRM outputs
