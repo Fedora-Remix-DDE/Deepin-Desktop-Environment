@@ -3,13 +3,16 @@
 %global _general_options -O3 -fuse-ld=lld %{?_lto_cflags} -fexceptions -g -grecord-gcc-switches -pipe -Wno-unused-command-line-argument
 %global _clang_extra_ldflags -fuse-ld=lld %{?_lto_cflags}
 
+%global commit 1d7e1979c687b7071d75f63f090f9ec41d5a5303
+%global shortcommit 1d7e1979
+
 Name:           dde-file-manager
 Version:        6.7.0
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        File manager for the Deepin desktop environment
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-file-manager
-Source0:        %{url}/archive/%{version}/dde-file-manager-%{version}.tar.gz
+Source0:        https://github.com/Fedora-Remix-DDE/dde-file-manager/archive/%{commit}/dde-file-manager-%{commit}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-file-manager/01-fedora-disable-appimage-qt611.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-file-manager/02-pc-remove-libappimage.patch
 # Keep the event converter callback in one shared framework definition.
@@ -136,7 +139,7 @@ This package contains the Treeland desktop plugin and the Computer, Trash and
 Home desktop entries.
 
 %prep
-%autosetup -n dde-file-manager-%{version} -p1
+%autosetup -n dde-file-manager-%{commit} -p1
 sed -i 's/^    QMutex mutex;/    mutable QMutex mutex;/' include/dfm-base/utils/threadcontainer.h
 sed -i -E 's/(^|[^:[:alnum:]_])(kCopyFilePath|kCopy)([^[:alnum:]_]|$)/\1AvfsMenuActionId::\2\3/g' src/plugins/filemanager/dfmplugin-avfsbrowser/menu/avfsmenuscene.cpp
 
@@ -241,6 +244,17 @@ fi
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-trash/
 
 %changelog
+* Sat Jan 02 2027 mozixun <mozixun@fedoraproject.org> - 6.7.0-10
+- Pin Source0 to Fedora-Remix-DDE/dde-file-manager perf-enhanced branch
+  commit 1d7e1979 (based on fork master 3b4d9ab) while keeping Version 6.7.0.
+- Cache device information as a snapshot and update it from D-Bus signals:
+  add GetBlockDevicesInfo/GetProtocolDevicesInfo to the daemon interface,
+  make DeviceProxyManager filter and read the cached snapshot locally with
+  legacy-daemon fallback, stop forcing reload=true in
+  BlockEntryFileEntity, coalesce ComputerItemWatcher queries, and precompute
+  sidebar sort keys so sorting no longer performs synchronous per-comparison
+  D-Bus queries.
+
 * Mon Dec 28 2026 mozixun <mozixun@fedoraproject.org> - 6.7.0-9
 - Remove the invalid empty DevicePolicy setting from the file-manager
   systemd drop-in instead of forcing DevicePolicy=auto. systemd rejects

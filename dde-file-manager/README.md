@@ -1,8 +1,49 @@
 # dde-file-manager packaging notes
 
 Upstream: https://github.com/linuxdeepin/dde-file-manager
-Source used by this spec: direct linuxdeepin upstream (6.7.0)
+Source used by this spec: `Fedora-Remix-DDE/dde-file-manager` branch
+`perf-enhanced`, commit `1d7e1979` (based on fork `master` `3b4d9ab`);
+**Version stays `6.7.0` (Release 10)** because this pins bug/perf fixes on the
+6.7.0 source rather than a new upstream release.
 Spec: `dde-file-manager.spec`
+
+## 设备快照缓存与事件增量更新（6.7.0-10，`1d7e1979`）
+
+在多分区设备（例如主线内核平板有 140+ 分区）打开文件管理器时，原实现会在
+`DeviceProxyManager::queryBlockInfo()` 中逐设备同步 `waitForFinished()` 调用
+`QueryBlockDeviceInfo`，而 `BlockEntryFileEntity` 每次构造都强制
+`reload=true`；侧边栏插入排序又在每次比较中新建两个 `EntryFileInfo`
+（O(N²) 次同步 reload），`disksHiddenByDConf()`、`initMounts()`、
+`hiddenPartitions()` 和标签页标题逻辑也会重复做 O(N) 全量查询。
+
+`perf-enhanced` 分支（`1d7e1979`）的实现：
+
+- daemon D-Bus 接口新增 `GetBlockDevicesInfo(int opts)` 与
+  `GetProtocolDevicesInfo()`，一次返回 `DeviceWatcher` 已有缓存，旧接口
+  保持不变以兼容旧客户端；
+- `DeviceProxyManager` 维护线程安全的本地快照，启动时只拉取一次批量快照，
+  本地过滤查询选项，并通过现有 `BlockDevicePropertyChanged`/挂载/容量/增删/
+  文件系统/加锁信号增量更新；旧版 daemon 不支持批量接口时自动回退到旧
+  逐设备接口；
+- `BlockEntryFileEntity` 读取缓存信息不再强制 `reload=true`；
+  `disksHiddenByDConf()` 在 DConf 隐藏列表为空时直接短路；
+  `ComputerItemWatcher` 在异步查询前预加载快照、合并重叠查询并防止过期的
+  `QFutureWatcher` 通知覆盖新结果；
+- `makeSidebarItem()`/`updateSidebarItem()` 预计算设备排序键，
+  `ComputerUtils::sortItem(QUrl, QUrl)` 直接比较缓存键，侧边栏排序比较器
+  不再创建 `EntryFileInfo` 或产生 D-Bus I/O；
+- 新增 daemon 批量接口、缓存过滤与信号更新、块设备实体不强制 reload、排序键
+  缓存及侧边栏排序键写入等单测。本地/COPR 构建时仍叠加本 spec 的 Patch0–Patch5。
+
+The fork branch `perf-enhanced` (`1d7e1979`, based on fork master `3b4d9ab`)
+keeps Version 6.7.0 with Release 10. It adds daemon bulk snapshot methods
+`GetBlockDevicesInfo`/`GetProtocolDevicesInfo`, keeps a thread-safe local device
+snapshot in `DeviceProxyManager` updated by existing D-Bus signals (with a
+transparent legacy-daemon fallback), stops `BlockEntryFileEntity` from forcing
+`reload=true`, coalesces Computer watcher queries, short-circuits empty hidden
+lists, and caches sidebar device sort keys so the comparator performs no
+`EntryFileInfo` construction or D-Bus I/O. Patch0–Patch5 from this spec remain
+applied on top of the fork source.
 
 ## 补丁说明 / Patches
 
